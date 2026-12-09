@@ -183,8 +183,11 @@ real endpoints, expanded dimensions, positions and nested collapse settings. Sel
 a hidden item in Hierarchy expands its ancestors. Expand a group before adjusting a
 hidden node’s attachment order. JSON and clipboard copies retain all hidden content.
 
-On browsers that expose WebMCP, the editor registers five tools automatically:
-`get_diagram`, `edit_diagram`, `apply_mermaid`, `arrange_diagram`, `export_diagram`.
+On browsers that expose WebMCP, the editor registers six tools automatically:
+`get_diagram`, `edit_diagram`, `apply_mermaid`, `arrange_diagram`, `fit_diagram`,
+and `export_diagram`. Use `fit_diagram` after editing to show the whole diagram
+without rearranging it, adding an Undo step, or changing its saved state. On an
+empty canvas it returns `fitted: false`.
 An agent reads the current revision before editing. Batches commit as one Undo step;
 stale, invalid, cancelled and conflicting requests leave the project intact. Tools
 respect source drafts, active edits and file conflicts, and successful changes follow

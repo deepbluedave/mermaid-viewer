@@ -76,7 +76,10 @@ containment, connections, Undo/Redo, browser recovery, and file autosave prefere
 
 - Feature-detect the current `document.modelContext` API, with legacy navigator
   compatibility. An unavailable API must not prevent normal editor startup.
-- Tools: get_diagram, edit_diagram, apply_mermaid, arrange_diagram, export_diagram.
+- Tools: get_diagram, edit_diagram, apply_mermaid, arrange_diagram, fit_diagram,
+  export_diagram. The fit tool takes no arguments and uses the toolbar’s visible
+  scene bounds. It returns the revision, view and whether a scene was fitted,
+  without changing object layout, selection, history, revision or file state.
   Expose documented JSON schemas, supported shapes/features, selection, file state
   and a diagram revision. Read tools are annotated readOnlyHint.
 - Batch edits validate and commit atomically as one Undo step. Use semantic
