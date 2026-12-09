@@ -1,5 +1,5 @@
 import {getIconData,iconToSVG,replaceIDs} from './vendor/icons/iconify-utils.mjs';
-import {localIconPack,iconNames,fallbackIcon} from './studio-icons.mjs?v=icons-3';
+import {localIconPack,iconNames,fallbackIcon} from './studio-icons.mjs?v=editor-five-1';
 export {localIconPack,iconNames,fallbackIcon};
 export const iconPacks=[
  {prefix:'studio',name:'Studio',palette:false},

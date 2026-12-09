@@ -1,6 +1,7 @@
-import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs';
-import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs';
-import {validateModel} from './core.mjs?v=icons-3';
+import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=editor-five-1';
+import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=editor-five-1';
+import {createGitHubImportDialog} from './github-import-ui.mjs?v=editor-five-1';
+import {validateModel} from './core.mjs?v=editor-five-1';
 
 const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];
@@ -90,20 +91,30 @@ export function createProjectFiles(api){
   }
   window.addEventListener('storage',event=>{if(event.key===AUTOSAVE_PREFERENCE)session.setAutosave(event.newValue==='true');});
   async function settle(){api.lock(true,'Finishing file save…');try{await session.settle();}finally{api.lock(false);}}
-  async function load(file,handle=null,{guarded=false}={}){
+  async function load(file,handle=null,{guarded=false,remote=false,beforeLoad=null,signal}={}){
     if(picking||switching||(!guarded&&!await guard()))return false;
     switching=true;
     try{await settle();
       let raw;api.lock(true,'Reading project…');try{raw=await file.text();}finally{api.lock(false);}
-      const json=/\.json$/i.test(file.name),ok=await api.load(raw,json);
+      beforeLoad?.();
+      const json=/\.json$/i.test(file.name),ok=await api.load(raw,json,{preserveLayout:remote,signal});
       if(!ok)return false;
       const content=snapshot(),baseline=json?raw:null;
-      session.setDocument({content,handle:json?handle:null,baseline,filename:json?file.name:'Untitled',saved:json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
+      session.setDocument({content,handle:json?handle:null,baseline,filename:json?file.name:remote?file.name.replace(/\.(?:mermaid|mmd)$/i,'.mermaid-project.json'):'Untitled',saved:json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
       recentFiles.remember({handle,name:file.name,content:raw});
       lastError=null;recovery=null;recoveryKey='';api.newIdentity();api.status(json?(session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.');return true;
-    }catch(err){api.error(err);return false;}
+    }catch(err){if(beforeLoad)throw err;api.error(err);return false;}
     finally{switching=false;recover();render();if(session.state().autosave)session.setAutosave(true);}
   }
+  function importGitHub(result,{signal,beforeLoad}={}){
+    if(result.kind!=='file')throw new Error('Choose a specific GitHub diagram file.');
+    // Refuse invalid projects before the dirty-file guard presents discard.
+    if(result.format==='json')validateModel(JSON.parse(result.source));
+    return load({name:result.name,text:async()=>result.source},null,{guarded:!!beforeLoad,remote:true,beforeLoad,signal});
+  }
+  const githubDialog=$('github-dialog');
+  const githubUI=githubDialog&&createGitHubImportDialog({dialog:githubDialog,openFile:async result=>{try{await importGitHub(result);}catch(err){api.error(err);}}});
+  function showGitHub(){if(!picking&&!switching&&!$('file-dialog').open&&api.prepare())githubUI?.show();}
   function fallbackOpen(){inputApproval={content:snapshot(),draft:api.sourceDraft()};$('file-input').click();}
   async function open(){
     if(picking||switching||!await guard())return;
@@ -161,8 +172,8 @@ export function createProjectFiles(api){
   $('file-input').addEventListener('change',event=>{const file=event.target.files?.[0];event.target.value='';const approved=inputApproval;inputApproval=null;if(file)load(file,null,{guarded:Boolean(approved&&approved.content===snapshot()&&approved.draft===api.sourceDraft())});});
   window.addEventListener('beforeunload',event=>{if(!started)return;changed();recover();if(session.state().dirty||api.sourceDraft()!==null){event.preventDefault();event.returnValue='';}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){changed();recover();}});
-  return{changed,render,load,state:()=>({...session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,
+  return{changed,render,load,state:()=>({...session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,
     start(){session.setDocument({content:snapshot(),saved:true});started=true;render();},
     showRecovery(){try{recovery=recoveryStore?.find();if(!recovery)api.status('No browser recovery copy is available.');noticeKey='';render();}catch{api.status('Browser recovery is unavailable in this browser.');}},
-    dialogOpen:()=>$('file-dialog').open};
+    dialogOpen:()=>$('file-dialog').open||Boolean(githubUI?.isOpen())};
 }

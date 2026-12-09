@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyModel,copy,objectColors,darkenColor,validateModel,History,toMermaid,moveSelection} from '../core.mjs';
-import {themes,diagramTheme,zoneThemeColor,contrastRatio} from '../themes.mjs';
-import {mergeSource} from '../mermaid-adapter.mjs';
+import {emptyModel,copy,objectColors,darkenColor,validateModel,History,toMermaid,moveSelection} from '../core.mjs?v=editor-five-1';
+import {themes,diagramTheme,zoneThemeColor,contrastRatio} from '../themes.mjs?v=editor-five-1';
+import {mergeSource} from '../mermaid-adapter.mjs?v=editor-five-1';
 
 function fixture(){
   const m=emptyModel();

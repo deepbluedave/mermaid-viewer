@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyModel,validateModel,History,copy} from '../core.mjs';
-import {copyFragment,readFragment,pasteFragment,fragmentBounds} from '../clipboard.mjs';
+import {emptyModel,validateModel,History,copy} from '../core.mjs?v=editor-five-1';
+import {copyFragment,readFragment,pasteFragment,fragmentBounds} from '../clipboard.mjs?v=editor-five-1';
 const node=(id,x=0,y=0,parentId=null)=>({id,label:id,shape:'rectangle',x,y,width:120,height:54,parentId});
 const edge=(id,source,target)=>({id,source,target,label:'flow',direction:'forward',style:'normal',routing:'orthogonal',sourceSide:'east',targetSide:'west'});
 function fixture(){return validateModel({...emptyModel(),nodes:[node('A',40,80,'Inner'),node('B',220,80,'Inner'),node('Outside',700,80)],zones:[{id:'Outer',label:'Outer',x:0,y:0,width:400,height:240,parentId:null},{id:'Inner',label:'Inner',x:20,y:40,width:360,height:180,parentId:'Outer'}],edges:[edge('Inside','A','B'),edge('Boundary','B','Outside')]});}

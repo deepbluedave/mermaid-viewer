@@ -1,8 +1,8 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {emptyModel,copy,validateModel,object,items,nodeMetrics,resizeNode,toMermaid,moveSelection,arrange,containingParent,setNodeContainer} from '../core.mjs?v=icons-3';
-import {shapes,chooseShape,shapeParts,cloudIntersection,iconFrame} from '../node-shapes.mjs';
-import {parseText,lineRuns} from '../rich-text.mjs';import {presentationModel} from '../presentation.mjs';import {importStyles,classStyles} from '../appearance.mjs';import {applyOperations} from '../editor-commands.mjs';import {createDiagramTools,registerWebMCP} from '../webmcp.mjs';
-import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter,sidePoint} from '../routing.mjs?v=icons-3';
+import {emptyModel,copy,validateModel,object,items,nodeMetrics,resizeNode,toMermaid,moveSelection,arrange,containingParent,setNodeContainer} from '../core.mjs?v=editor-five-1';
+import {shapes,chooseShape,shapeParts,cloudIntersection,iconFrame} from '../node-shapes.mjs?v=editor-five-1';
+import {parseText,lineRuns} from '../rich-text.mjs?v=editor-five-1';import {presentationModel} from '../presentation.mjs?v=editor-five-1';import {importStyles,classStyles} from '../appearance.mjs?v=editor-five-1';import {applyOperations} from '../editor-commands.mjs?v=editor-five-1';import {createDiagramTools,registerWebMCP} from '../webmcp.mjs?v=editor-five-1';
+import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter,sidePoint} from '../routing.mjs?v=editor-five-1';
 await AvoidLib.load(new URL('../vendor/libavoid/dist/libavoid.wasm',import.meta.url).pathname);const router=new DiagramRouter(AvoidLib.getInstance());
 const node=(id,x=0,y=0)=>({id,label:id,shape:'rectangle',parentId:null,x,y,width:120,height:54});
 const edge=(id,source,target)=>({id,source,target,label:'',direction:'forward',style:'normal',routing:'orthogonal',sourceSide:null,targetSide:null});
@@ -24,5 +24,31 @@ test('semantic operations are atomic and use containment/shape helpers',()=>{con
 function host(){let model=emptyModel(),revision=1,commits=0;return{read:()=>({model,revision,selection:new Set(),file:{name:'Untitled'},blocked:null}),commit:next=>{model=next;revision++;commits++;},get commits(){return commits;},svg:()=>'<svg/>'};}
 test('WebMCP batches commit once; stale/cancelled/invalid requests leave model intact',async()=>{const h=host(),tools=createDiagramTools(h),edit=tools.find(t=>t.name==='edit_diagram');await edit.execute({expectedRevision:1,operations:[{action:'add_node',id:'A'},{action:'add_node',id:'B',x:200},{action:'add_edge',source:'A',target:'B'}]});assert.equal(h.commits,1);const before=copy(h.read().model);await assert.rejects(edit.execute({expectedRevision:1,operations:[{action:'delete',ids:['A']}]}),/Stale/);const controller=new AbortController();controller.abort();await assert.rejects(edit.execute({expectedRevision:2,operations:[{action:'delete',ids:['A']}]},{signal:controller.signal}),/cancelled/);await assert.rejects(edit.execute({expectedRevision:2,operations:[{action:'add_edge',source:'A',target:'missing'}]}));assert.deepEqual(h.read().model,before);assert.equal(h.commits,1);});
 test('WebMCP read results are copies and exports reject unknown formats',async()=>{const h=host(),tools=createDiagramTools(h),get=tools.find(t=>t.name==='get_diagram');const result=await get.execute({});result.model.nodes.push(node('bad'));assert.equal(h.read().model.nodes.length,0);assert.equal(get.annotations.readOnlyHint,true);assert((await tools.find(t=>t.name==='export_diagram').execute({format:'mermaid-portable'})).content.startsWith('flowchart'));await assert.rejects(tools.find(t=>t.name==='export_diagram').execute({format:'js'}));});
-test('registration uses document API and lifecycle signal; absence/failure stays optional',async()=>{const registrations=[],context={registerTool:async(tool,options)=>registrations.push({tool,options})};const registration=await registerWebMCP(host(),{document:{modelContext:context},navigator:{}});assert(registration.available);assert.equal(registrations.length,5);registration.dispose();assert(registrations.every(r=>r.options.signal.aborted));assert(!(await registerWebMCP(host(),{document:{},navigator:{}})).available);let warned=false;const failed=await registerWebMCP(host(),{document:{modelContext:{registerTool:async()=>{throw new Error('unsupported');}}},navigator:{},onError:()=>warned=true});assert(!failed.available&&warned);});
+test('registration uses document API and lifecycle signal; absence/failure stays optional',async()=>{const registrations=[],context={registerTool:async(tool,options)=>registrations.push({tool,options})};const registration=await registerWebMCP(host(),{document:{modelContext:context},navigator:{}});assert(registration.available);assert(registrations.some(r=>r.tool.name==='find_in_diagram'));assert.equal(registrations.length,createDiagramTools(host()).length);registration.dispose();assert(registrations.every(r=>r.options.signal.aborted));assert(!(await registerWebMCP(host(),{document:{},navigator:{}})).available);let warned=false;const failed=await registerWebMCP(host(),{document:{modelContext:{registerTool:async()=>{throw new Error('unsupported');}}},navigator:{},onError:()=>warned=true});assert(!failed.available&&warned);});
+test('Find matches all text fields and structured metadata across collapsed boundaries',async()=>{
+ const {findInDiagram,findRevealModel}=await import('../diagram-find.mjs?v=editor-five-1');
+ const m=fixture();m.zones[0].collapsed=true;m.zones[1].collapsed=true;m.nodes[0].attributes=[{name:'Owner',value:'IAM'}];m.nodes[0].notes='Stable blue endpoint';m.nodes[1].description='Blue background';m.edges[0].label='Blue trigger';
+ const original=copy(m),r=findInDiagram(m,'blue',{limit:2});
+ assert.equal(r.total,3);assert.deepEqual(r.matches.map(h=>h.fields),[['notes'],['description']]);assert.deepEqual(findInDiagram(m,' owner:IAm ').matches.map(h=>h.id),['A']);
+ const reveal=findRevealModel(m,'internal');assert(presentationModel(reveal).edges.some(e=>e.id==='internal'));assert.deepEqual(m,original);
+ const t=createDiagramTools({read:()=>({revision:42,model:m,selection:new Set()})}).find(t=>t.name==='find_in_diagram');
+ assert.equal(t.annotations.readOnlyHint,true);assert.deepEqual((await t.execute({query:'blue',limit:2})).matches,r.matches);
+ await assert.rejects(t.execute({query:'blue',limit:101}));assert.deepEqual(m,original);
+});
+test('Node attributes are bounded and survive a JSON round trip; stale edits are rejected',async()=>{
+ const m=fixture(),before=copy(m),attrs=[{name:'Owner',value:'IAM'}];
+ const next=applyOperations(m,[{action:'update',id:'A',properties:{attributes:attrs}}]).model;
+ assert.deepEqual(m,before);assert.deepEqual(validateModel(JSON.parse(JSON.stringify(next))).nodes[0].attributes,attrs);
+ assert.equal(next.nodes[0].width,before.nodes[0].width);assert.equal(next.zones[0].width,before.zones[0].width);
+ for(const attributes of [[...attrs,{name:'OWNER',value:'two'}],[{name:'Owner',value:4}],[{name:'bad:key',value:'x'}],Array(33).fill(attrs[0])]){
+  assert.throws(()=>applyOperations(m,[{action:'update',id:'A',properties:{attributes}}]));
+ }
+ assert.throws(()=>applyOperations(m,[{action:'update',id:'Inner',properties:{attributes:attrs}}]));
+ assert.throws(()=>applyOperations(m,[{action:'add_zone',id:'ZoneZ',properties:{attributes:attrs}}]));
+ const h=host(),edit=createDiagramTools(h).find(t=>t.name==='edit_diagram');
+ await edit.execute({expectedRevision:1,operations:[{action:'add_node',id:'A',properties:{attributes:attrs}}]});
+ await assert.rejects(edit.execute({expectedRevision:1,operations:[{action:'update',id:'A',properties:{attributes:null}}]}),/Stale/);
+ assert.deepEqual(h.read().model.nodes[0].attributes,attrs);assert.equal(h.commits,1);
+ await edit.execute({expectedRevision:2,operations:[{action:'update',id:'A',properties:{attributes:null}}]});assert.equal(h.read().model.nodes[0].attributes,undefined);
+});
 test.after(()=>router.dispose());

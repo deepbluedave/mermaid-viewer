@@ -1,5 +1,5 @@
-import { labelLines, textWidth,diagramFontSize,containers,containerTitleBox,zoneTitleMetrics,objectTextWidth,wrapObjectText } from './core.mjs?v=icons-3';
-import { labelAnchor } from './routing.mjs?v=icons-3';
+import { labelLines, textWidth,diagramFontSize,containers,containerTitleBox,zoneTitleMetrics,objectTextWidth,wrapObjectText } from './core.mjs?v=editor-five-1';
+import { labelAnchor } from './routing.mjs?v=editor-five-1';
 
 const overlaps=(a,b,padding=4)=>a.x+a.width>b.x-padding&&a.x<b.x+b.width+padding&&a.y+a.height>b.y-padding&&a.y<b.y+b.height+padding;
 function segmentIntersectsBox(a,b,box,padding=0) {

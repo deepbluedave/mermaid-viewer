@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyModel,copy,object,items,descendants,arrange,expandZones,fitZonesToContents,zonePadding,containerContentBox,moveSelection,validateModel,History} from '../core.mjs';
-import {resizeObject,resizeNodeTo} from '../editing.mjs';
-import {overlapsWithGap} from '../geometry.mjs';
+import {emptyModel,copy,object,items,descendants,arrange,expandZones,fitZonesToContents,zonePadding,containerContentBox,moveSelection,validateModel,History} from '../core.mjs?v=editor-five-1';
+import {resizeObject,resizeNodeTo} from '../editing.mjs?v=editor-five-1';
+import {overlapsWithGap} from '../geometry.mjs?v=editor-five-1';
 const node=(id,x,y,parentId=null)=>({id,label:id,shape:'rectangle',x,y,width:120,height:54,parentId});
 const zone=(id,x,y,parentId=null)=>({id,label:id,x,y,width:320,height:300,parentId});
 const edge=(id,source,target,waypoints=[])=>({id,label:id,source,target,routing:'orthogonal',style:'normal',direction:'forward',sourceSide:'east',targetSide:'west',waypoints,labelPosition:{fraction:.4,offsetAlong:0,offsetNormal:40}});

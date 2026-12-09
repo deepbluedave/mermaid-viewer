@@ -1,0 +1,9 @@
+.trace-panel{position:absolute;z-index:2;top:36px;left:10px;max-width:min(360px,calc(100% - 20px));width:100%;padding:10px 12px;background:#102037;border:1px solid #40516b;border-radius:8px;color:#dbe4ee;color-scheme:dark;box-shadow:0 4px 14px #0f172a33;touch-action:pan-y}
+.trace-panel h2{margin:0;font-size:13px}.trace-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px}
+.trace-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.trace-fields label,.trace-fields select{display:block;min-width:0;width:100%;font-size:12px}
+.trace-fields select{margin-top:3px}#trace-summary{margin:6px 0 0;color:#c4d1e4;font-size:11px;line-height:1.45}
+#world .trace-dimmed{opacity:.24}
+#world .trace-active .edge-line{stroke:#0369a1!important;stroke-width:3!important}
+#world .trace-endpoint.diagram-node>.node-shape,#world .trace-endpoint.diagram-zone>rect:first-child{stroke:#0369a1!important;stroke-width:3!important}
+@media(pointer:coarse){.trace-panel button,.trace-panel select{min-height:44px}}

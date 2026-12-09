@@ -3,9 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <link rel="stylesheet" href="trace.css?v=editor-five-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=icons-3">
+  <link rel="stylesheet" href="studio.css?v=editor-five-1">
 </head>
 <body>
   <header class="topbar">
@@ -30,6 +31,7 @@
         <button id="btn-redo" class="icon-button" aria-label="Redo" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>↷</button>
         <button id="btn-delete" class="icon-button" aria-label="Delete selected objects" title="Delete selected objects" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7"/></svg></button>
       </div>
+      <button disabled id="btn-format-painter" class="icon-button" aria-label="Format Painter" aria-pressed="false" title="Format Painter: click once for one target, double-click or Shift-click for multiple targets"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.4 6.7 17.8 3.3a2.1 2.1 0 1 1 2.9 2.9l-3.4 3.4m-2.9-2.9 2.9 2.9m-2.9-2.9-7 7m9.9-4.1-7 7m-2.9-2.9a3.2 3.2 0 0 0-3.7 3c0 1.3-1.1 2.7-1.7 3.3 3.5.4 6.3-.4 8.3-3.4m-2.9-2.9 2.9 2.9"/></svg></button>
       <button disabled id="btn-mobile-selection" class="narrow-only icon-button" aria-label="Selection actions" title="Selection actions" aria-haspopup="menu" aria-expanded="false">•••</button>
       <button disabled id="btn-mobile-properties" class="narrow-only icon-button" aria-label="Properties" title="Properties" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M14 4v16M17 8h1M17 12h1M17 16h1"/></svg></button>
     </nav>
@@ -74,6 +76,11 @@
       <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="graphics-document" aria-label="Editable diagram"><g id="world"></g></svg>
       <div id="canvas-help">Drag nodes or zones · Shift-drag to select · Scroll to zoom</div>
       <div id="file-notice" class="file-notice" role="status" aria-live="polite" hidden></div>
+      <section id="trace-panel" class="trace-panel" aria-labelledby="trace-title" hidden>
+        <div class="trace-heading"><h2 id="trace-title">Trace a flow</h2><button id="trace-close" type="button">Close trace</button></div>
+        <div class="trace-fields"><div><label for="trace-source">Source</label><select id="trace-source"><option value="">Choose an object…</option></select></div><div><label for="trace-target">Target</label><select id="trace-target"><option value="">Choose an object…</option></select></div></div>
+        <p id="trace-summary" role="status">Choose a source and target to highlight their flow.</p>
+      </section>
       <div id="loading" role="status">Starting local engines…</div>
       <div class="zoom-toolbar"><button disabled id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span id="zoom-text">100%</span><button disabled id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button disabled id="btn-fit">Fit diagram</button><label class="grid-control"><input disabled id="snap-grid" type="checkbox"> Snap grid</label><label class="grid-control"><input disabled id="alignment-guides" type="checkbox" checked> Guides</label></div>
     </section>
@@ -86,11 +93,22 @@
     </aside>
   </main>
   <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
+  <dialog class="github-dialog" id="github-dialog" aria-labelledby="github-dialog-title">
+    <h2 id="github-dialog-title">Open from GitHub</h2>
+    <form>
+      <label for="github-link">Public GitHub link</label>
+      <input id="github-link" type="url" required maxlength="2048" placeholder="https://github.com/owner/repo" autocomplete="off" spellcheck="false" aria-describedby="github-dialog-help">
+      <p id="github-dialog-help">Open a public repository, folder, Mermaid file or Studio JSON project. GitHub stays read-only.</p>
+      <div class="github-actions"><button type="button" data-close-github>Close</button><button type="submit" class="primary">Look up link</button></div>
+    </form>
+    <p class="github-status" role="status"></p>
+    <div class="github-results"></div>
+  </dialog>
   <dialog id="file-dialog" aria-labelledby="file-dialog-title" aria-describedby="file-dialog-message"><h2 id="file-dialog-title"></h2><p id="file-dialog-message"></p><div id="file-dialog-list" hidden></div><div id="file-dialog-actions"></div></dialog>
   <div id="error-banner" role="alert" hidden><span id="error-message"></span><button disabled id="dismiss-error" aria-label="Dismiss error">×</button></div>
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=save-retry-1"></script>
+  <script type="module" src="./app.mjs?v=editor-five-1"></script>
 </body>
 </html>

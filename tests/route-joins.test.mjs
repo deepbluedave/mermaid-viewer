@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';
-import {DiagramRouter} from '../routing.mjs';
-import {emptyModel} from '../core.mjs';
-import {waypointConflicts} from '../waypoints.mjs';
-import {findJoinRepairs,acceptJoinRepair} from '../route-joins.mjs';
+import {DiagramRouter} from '../routing.mjs?v=editor-five-1';
+import {emptyModel} from '../core.mjs?v=editor-five-1';
+import {waypointConflicts} from '../waypoints.mjs?v=editor-five-1';
+import {findJoinRepairs,acceptJoinRepair} from '../route-joins.mjs?v=editor-five-1';
 
 await AvoidLib.load(new URL('../vendor/libavoid/dist/libavoid.wasm',import.meta.url).pathname);
 const avoid=AvoidLib.getInstance(),epsilon=1e-4;

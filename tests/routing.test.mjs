@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import{DiagramRouter}from'../routing.mjs';import{emptyModel}from'../core.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import{DiagramRouter}from'../routing.mjs?v=editor-five-1';import{emptyModel}from'../core.mjs?v=editor-five-1';
 await AvoidLib.load(new URL('../vendor/libavoid/dist/libavoid.wasm',import.meta.url).pathname);
 const router=new DiagramRouter(AvoidLib.getInstance());
 const node=(id,x,y)=>({id,x,y,width:120,height:70,label:id,shape:'rectangle',parentId:null});
@@ -123,7 +123,7 @@ test('manual checkpoints work for zones, containers, parallel connections and se
  for(const e of m.edges){const p=router.route(m).get(e.id);orthogonal(p);visits(p,e.waypoints);}approach(router.route(m).get('One'),'source',m.zones[0],'south');approach(router.route(m).get('One'),'target',m.nodes[0],'south');
 });
 test('covered checkpoints remain saved and resume when the blocking node leaves',async()=>{
- const {waypointConflicts}=await import('../waypoints.mjs');const m=emptyModel();m.nodes=[node('A',0,0),node('B',650,0),node('Obstacle',300,250)];m.edges=[{...edge('E','A','B'),waypoints:[{x:340,y:280},{x:540,y:280}]}];const original=structuredClone(m.edges[0].waypoints);
+ const {waypointConflicts}=await import('../waypoints.mjs?v=editor-five-1');const m=emptyModel();m.nodes=[node('A',0,0),node('B',650,0),node('Obstacle',300,250)];m.edges=[{...edge('E','A','B'),waypoints:[{x:340,y:280},{x:540,y:280}]}];const original=structuredClone(m.edges[0].waypoints);
  assert.equal(waypointConflicts(m,m.edges[0]).length,1);const blocked=router.route(m).get('E');orthogonal(blocked);avoids(blocked,m.nodes[2]);visits(blocked,[original[1]]);assert.deepEqual(m.edges[0].waypoints,original);m.nodes[2].y=500;assert.equal(waypointConflicts(m,m.edges[0]).length,0);visits(router.route(m).get('E'),original);
 });
 test('coincident waypoints and reversed spans preserve their positions without invalid paths',()=>{

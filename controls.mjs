@@ -1,11 +1,11 @@
-import { object, identityText, items, descendants, zonePadding, objectColors, MAX_ZONE_PADDING } from './core.mjs?v=icons-3';
-import { attachmentKey } from './attachments.mjs?v=icons-3';
-import { MAX_WAYPOINTS } from './waypoints.mjs?v=icons-3';
-import {themes,diagramTheme} from './themes.mjs?v=icons-3';
-import {svgElement} from './scene.mjs?v=icons-3';
+import { object, identityText, items, descendants, zonePadding, objectColors, MAX_ZONE_PADDING } from './core.mjs?v=editor-five-1';
+import { attachmentKey } from './attachments.mjs?v=editor-five-1';
+import { MAX_WAYPOINTS } from './waypoints.mjs?v=editor-five-1';
+import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
+import {svgElement} from './scene.mjs?v=editor-five-1';
 
 const $ = id => document.getElementById(id);
-import {shapeNames,shapeParts,iconBody} from './node-shapes.mjs?v=icons-3';
+import {shapeNames,shapeParts,iconBody} from './node-shapes.mjs?v=editor-five-1';
 const sideNames = [['', 'Automatic'], ['north', 'Top'], ['east', 'Right'], ['south', 'Bottom'], ['west', 'Left']];
 const alignNames = [['left', 'Left'], ['center-x', 'Horizontal center'], ['right', 'Right'], ['top', 'Top'], ['center-y', 'Vertical center'], ['bottom', 'Bottom']];
 const toolNames = [['select', 'Select'], ['pan', 'Pan'], ['node', 'Node'], ['zone', 'Zone'], ['connect', 'Connect']];
@@ -179,7 +179,7 @@ export function createEditingControls(api) {
     if (command === 'details') {
       const panel = document.querySelector('.properties-panel'); panel.hidden=false;panel.classList.add('is-open');document.body.classList.remove('inspector-hidden');
       $('btn-mobile-properties').setAttribute('aria-expanded','true');sizeBar();(narrow.matches ? $('btn-close-properties') : panel.querySelector('#property-label,.arrange-buttons button'))?.focus({preventScroll:true});
-    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'source', 'hierarchy'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'source', 'hierarchy', 'find-diagram', 'trace-flow'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
   }
   function themePicker(target,anchor,invoker){
     show('theme',target,anchor,invoker,'Diagram theme');
@@ -346,9 +346,9 @@ export function createEditingControls(api) {
   $('btn-mobile-properties').addEventListener('click',event=>{if(!beforeAction())return;api.execute('toggle-properties',currentTarget());const panel=document.querySelector('.properties-panel');if(!panel.hidden&&(!narrow.matches||panel.classList.contains('is-open')))(narrow.matches?$('btn-close-properties'):panel.querySelector('#property-label')||panel)?.focus({preventScroll:true});});
   $('btn-tool-menu').addEventListener('click', event => toggleMenu(event.currentTarget,()=>menu({kind:'global', ids:[]}, anchorFor(event.currentTarget), event.currentTarget, toolNames.map(([value, label]) => ({command:'tool', value, label, selected: value === state().tool})), 'Tools')));
   const globals={
-    'btn-project-menu':()=>[{command:'new',label:'New diagram'},{command:'open',label:'Open…'},{command:'recent',label:'Recent files…'},{command:'save',label:'Save project',shortcut:modifier+'S'},{command:'save-as',label:'Save as…'},{command:'download-copy',label:'Download a copy'},{command:'autosave',label:'Autosave',checked:state().files.autosave,separated:true},...(state().files.hasRecovery?[{command:'recovery',label:'Browser recovery…'}]:[]),{command:'export',label:'Export',submenu:true,separated:true}],
+    'btn-project-menu':()=>[{command:'new',label:'New diagram'},{command:'open',label:'Open…'},{command:'open-github',label:'Open from GitHub…'},{command:'recent',label:'Recent files…'},{command:'save',label:'Save project',shortcut:modifier+'S'},{command:'save-as',label:'Save as…'},{command:'download-copy',label:'Download a copy'},{command:'autosave',label:'Autosave',checked:state().files.autosave,separated:true},...(state().files.hasRecovery?[{command:'recovery',label:'Browser recovery…'}]:[]),{command:'export',label:'Export',submenu:true,separated:true}],
     'btn-edit-menu':()=>[{command:'undo',label:'Undo',shortcut:modifier+'Z'},{command:'redo',label:'Redo',shortcut:modifier+'Shift+Z'},{command:'copy',label:'Copy',shortcut:modifier+'C',separated:true},{command:'paste',label:'Paste',shortcut:modifier+'V'}],
-    'btn-view-menu':()=>[{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'fit-diagram',label:'Fit diagram',separated:true}],
+    'btn-view-menu':()=>[{command:'find-diagram',label:'Find in diagram…',shortcut:'Ctrl/⌘+Shift+F'},{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'fit-diagram',label:'Fit diagram',separated:true},{command:'trace-flow',label:'Trace a flow…'}],
     'btn-diagram-menu':()=>[{command:'theme',label:`Theme · ${diagramTheme(state().model).name}`},{command:'flow',label:'Flow direction',submenu:true,separated:true},{command:'layout',label:'Layout style',submenu:true},{command:'auto-layout',label:'Auto layout'},{command:'font',label:'Text size',separated:true}]
   };
   function rootMenu(){let panel=open;while(panel?.parentMenu)panel=panel.parentMenu;return panel;}

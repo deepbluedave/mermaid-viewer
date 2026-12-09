@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {emptyModel,copy,labelLines,wrapText,ensureLabelFit,objectColors,darkenColor,nodeMetrics,textWidth,resizeNode,setNodeContainer,reparent,moveSelection,expandZones,containers,containerContentBox,containerTitleBox,ensureNodeSpacing,ensureLayoutSpacing,dropSelection,dropParents,separateSelection,deleteSelection,validateModel,toMermaid,shapes} from '../core.mjs';
-import {resizeObject} from '../editing.mjs';import {overlapsWithGap} from '../geometry.mjs';
-import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter} from '../routing.mjs';
+import {emptyModel,copy,labelLines,wrapText,ensureLabelFit,objectColors,darkenColor,nodeMetrics,textWidth,resizeNode,setNodeContainer,reparent,moveSelection,expandZones,containers,containerContentBox,containerTitleBox,ensureNodeSpacing,ensureLayoutSpacing,dropSelection,dropParents,separateSelection,deleteSelection,validateModel,toMermaid,shapes} from '../core.mjs?v=editor-five-1';
+import {resizeObject} from '../editing.mjs?v=editor-five-1';import {overlapsWithGap} from '../geometry.mjs?v=editor-five-1';
+import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter} from '../routing.mjs?v=editor-five-1';
 const node=(id,x=100,y=100,shape='rectangle')=>({id,label:'New Node',shape,parentId:null,x,y,width:120,height:54});
 const fixture=()=>{const m=emptyModel();m.nodes=[node('Parent'),node('Child',600,100),node('Outside',1000,300)];return m;};
 const contained=(m,c,p)=>{const b=containerContentBox(m,p);assert.ok(c.x>=b.x-1e-6&&c.y>=b.y-1e-6&&c.x+c.width<=b.x+b.width+1e-6&&c.y+c.height<=b.y+b.height+1e-6,'child fits usable shape interior');};

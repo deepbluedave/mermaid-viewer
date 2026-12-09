@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';
-import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter} from '../routing.mjs';
-import {emptyModel,validateModel,copy,deleteSelection,History,moveSelection} from '../core.mjs';
-import {attachmentGroups,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders,routeIntersections,routeLength,routeRetraces,acceptAttachmentSwap} from '../attachments.mjs';
+import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';import {DiagramRouter} from '../routing.mjs?v=editor-five-1';
+import {emptyModel,validateModel,copy,deleteSelection,History,moveSelection} from '../core.mjs?v=editor-five-1';
+import {attachmentGroups,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders,routeIntersections,routeLength,routeRetraces,acceptAttachmentSwap} from '../attachments.mjs?v=editor-five-1';
 await AvoidLib.load(new URL('../vendor/libavoid/dist/libavoid.wasm',import.meta.url).pathname);
 const avoid=AvoidLib.getInstance();
 const lunar=()=>JSON.parse(readFileSync(new URL('artifacts/f2-lunar-rescue.mermaid-project.json',import.meta.url)));

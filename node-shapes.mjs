@@ -1,6 +1,6 @@
 export const shapeNames=[['rectangle','Rectangle'],['rounded','Rounded rectangle'],['diamond','Diamond'],['circle','Circle'],['cylinder','Database cylinder'],['stadium','Stadium'],['hexagon','Hexagon'],['document','Document'],['cloud','Cloud'],['person','Person'],['human','Human actor'],['agent','Agent actor'],['icon','Icon']];
 export const shapes=shapeNames.map(([id])=>id).filter(id=>!['human','agent'].includes(id));
-export {iconNames,localIconPack,fallbackIcon,iconBody} from './icons.mjs?v=icons-3';
+export {iconNames,localIconPack,fallbackIcon,iconBody} from './icons.mjs?v=editor-five-1';
 export function iconFrame(n){const size=n.container?24:n.iconSize||48;return{x:(n.width-size)/2,y:n.container?9:n.iconPosition==='top'?n.height-size-8:8,width:size,height:size};}
 export function chooseShape(n,value){
   n.shape=['human','agent'].includes(value)?'icon':value;

@@ -224,3 +224,45 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 @media(max-width:1200px) and (min-width:851px){.file-toolbar .save-button>span{display:none}.brand strong{display:none}}
 @media(max-width:850px){.file-toolbar{grid-column:3;grid-row:1;padding:0;border:0}.file-toolbar .save-button{min-width:44px;min-height:44px}.file-toolbar .save-button>span{display:none}.topbar{gap:4px 3px}.app-menus>button{padding:6px 6px}.recent-file-row>button:last-child{min-width:44px}.menu-flyout{max-width:calc(100vw - 32px)}}
 @media(max-width:360px){.topbar{grid-template-columns:minmax(0,1fr) auto}.topbar>.brand{display:none}.app-menus{grid-column:1}.file-toolbar{grid-column:2}}
+
+/* Format Painter is a canvas mode, not a persistent diagram property. */
+#btn-format-painter[aria-pressed="true"]{color:var(--accent,#6246a2);background:var(--surface,#f2edff);outline:2px solid currentColor;outline-offset:-2px}
+#btn-format-painter[data-locked="true"]{border-bottom:3px solid currentColor}
+#viewport.is-format-painting:not(.gesturing) .diagram-node{cursor:crosshair}
+@media(max-width:780px){#btn-format-painter{width:44px;min-width:44px;height:44px}}
+/* The Find view is a temporary read-only view of the canvas. */
+#find-dialog{position:fixed;inset:84px auto auto 16px;margin:0;padding:14px;box-sizing:border-box;width:min(340px,calc(100vw - 28px));max-height:min(60dvh,540px);max-width:none;overflow:auto;background:#102037;color:#dbe4ee;border:1px solid #40516b;border-radius:12px;box-shadow:0 12px 36px #02061766;color-scheme:dark}
+#find-dialog::backdrop{background:transparent}
+.find-header,.find-footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.find-header h2{font-size:15px;margin:0}
+#diagram-find-query,.attribute-form input{box-sizing:border-box;width:100%;min-width:0;min-height:34px;padding:6px 8px;background:#0b1425;color:inherit;border:1px solid #40516b;border-radius:5px}
+#diagram-find-query{margin:8px 0}
+.find-results,.attribute-list{list-style:none;padding:0;margin:6px 0;display:grid;gap:4px}
+.find-results button,.attribute-list button{display:grid;gap:2px;width:100%;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.find-results span,.attribute-list span{opacity:.85;font-size:11px}
+.find-footer button{margin-left:auto}
+.node-attributes{display:grid;gap:6px;width:100%}
+.attribute-form{display:grid;gap:4px;padding-top:4px}
+.attribute-form label{color:#9aaec5;font-size:11px}
+.attribute-form-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.attribute-form [role=alert]:not(:empty){color:#fda4af}
+@media(max-width:700px){#find-dialog{inset:65px 8px auto 8px;width:auto;max-height:43dvh}.find-header button,.find-results button,.find-footer button,#diagram-find-query{min-height:44px}#diagram-find-query{font-size:16px}}
+
+/* Keep six touch targets in the mobile toolbar without horizontal scrolling. */
+@media(max-width:360px){
+ .topbar>.toolbar{gap:3px}
+ .toolbar #btn-tool-menu{width:67px;min-width:67px;max-width:67px;padding-inline:3px;overflow:hidden;text-overflow:ellipsis}
+}
+
+.github-dialog{width:min(460px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box;background:#111f32;color:#e2e8f0;border:1px solid #48617f;border-radius:10px;padding:20px;box-shadow:0 12px 44px #0006}
+.github-dialog::backdrop{background:#02061799}
+.github-dialog h2{font-size:17px;margin:0 0 14px}
+.github-dialog label{display:block;font-size:14px;margin:0 0 6px}
+.github-dialog input{display:block;width:100%;box-sizing:border-box;padding:8px;font-size:14px}
+.github-dialog p{font-size:13px;line-height:1.4;margin:10px 0;overflow-wrap:anywhere}
+.github-actions,.github-results{display:flex;gap:6px}
+.github-actions{justify-content:flex-end}
+.github-results{flex-direction:column;max-height:34dvh;overflow:auto}
+.github-results button{text-align:left;white-space:normal;overflow-wrap:anywhere}
+.github-status:empty{display:none}
+@media(max-width:850px){.github-dialog button{min-height:44px}.github-dialog input{font-size:16px}}

@@ -1,4 +1,4 @@
-import {iconCatalog,searchIcons,ensureIconPacks,iconData,iconBody,iconLabel,iconPacks} from './icons.mjs?v=icons-3';
+import {iconCatalog,searchIcons,ensureIconPacks,iconData,iconBody,iconLabel,iconPacks} from './icons.mjs?v=editor-five-1';
 const ns='http://www.w3.org/2000/svg';
 export function iconPreview(reference,size=32){
  const svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox',iconData(reference).viewBox);svg.setAttribute('width',size);svg.setAttribute('height',size);svg.setAttribute('aria-hidden','true');if(iconPacks.find(p=>p.prefix===reference?.split(':')[0])?.palette)svg.classList.add('palette-icon');svg.innerHTML=iconBody(reference);return svg;

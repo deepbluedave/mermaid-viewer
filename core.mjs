@@ -1,11 +1,12 @@
-import {presentationModel} from './presentation.mjs?v=icons-3';
-import {clearanceTranslation,NODE_GAP,containingZone} from './geometry.mjs?v=icons-3';
-import {translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=icons-3';
-import {pruneAttachmentOrders} from './attachments.mjs?v=icons-3';
-import {diagramTheme,zoneThemeColor,readableColor,themes} from './themes.mjs?v=icons-3';
-export {NODE_GAP} from './geometry.mjs?v=icons-3';
-import {shapes} from './node-shapes.mjs?v=icons-3';
-import {formattedText,lineRuns,validateMarkdown,rawDisplayText} from './rich-text.mjs?v=icons-3';
+import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
+import {presentationModel} from './presentation.mjs?v=editor-five-1';
+import {clearanceTranslation,NODE_GAP,containingZone} from './geometry.mjs?v=editor-five-1';
+import {translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
+import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
+import {diagramTheme,zoneThemeColor,readableColor,themes} from './themes.mjs?v=editor-five-1';
+export {NODE_GAP} from './geometry.mjs?v=editor-five-1';
+import {shapes} from './node-shapes.mjs?v=editor-five-1';
+import {formattedText,lineRuns,validateMarkdown,rawDisplayText} from './rich-text.mjs?v=editor-five-1';
 export {shapes};
 export const directions = ['TD', 'LR', 'BT', 'RL'];
 export const copy = value => structuredClone(value);
@@ -343,6 +344,7 @@ export function validateModel(input) {
   for (const n of [...items(model), ...model.edges]) {
     if (!/^[A-Za-z_][\w-]*$/.test(n.id) || ids.has(n.id)) throw new Error('Object IDs must be unique Mermaid identifiers.');
     ids.add(n.id);
+    if(n.attributes!==undefined){if(!model.nodes.includes(n))throw new Error('Only nodes can have attributes.');validateNodeAttributes(n.attributes);}
     if (typeof n.label !== 'string' || n.label.length > 10000) throw new Error('Invalid object label.');
     for(const field of ['description','notes'])if(n[field]!==undefined&&(typeof n[field]!=='string'||n[field].length>(field==='notes'?100000:20000)))throw new Error(`Invalid object ${field}.`);
   }

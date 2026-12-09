@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {emptyModel,copy,moveSelection,arrange,validateModel,History} from '../core.mjs';
-import {translateWaypoints,waypointInsertionIndex} from '../waypoints.mjs';
+import {emptyModel,copy,moveSelection,arrange,validateModel,History} from '../core.mjs?v=editor-five-1';
+import {translateWaypoints,waypointInsertionIndex} from '../waypoints.mjs?v=editor-five-1';
 const node=(id,x,y,parentId=null)=>({id,label:id,shape:'rectangle',x,y,width:120,height:54,parentId});
 function fixture(){const m=emptyModel();m.nodes=[node('A',50,80),node('B',400,80)];m.edges=[{id:'E',label:'',source:'A',target:'B',routing:'orthogonal',direction:'forward',style:'normal',sourceSide:'east',targetSide:'west',waypoints:[{x:250,y:300},{x:500,y:300}]}];return m;}
 test('one endpoint keeps a fixed corridor; both endpoints and self loops translate',()=>{const m=fixture(),points=copy(m.edges[0].waypoints);moveSelection(m,new Set(['A']),30,40);assert.deepEqual(m.edges[0].waypoints,points);moveSelection(m,new Set(['A','B']),20,-10);assert.deepEqual(m.edges[0].waypoints,points.map(p=>({x:p.x+20,y:p.y-10})));m.edges[0].target='A';moveSelection(m,new Set(['A']),10,5);assert.equal(m.edges[0].waypoints[0].x,280);});

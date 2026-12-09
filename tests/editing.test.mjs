@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyModel,copy,nodeMetrics,resizeNode,diagramFontSize,validateModel,expandZones,shapes} from '../core.mjs';
-import {resizeObject,resizeNodeTo,alignmentGuides} from '../editing.mjs';
-import {overlapsWithGap} from '../geometry.mjs';
+import {emptyModel,copy,nodeMetrics,resizeNode,diagramFontSize,validateModel,expandZones,shapes} from '../core.mjs?v=editor-five-1';
+import {resizeObject,resizeNodeTo,alignmentGuides} from '../editing.mjs?v=editor-five-1';
+import {overlapsWithGap} from '../geometry.mjs?v=editor-five-1';
 const node=(id='A',x=100,y=100)=>({id,label:'Review application',shape:'rectangle',parentId:null,x,y,width:120,height:54});
 const model=()=>{const m=emptyModel();m.nodes=[node()];resizeNode(m.nodes[0]);return m;};
 test('manual sizing supports every shape, anchors opposite corners and keeps circles round',()=>{

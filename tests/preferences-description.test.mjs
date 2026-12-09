@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {emptyModel,displayText,nodeMetrics,containerTitleBox,containerContentBox,zoneHeaderHeight,expandZones,validateModel,resizeNode,toMermaid} from '../core.mjs';
-import {copyFragment,readFragment,pasteFragment} from '../clipboard.mjs';
-import {readAutosavePreference,writeAutosavePreference,createRecentFiles} from '../recent-files.mjs';
+import {emptyModel,displayText,nodeMetrics,containerTitleBox,containerContentBox,zoneHeaderHeight,expandZones,validateModel,resizeNode,toMermaid} from '../core.mjs?v=editor-five-1';
+import {copyFragment,readFragment,pasteFragment} from '../clipboard.mjs?v=editor-five-1';
+import {readAutosavePreference,writeAutosavePreference,createRecentFiles} from '../recent-files.mjs?v=editor-five-1';
 const node=(id,extra={})=>({id,label:'Short label',description:'A longer description with several words on multiple lines\nSecond paragraph',shape:'rectangle',parentId:null,x:0,y:0,width:160,height:70,...extra});
 const store=()=>{const values=new Map();return{getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v)};};
 test('autosave is a browser preference with a safe default and blocked-storage fallback',()=>{const s=store();assert.equal(readAutosavePreference(s),false);assert.equal(writeAutosavePreference(s,true),true);assert.equal(readAutosavePreference(s),true);writeAutosavePreference(s,false);assert.equal(readAutosavePreference(s),false);assert.equal(readAutosavePreference(null),false);assert.equal(writeAutosavePreference(null,true),false);});

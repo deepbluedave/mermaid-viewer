@@ -18,6 +18,7 @@ The [hosted editor](https://deepbluedave.github.io/mermaid-viewer/) uses GitHub 
 
 ## Edit a diagram
 
+- **Format Painter** copies appearance between nodes. Select a source, click the paintbrush, then click a target (or focus it and press Enter). Double-click or Shift-click the brush to keep it active across targets; Escape exits. Content, metadata, geometry and saved routing settings stay with the target. If a different shape or icon would need extra room, the target keeps its shape but receives the colours and border styling. WebMCP's `copy_appearance` applies a batch in one undoable edit and reports any retained shapes.
 - Select an object to use the **quick actions in Properties** (or the header **Selection actions** button when the panel is hidden). Change shapes, colors, line styles, arrows, padding, or routes there. Use **More** for all actions, or right-click the object. Double-click a label to edit it. Edit popovers preview changes; **Apply** or a valid click-away makes one Undo step. **Cancel** or Escape restores the opening state. Invalid values keep the editor open.
 - Click a selected connection's endpoint to open **Side** and **Move up/down** controls beside it. Top/bottom sides use **Move left/right**. Source and Target tabs identify the end you are editing. Dragging an endpoint still reconnects it.
 - **File** contains New diagram, Open, Recent files, Save as, Download a copy, Autosave and Export; **Edit** contains Undo, Redo, Copy and Paste; **Open** and **Save** stay together in the compact header. **View** switches Hierarchy, Mermaid source and Properties. **Diagram** contains Theme, flow direction, layout style, Auto layout and Text size. Menus support arrows, typeahead and keyboard focus return; flyouts keep the parent menu visible; Left/Escape returns to it without moving selected objects.
@@ -40,6 +41,34 @@ The [hosted editor](https://deepbluedave.github.io/mermaid-viewer/) uses GitHub 
 - Direction and layout preferences take effect through **Auto layout**. Mermaid/ELK factors in zones and node containers; a final clearance pass accounts for expanded shapes/titles and keeps unrelated sibling objects at least 24 units from container borders. Ordinary edits retain manual placement. Moves, structural edits, source application, and automatic layout support Undo/Redo.
 
 Shortcuts: **V** Select, **H** Pan, **N** Node, **C** Connect, **Z** Zone; hold **Space** on the canvas to pan. Arrow keys nudge by 10 units (20 with snapping), Shift+arrow by 50. **Escape** cancels a gesture/tool, **Delete** removes the selection, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+Shift+Z** redoes, **Ctrl/Cmd+C/V** copies/pastes diagram selections, and **Ctrl/Cmd+S** saves. Text fields keep their usual clipboard behaviour.
+
+## Trace a flow
+
+Choose **View → Trace a flow**, then select a source and target (nodes or zones).
+The canvas highlights connections you can follow from source to target and dims
+other objects. It follows the arrows (both ways for double arrows); arrowless
+connections are skipped. A loop counts when you can take it and still reach the
+target. The trace runs on actual connections, even through collapsed containers;
+the canvas highlights the visible container and tells you when the trace is
+partly hidden. **Close trace** removes the highlight. It does not change the
+diagram, its Undo history, or exports.
+
+WebMCP's read-only `trace_flow` accepts `sourceId` and `targetId`. It returns
+`found`, `nodeIds` (including zones), and `edgeIds` in project order, plus the
+diagram revision. It uses the same rules as the editor and does not enumerate
+individual paths.
+
+### Find and node attributes
+
+Use **View → Find in diagram** or **Ctrl/Cmd+Shift+F** to search labels, descriptions, notes and node attributes. Click a match to see it on the canvas, even inside a collapsed container. Closing Find restores the prior view; **Select in editor** opens that object for editing, and **Expand and select** explicitly expands its ancestors when needed.
+
+Select a node and open **Properties → Attributes** to add unique name–value pairs, such as `Owner: IAM`. Find matches plain text or a specific attribute via `Owner: IAM`. Attributes stay in Studio project JSON (not on the canvas or in Mermaid exports); matching-ID source edits retain them. WebMCP exposes read-only `find_in_diagram` and accepts `properties.attributes` on node edits, using an array of `{"name":"Owner","value":"IAM"}` rows or `null` to clear it.
+
+## Open from GitHub
+
+Choose **File → Open from GitHub…** and enter a public GitHub repository, folder, or file link. A repository or folder opens a list of its immediate Mermaid/Studio JSON files and subfolders. A file link shows an **Open editable copy** button. Studio JSON preserves positions, manual routes, styles and notes; Mermaid source is imported and laid out as usual. The current file’s normal save/discard guard still applies. The imported copy is disconnected from GitHub and saving it does not modify the repository.
+
+Only anonymous, read-only GitHub requests are used. Private repos, other hosts and files larger than 1 MiB are not supported. For branches with slashes, use a GitHub commit permalink or encode slashes in the ref as `%2F`. GitHub may limit anonymous requests. WebMCP can inspect the same links with `inspect_github_diagram` and open a file with `open_github_diagram`. Opening requires the current revision and rejects dirty or blocked editor state instead of discarding work.
 
 ## Manual connection routes
 

@@ -1,22 +1,26 @@
-import {registerWebMCP} from './webmcp.mjs?v=icons-3';
-import {shapeNames,chooseShape} from './node-shapes.mjs?v=icons-3';
-import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=icons-3';
-import {createIconPicker,iconPreview} from './icon-picker.mjs?v=icons-3';
-import {presentationModel} from './presentation.mjs?v=icons-3';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=icons-3';
-import {resizeObject,resizeNodeTo,alignmentGuides} from './editing.mjs?v=icons-3';
-import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=icons-3';
+import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
+import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=editor-five-1';
+import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
+import {registerWebMCP} from './webmcp.mjs?v=editor-five-1';
+import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
+import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
+import {createIconPicker,iconPreview} from './icon-picker.mjs?v=editor-five-1';
+import {presentationModel} from './presentation.mjs?v=editor-five-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=editor-five-1';
+import {resizeObject,resizeNodeTo,alignmentGuides} from './editing.mjs?v=editor-five-1';
+import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
-import { DiagramRouter, sidePoint } from './routing.mjs?v=icons-3';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=icons-3';
-import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=icons-3';
-import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=icons-3';
-import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=icons-3';
-import {createEditingControls} from './controls.mjs?v=icons-3';
-import {themes,diagramTheme} from './themes.mjs?v=icons-3';
-import {createProjectFiles} from './file-ui.mjs?v=save-retry-1';
-import {newSessionId} from './files.mjs';
-import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs';
+import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=editor-five-1';
+import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
+import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=editor-five-1';
+import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
+import {createEditingControls} from './controls.mjs?v=editor-five-1';
+import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
+import {createProjectFiles} from './file-ui.mjs?v=editor-five-1';
+import {newSessionId} from './files.mjs?v=editor-five-1';
+import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
+import {createTracePanel} from './trace-ui.mjs?v=editor-five-1';
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
@@ -35,8 +39,73 @@ let activeWaypoint=null,waypointEdge=null;
 let activeLabel=null;
 const collapsedZones=new Set();
 let inspectedId=null;
+let findPreviewRouter=null;
+function clearFindPreview(){
+  $('find-scene-preview')?.remove();world.style.removeProperty('visibility');
+  findPreviewRouter?.dispose();findPreviewRouter=null;
+}
+function previewFindResult(id,dialog){
+  clearFindPreview();
+  const revealed=findRevealModel(model,id),item=object(presentationModel(revealed),id);
+  if(!item||!router)return false;
+  findPreviewRouter=new DiagramRouter(AvoidLib.getInstance());
+  const previewRoutes=findPreviewRouter.route(revealed);
+  const scene=createScene(revealed,previewRoutes,new Set([id]),{controls:false});scene.id='find-preview-scene';
+  const frame=svgElement('g',{id:'find-scene-preview','aria-hidden':'true'});frame.append(scene);
+  const bounds=model.edges.includes(object(model,id))?previewRoutes.get(id):[{x:item.x,y:item.y},{x:item.x+item.width,y:item.y+item.height}];
+  if(!bounds?.length){clearFindPreview();throw new Error('The result has no visible bounds.');}
+  const x1=Math.min(...bounds.map(p=>p.x)),x2=Math.max(...bounds.map(p=>p.x)),y1=Math.min(...bounds.map(p=>p.y)),y2=Math.max(...bounds.map(p=>p.y));
+  const viewRect=viewport.getBoundingClientRect(),panelRect=dialog.getBoundingClientRect();
+  const narrow=matchMedia('(max-width: 700px)').matches;
+  const usableLeft=narrow?0:Math.max(0,Math.min(viewRect.width*.45,panelRect.right-viewRect.left));
+  const usableTop=narrow?Math.max(0,Math.min(viewRect.height*.68,panelRect.bottom-viewRect.top)):0;
+  const width=Math.max(50,viewRect.width-usableLeft),height=Math.max(50,viewRect.height-usableTop);
+  const scale=Math.max(.02,Math.min(1.35,Math.max(.8,model.settings.view.scale),(width-24)/Math.max(1,x2-x1),(height-24)/Math.max(1,y2-y1)));
+  frame.setAttribute('transform',`translate(${usableLeft+width/2-(x1+x2)/2*scale},${usableTop+height/2-(y1+y2)/2*scale}) scale(${scale})`);
+  world.style.visibility='hidden';canvas.append(frame);
+  return revealed!==model;
+}
+const findDialog=createFindDialog({getModel:()=>model,preview:previewFindResult,clearPreview:clearFindPreview,selectInEditor:selectAndReveal});
+function openFind(invoker){
+  if(busy||gesture||files?.dialogOpen()||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return;
+  flushPropertyEdit();findDialog.open(invoker);
+}
+
 let panelsSuspended=false,hierarchyNeedsRefresh=false;
 const history=new History();
+let painter=null;
+function painterSource(){const id=selection.size===1?[...selection][0]:null;return model.nodes.find(node=>node.id===id);}
+function cancelPainter(){painter=null;}
+function armPainter(continuous){
+  const source=painter?.documentId===documentId?model.nodes.find(n=>n.id===painter.sourceId):painterSource();
+  if(busy||gesture||!source||(editingControls&&!editingControls.beforeAction()))return;
+  if(!continuous&&painter?.continuous){
+    cancelPainter();safeDraw({reroute:false});status('Format Painter off.');return;
+  }
+  setTool('select');
+  if(tool!=='select')return;
+  painter={sourceId:source.id,documentId,continuous};
+  updateControls();
+  status(continuous?'Format Painter locked. Choose target nodes; Escape stops.':'Choose a node to paint. Escape cancels.');
+}
+function paintTarget(id){
+  if(!painter||!model.nodes.some(n=>n.id===id)||painter.sourceId===id)return;
+  flushPropertyEdit();
+  try{
+    const next=copyAppearance(model,painter.sourceId,[id]),before=copy(model);
+    if(next.affected.length){router.route(next.model);model=next.model;}
+    if(!painter.continuous)cancelPainter();
+    const message=next.shapeSkipped.length?'Kept the target shape so its content and layout still fit.':next.affected.length?'Appearance copied.':'The target already has this appearance.';
+    const feedback=painter?message+' Choose another node or press Escape.':message;
+    commit(before,feedback);
+    status(feedback);
+    viewport.focus({preventScroll:true});
+  }catch(e){error(e);}
+}
+$('btn-format-painter').addEventListener('click',event=>{if(event.detail<2)armPainter(event.shiftKey);});
+$('btn-format-painter').addEventListener('dblclick',event=>{event.preventDefault();armPainter(true);});
+
+const tracePanel=createTracePanel({panel:$('trace-panel'),world,read:()=>({model,selection,documentId}),returnFocus:()=>$('btn-view-menu').focus({preventScroll:true})});
 function error(err) { $('error-message').textContent=err.message||String(err);$('error-banner').hidden=false;status('Action could not be completed.'); }
 function status(message) { $('status').textContent=message; }
 function loading(value,message='Updating diagram…') {busy=value;$('loading').hidden=!value;$('loading').textContent=message;document.querySelectorAll('button,select,input,textarea').forEach(b=>b.disabled=value);if(!value)updateControls();}
@@ -80,6 +149,12 @@ function updateControls() {
   if(selection.size>1){const selected=items(model).filter(n=>selection.has(n.id)),roots=selected.filter(n=>!selected.some(other=>other.id!==n.id&&descendants(model,other.id).has(n.id)));for(const b of properties.querySelectorAll('[data-arrange-minimum]'))b.disabled=busy||roots.length<Number(b.dataset.arrangeMinimum);}
   document.querySelectorAll('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tool===tool)));
   viewport.dataset.tool=tool;
+  if(painter&&(painter.documentId!==documentId||!model.nodes.some(n=>n.id===painter.sourceId)))cancelPainter();
+  const brush=$('btn-format-painter');
+  brush.disabled=busy||(!painter&&!painterSource());
+  brush.setAttribute('aria-pressed',String(Boolean(painter)));
+  brush.dataset.locked=String(painter?.continuous===true);
+  viewport.classList.toggle('is-format-painting',Boolean(painter));
   if(selected&&model.edges.includes(selected))for(const panel of properties.querySelectorAll('.attachment-order')){
     const end=panel.dataset.attachmentEnd,key=attachmentKey(selected.id,end),group=[...router.groups.values()].find(g=>g.entries.some(e=>e.key===key));if(!group)continue;
     const index=group.entries.findIndex(e=>e.key===key),buttons=panel.querySelectorAll('.attachment-order-buttons button');
@@ -87,6 +162,7 @@ function updateControls() {
     panel.querySelector(`#btn-reset-${end}-attachment-order`).disabled=busy||Boolean(gesture)||group.n.id!==selected[end]||!group.manual;
   }
   $('canvas-help').textContent={select:'Drag into or out of containers · Select a connection to edit its route',pan:'Drag to pan · Scroll to zoom · V returns to selection',node:'Click to add a node · Nodes keep a 24-unit gap · Escape cancels',connect:connectSource?'Drag or click a target · Release to connect · Escape cancels':'Drag from any source object to a target · Or click both',zone:'Click to add a zone · Drag nodes and zones into it',waypoint:'Click to place a waypoint · Adding one uses orthogonal routing · Escape cancels'}[tool];
+  if(painter)$('canvas-help').textContent=painter.continuous?'Format Painter · Choose nodes · Escape stops':'Format Painter · Choose a node · Escape cancels';
   editingControls?.render();files?.render();
 }
 function draw({inspect=true,reroute=true}={}) {
@@ -98,7 +174,7 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint}));updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  world.replaceChildren(createScene(model,routes,selection,{tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint}));tracePanel.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
@@ -120,7 +196,7 @@ function mutate(message,fn,{inspect=true,axis=null,spacing=true}={}) {
   try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
   catch(e){model=before;selection=previousSelection;safeDraw();error(e);}
 }
-function setTool(value){if(editingControls&&!editingControls.beforeAction())return;if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
+function setTool(value){if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
 function select(id,extend=false){if(editingControls&&!editingControls.beforeAction())return;flushPropertyEdit();activeWaypoint=null;activeLabel=null;if(extend){selection.has(id)?selection.delete(id):selection.add(id);}else selection=new Set(id?[id]:[]);for(const selected of selection){let parent=object(model,selected)?.parentId;while(parent){collapsedZones.delete(parent);parent=object(model,parent)?.parentId;}}safeDraw({reroute:false});}
 function queuePropertyEdit(edit){if(pendingPropertyEdit&&(pendingPropertyEdit.id!==edit.id||(pendingPropertyEdit.field||'label')!==(edit.field||'label')))flushPropertyEdit();pendingPropertyEdit={...pendingPropertyEdit,...edit};}
 function flushFontSize(){
@@ -189,6 +265,7 @@ function executeControl(command,target,value){
   switch(command){
     case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
+    case 'find-diagram':openFind($('btn-view-menu'));break;
     case 'recent':files.showRecent();break;
     case 'set-shape':mutate('Node shape updated.',()=>{chooseShape(object(model,id),value);resizeNode(object(model,id),diagramFontSize(model));});break;
     case 'set-style':mutate('Line style updated.',()=>object(model,id).style=value);break;
@@ -209,10 +286,12 @@ function executeControl(command,target,value){
     case 'node':if(target.point)addNode(target.point);else setTool('node');break;
     case 'zone':if(target.point)addZone(target.point);else setTool('zone');break;
     case 'fit-diagram':fit();break;
+    case 'trace-flow':tracePanel.open();break;
     case 'tool':setTool(value);break;
     case 'details':renderProperties();break;
     case 'new':files.newDiagram();break;
     case 'open':files.open();break;
+    case 'open-github':files.showGitHub();break;
     case 'save':saveProject();break;
     case 'save-as':files.save(true);break;
     case 'download-copy':files.downloadCopy();break;
@@ -276,6 +355,7 @@ function renderProperties(){
   propertyGroup('Context');
   if(!model.edges.includes(n)){const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=Boolean(n.showDescription);field('Show description',toggle);toggle.addEventListener('change',()=>executeControl('show-description',target));}
   for(const name of ['description','notes']){const input=document.createElement('textarea');input.value=n[name]||'';input.rows=name==='notes'?3:2;field(name[0].toUpperCase()+name.slice(1),input);input.addEventListener('input',()=>{fitTextArea(input);previewPropertyEdit({id,field:name,value:input.value});});input.addEventListener('change',()=>{queuePropertyEdit({id,field:name,value:input.value});flushPropertyEdit();});input.addEventListener('blur',flushPropertyEdit);}
+  if(model.nodes.includes(n)){propertyGroup('Attributes');renderNodeAttributes(propertyHost,n,next=>{changeAppearance('Node attributes updated.',()=>{const node=object(model,id);if(next.length)node.attributes=next;else delete node.attributes;});});}
   if(model.edges.includes(n)) {
     propertyGroup('Structure');
     const endpoints=items(model).map(o=>[o.id,`${identityText(o).replace(/\n/g,' ')} (${o.id})`]);
@@ -345,7 +425,7 @@ function renderProperties(){
     const geometry=document.createElement('div');geometry.className='geometry';geometry.textContent=`Position ${Math.round(n.x)}, ${Math.round(n.y)} · Size ${Math.round(n.width)} × ${Math.round(n.height)}`;propertyHost.append(geometry);
     const connections=model.edges.filter(e=>e.source===id||e.target===id);if(connections.length){propertyGroup('Connections');for(const e of connections){const b=document.createElement('button');b.className='flow-row';b.textContent=`${e.source===id?'→':'←'} ${identityText(object(model,e.source===id?e.target:e.source))}${e.label?' · '+identityText(e):''}`;b.addEventListener('click',()=>selectAndReveal(e.id));propertyHost.append(b);}}
   }
-  for(const name of ['Label','Context','Appearance','Geometry','Structure','Connection route','Connection label','Connections']){const group=[...properties.children].find(el=>el.dataset.group===name);if(group)properties.append(group);}
+  for(const name of ['Label','Context','Attributes','Appearance','Geometry','Structure','Connection route','Connection label','Connections']){const group=[...properties.children].find(el=>el.dataset.group===name);if(group)properties.append(group);}
   for(const p of properties.querySelectorAll('.property-group>.small-note'))if(p.textContent.length>85){const help=document.createElement('details'),summary=document.createElement('summary');help.className='property-help';const group=p.parentElement.dataset.group;summary.textContent=group==='Connection route'?(p.textContent.startsWith('Move an attachment')?'Attachment order':'Waypoints and sides'):group==='Connection label'?'Label placement':'Zone sizing';p.replaceWith(help);help.append(summary,p);}
   fitPropertyText();
   propertyHost=properties;
@@ -401,10 +481,16 @@ document.addEventListener('click',event=>{if(blockedPaletteClick&&event.target.c
 function connectionAt(clientX,clientY){const hit=document.elementFromPoint(clientX,clientY),handle=hit?.closest('[data-connect]'),id=handle?.dataset.connect||hit?.closest('[data-object-id]')?.dataset.objectId;return items(model).some(n=>n.id===id)?{id,side:handle?.dataset.side||null}:null;}
 function beginConnection(event,source,side=null,clickTarget=null,targetSide=null){capture(event,{type:'connect',source,side,clickTarget,targetSide});connectSource=source;hoverId=null;selection=new Set([source]);safeDraw({reroute:false});viewport.focus();status(clickTarget?'Release over the target to connect.':'Drag to a target and release, or click the target. Escape cancels.');}
 function beginPointer(event){
-  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar'))return;
+  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel'))return;
   if(editingControls&&!editingControls.beforeAction())return;
   $('error-banner').hidden=true;
   const point=diagramPoint(event),target=event.target;
+  if(painter&&!spaceHeld){
+    event.preventDefault();
+    paintTarget(target.closest('[data-object-id][data-kind="node"]')?.dataset.objectId ??
+      target.closest('[data-resize]')?.dataset.resize);
+    return;
+  }
   const collapse=target.closest('[data-collapse]');if(collapse){event.preventDefault();executeControl('collapse',{id:collapse.dataset.collapse});return;}
   if(tool==='pan'||spaceHeld){capture(event,{type:'pan',view:{...model.settings.view}});return;}
   if(tool==='waypoint'){
@@ -505,11 +591,11 @@ function cancelGesture(){if(!gesture)return;if(frame){cancelAnimationFrame(frame
 viewport.addEventListener('pointercancel',cancelGesture);viewport.addEventListener('lostpointercapture',()=>{if(gesture)cancelGesture();});window.addEventListener('blur',()=>{spaceHeld=false;paletteStart=null;cancelGesture();});
 viewport.addEventListener('dblclick',event=>{if(busy||tool!=='select'||event.target.closest('[data-waypoint],[data-route-segment],[data-reconnect]'))return;const id=event.target.closest('[data-object-id]')?.dataset.objectId;if(id){select(id);editingControls?.editLabel(id);}});
 function zoomAt(scale,point={x:viewport.clientWidth/2,y:viewport.clientHeight/2}){const v=model.settings.view,next=Math.max(.02,Math.min(8,scale)),ratio=next/v.scale;v.x=point.x-(point.x-v.x)*ratio;v.y=point.y-(point.y-v.y)*ratio;v.scale=next;updateView();}
-viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar'))return;event.preventDefault();if(gesture||busy)return;zoomAt(model.settings.view.scale*Math.exp(-event.deltaY*.0015),canvasPoint(event));},{passive:false});
+viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar,.trace-panel'))return;event.preventDefault();if(gesture||busy)return;zoomAt(model.settings.view.scale*Math.exp(-event.deltaY*.0015),canvasPoint(event));},{passive:false});
 function fit(){if(!items(model).length)return;const scene=world.querySelector('#diagram-scene');if(!scene)return;const b=scene.getBBox(),padding=54;const scale=Math.max(.02,Math.min(1.25,(viewport.clientWidth-2*padding)/Math.max(1,b.width),(viewport.clientHeight-2*padding)/Math.max(1,b.height)));model.settings.view={x:(viewport.clientWidth-b.width*scale)/2-b.x*scale,y:(viewport.clientHeight-b.height*scale)/2-b.y*scale,scale};updateView();}
 function deleteSelected(){if(activeWaypoint&&selection.has(activeWaypoint.edgeId)){mutate('Waypoint removed.',()=>{object(model,activeWaypoint.edgeId)?.waypoints?.splice(activeWaypoint.index,1);activeWaypoint=null;});return;}mutate('Selection deleted.',()=>{deleteSelection(model,selection);selection.clear();});}
 function undo(redo=false){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
-async function runAsync(message,fn,{forceSource=false}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));router.route(model);commit(before,message,{forceSource});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
+async function runAsync(message,fn,{forceSource=false,signal}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));if(signal?.aborted)throw new Error('GitHub import cancelled; no edits applied.');router.route(model);commit(before,message,{forceSource});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
 async function applySource(){flushPropertyEdit();const draft=editor.value;if(!draft.trim()){error(new Error('Enter a Mermaid flowchart, or choose New for an empty diagram.'));return;}let fresh=false;const applied=await runAsync('Source applied.',async()=>{const parsed=await importMermaid(draft,{layout:model.settings.layout}),ids=new Set(items(model).map(n=>n.id));fresh=!items(parsed).some(n=>ids.has(n.id));model=mergeSource(model,parsed);selection=new Set([...selection].filter(id=>object(model,id)));},{forceSource:true});if(applied&&fresh)fit();}
 function newDiagram(){if(busy||(editingControls&&!editingControls.beforeAction()))return;if(gesture)cancelGesture();flushPropertyEdit();const before=copy(model);model=emptyModel();selection.clear();activeWaypoint=null;activeLabel=null;waypointEdge=null;collapsedZones.clear();connectSource=null;hoverId=null;tool='select';commit(before,'New diagram. Add nodes and zones, or paste Mermaid.',{forceSource:true});syncSource(true);$('error-banner').hidden=true;viewport.focus();}
 async function loadExample(name){if(!name)return;try{const response=await fetch(`./diagrams/${name}.mmd`);if(!response.ok)throw new Error('The local example could not be loaded.');await files.load(new File([await response.text()],name+'.mmd',{type:'text/plain'}));}catch(e){error(e);}finally{$('example').value='';}}
@@ -542,9 +628,14 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(files.dialogOpen()||iconPicker.isOpen())return;
+  if(findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel'))return;
+  if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();openFind();return;}
   const editing=textEditing(event.target);const mod=event.metaKey||event.ctrlKey;
   if(mod&&event.key.toLowerCase()==='s'){event.preventDefault();saveProject();return;}
+  if(event.key==='Escape'&&painter){event.preventDefault();cancelPainter();safeDraw({reroute:false});status('Format Painter off.');return;}
+  if(event.key==='Enter'&&painter&&event.target.closest('#world [data-object-id][data-kind="node"]')){
+    event.preventDefault();paintTarget(event.target.closest('[data-object-id][data-kind="node"]').dataset.objectId);return;
+  }
   if(event.key==='Escape'){paletteStart=null;if(gesture)cancelGesture();else if(connectSource){connectSource=null;selection.clear();safeDraw({reroute:false});status('Connection cancelled. Choose a source.');}else{selection.clear();setTool('select');}return;}
   if(editing||busy)return;
   if(mod&&event.key.toLowerCase()==='z'){event.preventDefault();undo(event.shiftKey);return;}
@@ -571,13 +662,13 @@ files=createProjectFiles({
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
   prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,
   clear:newDiagram,
-  newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;},
-  async load(text,project){
+  newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();},
+  async load(text,project,{preserveLayout=false,signal}={}){
     const opened=await runAsync('File opened.',async()=>{
-      if(project){model=validateModel(JSON.parse(text));ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}
+      if(project){model=validateModel(JSON.parse(text));if(!preserveLayout){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
       else model=await importMermaid(text);
       selection.clear();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;collapsedZones.clear();tool='select';
-    },{forceSource:true});
+    },{forceSource:true,signal});
     if(opened){history.past=[];history.future=[];if(!project)fit();updateControls();}return opened;
   }
 });
@@ -620,7 +711,7 @@ editingControls=createEditingControls({
 function agentState(){
  const f=files.state();return{model,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
- blocked:iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){
@@ -635,7 +726,7 @@ async function computeAgent(message,fn,{signal}={}){
 }
 async function enableWebMCP(){
  webmcpRegistration?.dispose();
- webmcpRegistration=await registerWebMCP({read:agentState,commit:commitAgent,
+ webmcpRegistration=await registerWebMCP({read:agentState,commit:commitAgent,importGitHub:files.importGitHub,
  applyMermaid:(source,options)=>computeAgent('Agent Mermaid source applied.',async previous=>{const incoming=await importMermaid(source,{layout:previous.settings.layout});return options.autoLayout?incoming:mergeSource(previous,incoming);},options),
  arrange:(action,ids,options)=>computeAgent('Agent arrangement applied.',async next=>{if(action==='auto-layout'){if(items(next).length)await layoutModel(next);}else{if(!Array.isArray(ids)||ids.some(id=>!items(next).some(n=>n.id===id)))throw new Error('Choose existing nodes or zones to arrange.');arrange(next,new Set(ids),action);}return next;},options),
  svg:async()=>{const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));return exportSvg(exported,exportRoutes).text;}

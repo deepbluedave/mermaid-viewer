@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {emptyModel,copy,History,moveSelection,groupSelection,deleteSelection,reparent,arrange,toMermaid,resizeNode,validateModel} from '../core.mjs';
+import {emptyModel,copy,History,moveSelection,groupSelection,deleteSelection,reparent,arrange,toMermaid,resizeNode,validateModel} from '../core.mjs?v=editor-five-1';
 const node=(id,x,y,parentId=null)=>({id,label:id,shape:'rectangle',x,y,width:120,height:54,parentId});
 function fixture(){const m=emptyModel();m.zones=[{id:'Outer',label:'Outer',x:0,y:0,width:500,height:400,parentId:null},{id:'Inner',label:'Inner',x:20,y:50,width:350,height:250,parentId:'Outer'}];m.nodes=[node('A',50,100,'Inner'),node('B',200,180,'Inner'),node('C',600,200)];m.edges=[{id:'e1',source:'A',target:'C',label:'test',direction:'forward',style:'normal',routing:'orthogonal'}];return m;}
 test('moving an ancestor and a selected descendant moves each object once',()=>{const m=fixture();moveSelection(m,new Set(['Outer','Inner','A']),30,40);assert.equal(m.nodes[0].x,80);assert.equal(m.nodes[0].y,140);assert.equal(m.zones[1].x,50);assert.equal(m.nodes[2].x,600);});

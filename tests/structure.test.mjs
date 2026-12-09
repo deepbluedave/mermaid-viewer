@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import{emptyModel,copy,ensureNodeSpacing,separateSelection,moveSelection,dropSelection,dropParents,reparent,validateModel,arrange,NODE_GAP}from'../core.mjs';
-import{overlapsWithGap}from'../geometry.mjs';import{bridgedPaths}from'../bridges.mjs';
+import{emptyModel,copy,ensureNodeSpacing,separateSelection,moveSelection,dropSelection,dropParents,reparent,validateModel,arrange,NODE_GAP}from'../core.mjs?v=editor-five-1';
+import{overlapsWithGap}from'../geometry.mjs?v=editor-five-1';import{bridgedPaths}from'../bridges.mjs?v=editor-five-1';
 const node=(id,x,y,parentId=null)=>({id,label:id,shape:'rectangle',x,y,width:120,height:54,parentId});
 const zone=(id,x,y,parentId=null)=>({id,label:id,x,y,width:320,height:260,parentId});
 test('crowded placement separates nodes while preserving stationary objects',()=>{const m=emptyModel();m.nodes=[node('A',0,0),node('B',120,0),node('C',80,30),node('D',80,-40)];const a=copy(m.nodes[0]);ensureNodeSpacing(m,{preferredIds:new Set(['B','C','D'])});assert.deepEqual(m.nodes[0],a);for(let i=0;i<m.nodes.length;i++)for(let j=i+1;j<m.nodes.length;j++)assert.equal(overlapsWithGap(m.nodes[i],m.nodes[j]),false);});

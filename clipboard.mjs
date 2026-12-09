@@ -1,4 +1,4 @@
-import {copy,emptyModel,validateModel,items,descendants,separateSelection,ensureLabelFit,expandZones,ensureNodeSpacing} from './core.mjs?v=icons-3';
+import {copy,emptyModel,validateModel,items,descendants,separateSelection,ensureLabelFit,expandZones,ensureNodeSpacing} from './core.mjs?v=editor-five-1';
 
 const FORMAT='diagram-studio-fragment';
 const MAX_TEXT=12_000_000;

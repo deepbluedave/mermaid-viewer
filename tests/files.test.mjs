@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createFileSession,createRecoveryStore} from '../files.mjs';
+import {createFileSession,createRecoveryStore} from '../files.mjs?v=editor-five-1';
 import {readFile,writeFile,mkdtemp,rm,rename} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';

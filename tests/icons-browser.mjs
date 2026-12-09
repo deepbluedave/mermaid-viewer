@@ -1,7 +1,7 @@
-import {initializeMermaid,importMermaid} from '../mermaid-adapter.mjs?v=icons-3';
-import {toMermaid} from '../core.mjs?v=icons-3';
-import {createScene,exportSvg} from '../scene.mjs?v=icons-3';
-import {iconData} from '../icons.mjs?v=icons-3';
+import {initializeMermaid,importMermaid} from '../mermaid-adapter.mjs?v=editor-five-1';
+import {toMermaid} from '../core.mjs?v=editor-five-1';
+import {createScene,exportSvg} from '../scene.mjs?v=editor-five-1';
+import {iconData} from '../icons.mjs?v=editor-five-1';
 const frame=document.getElementById('app'),out=document.getElementById('results'),results=[];
 const wait=ms=>new Promise(r=>setTimeout(r,ms));async function until(fn){for(let i=0;i<600;i++){if(fn())return;await wait(20);}throw new Error('Timed out waiting for editor');}
 const assert=(ok,message)=>{if(!ok)throw new Error(message);};async function test(name,fn){try{await fn();results.push({name,pass:true});}catch(e){results.push({name,pass:false,error:e.stack});}out.textContent=JSON.stringify(results,null,2);}

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
-import {iconPacks,loadIconPack,ensureIconPacks,iconData,iconBody,iconCatalog,searchIcons,mermaidIconPacks,needsIconPack} from '../icons.mjs?v=icons-3';
-import {emptyModel,validateModel,toMermaid} from '../core.mjs';
+import {iconPacks,loadIconPack,ensureIconPacks,iconData,iconBody,iconCatalog,searchIcons,mermaidIconPacks,needsIconPack} from '../icons.mjs?v=editor-five-1';
+import {emptyModel,validateModel,toMermaid} from '../core.mjs?v=editor-five-1';
 
 const root=new URL('../',import.meta.url),calls=[];
 globalThis.fetch=async url=>{assert.equal(url.protocol,'file:');assert(url.pathname.startsWith(new URL('vendor/icons/',root).pathname));calls.push(url.pathname);return new Response(await readFile(url),{headers:{'Content-Type':'application/json'}});};
