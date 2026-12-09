@@ -25,12 +25,13 @@ await test('native WebMCP registers six tools and reports stable diagram/file co
 await test('native agent batch creates connected actors with one-step Undo/Redo',async()=>{const before=await call('get_diagram',{}),result=await call('edit_diagram',{expectedRevision:before.revision,operations:[{action:'add_node',id:'ToolHuman',shape:'human',x:1200,y:100},{action:'add_node',id:'ToolAgent',shape:'agent',x:1450,y:100},{action:'add_edge',id:'ToolLink',source:'ToolHuman',target:'ToolAgent',label:'**works**',properties:{textFormat:'markdown'}}]});assert(!result.error,result.error);assert(doc.querySelector('.diagram-node[data-object-id="ToolAgent"]'),'agent visible');$('btn-undo').click();assert(!doc.querySelector('[data-object-id="ToolHuman"]')&&!doc.querySelector('[data-object-id="ToolAgent"]'),'single Undo removes batch');$('btn-redo').click();assert(doc.querySelector('[data-edge-id="ToolLink"]'),'single Redo restores batch');});
 await test('native Fit uses the toolbar viewport without changing the editable project',async()=>{
  const before=await call('get_diagram',{}),expectedGeometry=JSON.stringify([before.model.nodes,before.model.zones,before.model.edges,before.selection,before.file]),undo=$('btn-undo').disabled,redo=$('btn-redo').disabled;
- $('btn-fit').click();const toolbarView=(await call('get_diagram',{})).model.settings.view;
+ // Fit includes screen-sized handles, so compare both paths from the same zoom.
+ $('btn-fit').click();$('btn-zoom-in').click();$('btn-fit').click();const toolbarView=(await call('get_diagram',{})).model.settings.view;
  $('btn-zoom-in').click();assert(JSON.stringify((await call('get_diagram',{})).model.settings.view)!==JSON.stringify(toolbarView),'zoomed away from fit');
  const fit=await call('fit_diagram',{}),after=await call('get_diagram',{});
  assert(fit.fitted&&fit.revision===before.revision&&after.revision===before.revision,'fit does not advance revision');
  const sameView=view=>['x','y','scale'].every(key=>Math.abs(view[key]-toolbarView[key])<1e-6);
- assert(sameView(fit.view)&&sameView(after.model.settings.view),'same viewport as Fit button');
+ assert(sameView(fit.view)&&sameView(after.model.settings.view),`same viewport as Fit button: ${JSON.stringify({toolbarView, fit:fit.view, after:after.model.settings.view})}`);
  assert(JSON.stringify([after.model.nodes,after.model.zones,after.model.edges,after.selection,after.file])===expectedGeometry,'geometry, selection and file state unchanged');
  assert($('btn-undo').disabled===undo&&$('btn-redo').disabled===redo,'Undo/Redo controls unchanged');
  $('btn-undo').click();assert(!doc.querySelector('[data-object-id="ToolHuman"]'),'Undo goes straight to preceding agent batch');$('btn-redo').click();assert(doc.querySelector('[data-object-id="ToolHuman"]'),'Redo restores preceding agent batch');
