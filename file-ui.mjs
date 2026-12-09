@@ -21,6 +21,19 @@ export function createProjectFiles(api){
     catch{recoveryFailed=true;render();}
   }
   function changed(){if(!started||switching)return;try{session.update(snapshot());recover();}catch{/* Only the last validated diagram is eligible for saving. */}}
+  const noticeToggle=$('file-notice-toggle'), fileNotice=$('file-notice');
+  let noticePause=null,noticeExpanded=false;
+  function expandNotice(expanded,focus=false){
+    if(!noticePause)return;
+    noticeExpanded=expanded;noticeToggle.setAttribute('aria-expanded',String(expanded));fileNotice.hidden=!expanded;
+    if(focus)(expanded?fileNotice.querySelector('button'):noticeToggle)?.focus({preventScroll:true});
+  }
+  noticeToggle.addEventListener('click',()=>expandNotice(!noticeExpanded,true));
+  fileNotice.addEventListener('keydown',event=>{
+    if(noticePause&&noticeExpanded&&event.key==='Escape'){
+      event.preventDefault();event.stopPropagation();expandNotice(false,true);
+    }
+  });
   function render(){
     const s=session.state();$('file-name').textContent=s.name;$('file-state').textContent=s.label;
     $('file-state').dataset.state=s.paused?'paused':s.saving?'saving':s.dirty?'dirty':'saved';
@@ -28,15 +41,19 @@ export function createProjectFiles(api){
     $('file-info').dataset.connected=String(s.connected);$('file-info').dataset.direct=String(supported());
     $('file-info').dataset.autosave=String(s.autosave);
     $('btn-save').title=s.connected?`Save ${s.name} (Ctrl/Cmd+S)`:'Save project (Ctrl/Cmd+S)';
+    if(s.paused!==noticePause){noticePause=s.paused;noticeExpanded=false;}
+    noticeToggle.hidden=!noticePause;
+    noticeToggle.setAttribute('aria-expanded',String(noticeExpanded));
     const nextNotice=s.paused?JSON.stringify([s.paused,lastError?.message]):recovery?JSON.stringify([recovery.key,recovery.filename]):'';
     if(nextNotice===noticeKey)return;noticeKey=nextNotice;
-    const notice=$('file-notice');notice.replaceChildren();notice.hidden=true;
+    const notice=fileNotice;notice.replaceChildren();notice.hidden=true;notice.classList.toggle('file-notice-paused',Boolean(noticePause));
     const action=(label,fn)=>{const b=document.createElement('button');b.textContent=label;b.addEventListener('click',fn);notice.append(b);};
     if(s.paused){
-      notice.hidden=false;const p=document.createElement('p');p.textContent=lastError?.message||'Autosave paused. Your edits are still here.';notice.append(p);
+      notice.hidden=!noticeExpanded;const p=document.createElement('p');p.textContent=lastError?.message||'Autosave paused. Your edits are still here.';notice.append(p);
       if(s.paused==='conflict'){action('Reload file',reload);action('Save as…',()=>save(true));action('Overwrite',()=>save(false,true));}
       else{action('Retry Save',()=>save());action('Save as…',()=>save(true));}
       action('Download a copy',downloadCopy);
+      action('Close',()=>expandNotice(false,true));
     }else if(recovery){
       notice.hidden=false;const p=document.createElement('p');p.textContent=`Browser recovery available: ${recovery.filename||'Untitled'}. This is an unsaved recovery copy.`;notice.append(p);action('Restore recovery',restore);action(recoveryStore.owns(recovery)?'Discard recovery':'Dismiss recovery',()=>{try{if(recoveryStore.owns(recovery))recoveryStore.remove(recovery);}catch{}recovery=null;recoveryKey='';recover();render();});
     }

@@ -266,3 +266,13 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .github-results button{text-align:left;white-space:normal;overflow-wrap:anywhere}
 .github-status:empty{display:none}
 @media(max-width:850px){.github-dialog button{min-height:44px}.github-dialog input{font-size:16px}}
+
+
+#file-notice-toggle{min-height:22px;padding:1px 6px;font-size:10px;color:#fbbf24;border-color:#785821}
+#file-info:has(#file-notice-toggle:not([hidden])){max-width:60%}
+.file-notice-paused{top:auto;bottom:12px;right:auto;width:min(420px,calc(100% - 24px))}
+@media(max-width:850px){
+ body>footer:has(#file-notice-toggle:not([hidden])){height:52px;min-height:52px;padding-block:3px}
+ #file-notice-toggle{min-height:44px}
+ #file-info:has(#file-notice-toggle:not([hidden])){max-width:100%}
+}

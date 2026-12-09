@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <link rel="stylesheet" href="trace.css?v=editor-five-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=editor-five-1">
+  <link rel="stylesheet" href="studio.css?v=compact-save-1">
 </head>
 <body>
   <header class="topbar">
@@ -92,7 +92,7 @@
       <details class="keyboard-help"><summary>Keyboard shortcuts</summary><p>V Select · H Pan · N Node · C Connect · Z Zone</p><p>Arrow keys nudge · Shift for larger steps<br>Escape cancels · Delete removes</p><p>Ctrl/Cmd+Z Undo · Ctrl/Cmd+S Save</p></details>
     </aside>
   </main>
-  <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
+  <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
   <dialog class="github-dialog" id="github-dialog" aria-labelledby="github-dialog-title">
     <h2 id="github-dialog-title">Open from GitHub</h2>
     <form>
@@ -109,6 +109,6 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=editor-five-1"></script>
+  <script type="module" src="./app.mjs?v=compact-save-1"></script>
 </body>
 </html>
