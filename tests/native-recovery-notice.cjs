@@ -16,7 +16,16 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
         nodes:[{id:'A',label:'Recovered diagram',x:100,y:160,width:180,height:60,shape:'rectangle',parentId:null}],edges:[],zones:[]})
      }));
    });
-   await page.goto(base+'/viewer.html');const control=page.getByRole('button',{name:action,exact:true});
+   await page.goto(base+'/viewer.html');
+   const badge=page.getByRole('button',{name:'Recovery available'});
+   await badge.waitFor();
+   assert.equal(await page.locator('#file-notice').isHidden(),true);
+   await badge.click();
+   await page.getByRole('button',{name:'Close',exact:true}).click();
+   assert.equal(await page.locator('#file-notice').isHidden(),true);
+   assert.equal(await badge.isVisible(),true,'closing keeps browser copy');
+   await badge.click();
+   const control=page.getByRole('button',{name:action,exact:true});
    await control.click({timeout:5000});
    await page.waitForFunction(()=>document.querySelector('#file-notice').hidden,null,{timeout:3500});
    const nodes=page.locator('.diagram-node');
