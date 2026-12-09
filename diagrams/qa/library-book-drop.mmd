@@ -1,0 +1,12 @@
+flowchart TD
+    Returned(["Book returned"])
+    Scan["Scan the book"]
+    Match{"Record found?"}
+    Shelf["Send to reshelving"]
+    Desk["Check at the desk"]
+    Record[("Catalogue")]
+    Returned received@--> Scan
+    Scan lookup@--> Match
+    Match yes@-->|Yes| Shelf
+    Match no@-->|No| Desk
+    Scan audit@-.->|Log scan| Record

@@ -1,0 +1,14 @@
+flowchart LR
+    Mast["Weather mast"]
+    Relay("Radio relay")
+    Review{"Signal quality good?"}
+    Archive[("Observation archive")]
+    Alerts["Volunteer alerts"]
+    Mast readings@-->|Readings| Relay
+    Mast battery@-.->|Battery status| Relay
+    Relay samples@==>|Weather samples| Review
+    Relay retry@-->|Retry| Relay
+    Review confirmed@-->|Confirmed| Archive
+    Review weak@-.->|Weak signal| Alerts
+    Archive summary@---|Daily summary| Alerts
+    Alerts ack@<-->|Acknowledgement| Relay

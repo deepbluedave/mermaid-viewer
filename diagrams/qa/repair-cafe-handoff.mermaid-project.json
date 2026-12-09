@@ -1,0 +1,161 @@
+{
+  "version": 1,
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 13,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    }
+  },
+  "nodes": [
+    {
+      "id": "Intake",
+      "label": "Donation received",
+      "x": 50,
+      "y": 148,
+      "width": 165,
+      "height": 70,
+      "shape": "stadium",
+      "parentId": null,
+      "backgroundColor": "#DBEAFE",
+      "fontColor": "#172554",
+      "borderColor": "#1D4ED8"
+    },
+    {
+      "id": "Assessment",
+      "label": "Check condition",
+      "x": 350,
+      "y": 134,
+      "width": 170,
+      "height": 68,
+      "shape": "rounded",
+      "parentId": "Workshop",
+      "backgroundColor": "#CCFBF1",
+      "fontColor": "#134E4A",
+      "borderColor": "#0F766E",
+      "description": "Check whether the lamp can be repaired or should be recycled.",
+      "notes": "Fixture note: keep this text in editable JSON, not in the diagram image.",
+      "showDescription": false
+    },
+    {
+      "id": "Repair",
+      "label": "Repair lamp",
+      "x": 590,
+      "y": 210,
+      "width": 160,
+      "height": 66,
+      "shape": "rectangle",
+      "parentId": "RepairBench",
+      "backgroundColor": "#FDE68A",
+      "fontColor": "#451A03",
+      "borderColor": "#92400E"
+    },
+    {
+      "id": "Test",
+      "label": "Check repair",
+      "x": 590,
+      "y": 316,
+      "width": 160,
+      "height": 66,
+      "shape": "diamond",
+      "parentId": "RepairBench",
+      "backgroundColor": "#FDE68A",
+      "fontColor": "#451A03",
+      "borderColor": "#92400E"
+    },
+    {
+      "id": "Ready",
+      "label": "Ready to lend",
+      "x": 940,
+      "y": 160,
+      "width": 172,
+      "height": 70,
+      "shape": "stadium",
+      "parentId": null,
+      "backgroundColor": "#DCFCE7",
+      "fontColor": "#14532D",
+      "borderColor": "#15803D"
+    }
+  ],
+  "zones": [
+    {
+      "id": "Workshop",
+      "label": "Community repair caf\u00e9",
+      "x": 285,
+      "y": 80,
+      "width": 534,
+      "height": 360,
+      "parentId": null,
+      "backgroundColor": "#F0FDFA",
+      "borderColor": "#0F766E",
+      "description": "Volunteer workspace",
+      "notes": "Children should move with this zone.",
+      "collapsed": false
+    },
+    {
+      "id": "RepairBench",
+      "label": "Repair bench",
+      "x": 550,
+      "y": 152,
+      "width": 251,
+      "height": 257,
+      "parentId": "Workshop",
+      "backgroundColor": "#FFFBEB",
+      "borderColor": "#92400E",
+      "description": "Repair and test work stays together.",
+      "collapsed": true
+    }
+  ],
+  "edges": [
+    {
+      "id": "received",
+      "source": "Intake",
+      "target": "Assessment",
+      "label": "Received",
+      "direction": "forward",
+      "style": "normal",
+      "routing": "orthogonal",
+      "sourceSide": null,
+      "targetSide": null
+    },
+    {
+      "id": "allocate",
+      "source": "Assessment",
+      "target": "Repair",
+      "label": "Repairable",
+      "direction": "forward",
+      "style": "normal",
+      "routing": "orthogonal",
+      "sourceSide": null,
+      "targetSide": null
+    },
+    {
+      "id": "inspect",
+      "source": "Repair",
+      "target": "Test",
+      "label": "Ready to test",
+      "direction": "forward",
+      "style": "normal",
+      "routing": "orthogonal",
+      "sourceSide": null,
+      "targetSide": null
+    },
+    {
+      "id": "handoff",
+      "source": "Test",
+      "target": "Ready",
+      "label": "Passes",
+      "direction": "forward",
+      "style": "normal",
+      "routing": "orthogonal",
+      "sourceSide": null,
+      "targetSide": null,
+      "notes": "Opening the bench reveals the actual source of the handoff."
+    }
+  ]
+}

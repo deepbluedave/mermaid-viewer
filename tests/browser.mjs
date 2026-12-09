@@ -127,4 +127,43 @@ await test('automatic attachment swaps remove the radar bridge and retain labels
  const m=await(await fetch('artifacts/f2-lunar-rescue.mermaid-project.json')).json(),before=JSON.stringify(m),routes=router.route(m),scene=createScene(m,routes),exported=exportSvg(m,routes),parsed=new DOMParser().parseFromString(exported.text,'image/svg+xml');
  assert(routes.get('Edge7')[0].y>routes.get('Edge5').at(-1).y,'dotted attachment is below solid');assert(Number(parsed.querySelector('[data-edge-id=Edge7]').dataset.bridgeCount)===0,'crossing eliminated');assert(JSON.stringify(m)===before,'manual geometry intact');assert(scene.querySelector('[data-edge-id=Edge7]').getAttribute('d')===parsed.querySelector('[data-edge-id=Edge7]').getAttribute('d'),'same path exported');assert(parsed.querySelectorAll('.edge-label-leader').length>=8,'leaders preserved');
 });
+
+const qaFixture = async name => {
+ const response = await fetch('../diagrams/qa/' + name);
+ assert(response.ok, 'fixture file is present: ' + name);
+ return response;
+};
+await test('QA book drop imports with readable branches and a dashed audit route', async () => {
+ const m = await importMermaid(await (await qaFixture('library-book-drop.mmd')).text());
+ assert(m.nodes.length === 6 && m.edges.length === 5, 'complete small flow');
+ assert(m.nodes.find(n => n.id === 'Match')?.shape === 'diamond', 'decision shape');
+ assert(['Yes', 'No'].every(label => m.edges.some(e => e.source === 'Match' && e.label === label)), 'distinct branch labels');
+ assert(m.edges.find(e => e.id === 'audit')?.style === 'dashed', 'audit is dashed');
+ assert(createScene(m, router.route(m)).querySelectorAll('.diagram-node').length === 6, 'all six nodes render');
+});
+await test('QA repair café keeps the hidden context and projects the collapsed handoff', async () => {
+ const m = validateModel(await (await qaFixture('repair-cafe-handoff.mermaid-project.json')).json());
+ assert(m.nodes.length === 5 && m.zones.length === 2 && m.edges.length === 4, 'complete nested flow');
+ assert(m.zones.find(z => z.id === 'RepairBench')?.parentId === 'Workshop', 'nested bench');
+ const node = m.nodes.find(n => n.id === 'Assessment');
+ assert(node.notes?.includes('Fixture note') && node.description && !node.showDescription && node.backgroundColor === '#CCFBF1', 'editable context and colour');
+ const collapsed = createScene(m, router.route(m));
+ assert(!collapsed.querySelector('[data-object-id="Repair"], [data-object-id="Test"], [data-edge-id="inspect"]'), 'hidden children and internal edge');
+ assert(collapsed.querySelector('[data-edge-id="handoff"]') && m.edges.find(e => e.id === 'handoff').source === 'Test', 'external edge stays visible without changing its real endpoint');
+ m.zones.find(z => z.id === 'RepairBench').collapsed = false;
+ assert(createScene(m, router.route(m)).querySelector('[data-object-id="Test"]'), 'expansion reveals the hidden node');
+});
+await test('QA weather routes render parallel connections and a loop after layout', async () => {
+ const m = await importMermaid(await (await qaFixture('weather-station-routing.mmd')).text());
+ assert(m.nodes.length === 5 && m.edges.length === 8, 'complete routing flow');
+ assert(m.edges.find(e => e.id === 'battery')?.style === 'dashed' && m.edges.find(e => e.id === 'readings')?.style === 'normal', 'mixed parallel styles');
+ m.settings.layout = 'hierarchical';
+ await layoutModel(m);
+ const routes = router.route(m);
+ assert(JSON.stringify(routes.get('battery')) !== JSON.stringify(routes.get('readings')), 'parallel paths have distinct geometry');
+ assert(routes.get('retry')?.length >= 4, 'retry loop has drawable geometry');
+ const svg = exportSvg(m, routes);
+ const parsed = new DOMParser().parseFromString(svg.text, 'image/svg+xml');
+ assert(!parsed.querySelector('parsererror') && parsed.querySelectorAll('.diagram-edge').length === 8, 'all eight edges export');
+});
 router.dispose();out.dataset.complete='true';out.dataset.passed=String(results.every(r=>r.pass));out.textContent=JSON.stringify({passed:results.filter(r=>r.pass).length,total:results.length,results},null,2);
