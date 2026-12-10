@@ -55,3 +55,20 @@ test('projection supports diagonal routes, repeated points, and manual offsets p
 test('a small orthogonal jog does not flip a manual label sideways',async()=>{
  const {manualLabelPosition}=await import('../labels.mjs?v=editor-five-1');const m=emptyModel();m.edges=[edge('E','Rescue route')];const straight=[{x:0,y:0},{x:400,y:0}];m.edges[0].labelPosition=manualLabelPosition(straight,{x:200,y:80});const jog=[{x:0,y:0},{x:200,y:0},{x:200,y:10},{x:400,y:10}],label=layoutEdgeLabels(m,new Map([['E',jog]])).get('E');assert.ok(Math.abs(label.anchor.x-200)<10,'short jog keeps label near its chosen column');assert.ok(Math.abs(label.anchor.y-85)<1,'label follows the small route movement');assert.ok(label.leader,'leader remains present');
 });
+
+test('automatic labels clear both weather-station connector strokes',()=>{
+ const m=emptyModel();m.nodes=[node('A',0,0),node('B',420,0)];
+ m.edges=[edge('readings','Readings'),{...edge('battery','Battery status'),style:'dashed'}];
+ const routes=new Map([
+  ['readings',[{x:120,y:41},{x:420,y:41}]],
+  ['battery',[{x:120,y:29},{x:420,y:29}]]
+ ]);
+ const labels=layoutEdgeLabels(m,routes);
+ readable(m,labels);
+ const lower=labels.get('readings'),upper=labels.get('battery');
+ assert.ok(lower.box.y>=45,'Readings leaves a visible gap below the solid line');
+ assert.ok(upper.box.y+upper.box.height<=25,'Battery status leaves a visible gap above the dashed line');
+ for(const [label,y] of [[lower,41],[upper,29]])assert.equal(label.leader?.start.y,y,'callout attaches to its own connector');
+ m.edges=[m.edges[0]];
+ assert.equal(layoutEdgeLabels(m,routes).get('readings').leader,null,'a single unambiguous connector can still use an inline label');
+});

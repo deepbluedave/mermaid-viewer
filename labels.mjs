@@ -55,7 +55,7 @@ export function layoutEdgeLabels(model,routes) {
   const records=[],groups=new Map(),segments=[],arrowBoxes=[],fontSize=diagramFontSize(model);
   for(const edge of model.edges) {
     const points=routes.get(edge.id);if(!points)continue;
-    for(let i=1;i<points.length;i++)segments.push({id:edge.id,a:points[i-1],b:points[i]});
+    for(let i=1;i<points.length;i++)segments.push({id:edge.id,a:points[i-1],b:points[i],stroke:edge.borderWidth||(edge.style==='thick'?3:1.5)});
     for(const p of [edge.direction!=='none'?points.at(-1):null,edge.direction==='both'?points[0]:null].filter(Boolean))arrowBoxes.push({x:p.x-11,y:p.y-11,width:22,height:22});
     if(!edge.label)continue;
     const lines=wrapObjectText(edge,fontSize*17,fontSize),width=Math.max(...lines.map(l=>objectTextWidth(edge,l,fontSize)))+14,height=lines.length*Math.ceil(fontSize*1.35)+6;
@@ -74,7 +74,7 @@ export function layoutEdgeLabels(model,routes) {
     group.sort((a,b)=>a.base[axis]-b.base[axis]||a.edge.id.localeCompare(b.edge.id));
     let position=0;group.forEach((r,i)=>{if(i)position+=(group[i-1][dimension]+r[dimension])/2+8;r.desired=position;});
     const shift=(group[0].base[axis]+group.at(-1).base[axis]-position)/2;
-    group.forEach(r=>r.preferredOffset=r.desired+shift-r.base[axis]);
+    group.forEach(r=>{r.preferredOffset=r.desired+shift-r.base[axis];r.parallel=true;});
   }
   const occupied=[],titleBoxes=containers(model).map(z=>z.container?containerTitleBox(model,z):zoneTitleBox(z,fontSize)),leafNodes=model.nodes.filter(n=>!n.container),fixed=[...leafNodes,...titleBoxes,...arrowBoxes],result=new Map();
   // Reserve all manual labels first, regardless of edge order. Their positions
@@ -90,14 +90,16 @@ export function layoutEdgeLabels(model,routes) {
     const fractions=[.5,.25,.75,.125,.875,.375,.625,.0625,.9375];
     search:for(let ring=-2;ring<8;ring++)for(const part of parts){
       const extent=part.horizontal?height:width,sign=record.preferredOffset<0?-1:1;
-      const offsets=ring===-2?[record.preferredOffset]:ring===-1?[0]:[sign*(extent/2+6+ring*(extent+8)),-sign*(extent/2+6+ring*(extent+8))];
+      const preferred=record.parallel?sign*Math.max(Math.abs(record.preferredOffset),extent/2+6):record.preferredOffset;
+      const offsets=ring===-2?[preferred]:ring===-1?[0]:[sign*(extent/2+6+ring*(extent+8)),-sign*(extent/2+6+ring*(extent+8))];
       const margin=(part.horizontal?width:height)/2+14,positions=[...fractions];if(part.length>margin*2)positions.push(margin/part.length,1-margin/part.length);
       for(const offset of offsets)for(const t of positions){
         const origin={x:part.a.x+(part.b.x-part.a.x)*t,y:part.a.y+(part.b.y-part.a.y)*t};
         const anchor={x:origin.x+(part.horizontal?0:offset),y:origin.y+(part.horizontal?offset:0)};
         const box={x:anchor.x-width/2,y:anchor.y-height/2,width,height};
         if([...fixed,...occupied].some(b=>overlaps(box,b)))continue;
-        if(segments.some(s=>s.id!==edge.id&&segmentIntersectsBox(s.a,s.b,box)))continue;
+        // Parallel links need readable uninterrupted strokes, including the label's own link.
+        if(segments.some(s=>(record.parallel||s.id!==edge.id)&&segmentIntersectsBox(s.a,s.b,box,record.parallel?s.stroke/2+3:0)))continue;
         const leader=labelLeader(origin,box),end=leader?.end;
         if(leader&&[...leafNodes,...titleBoxes,...occupied].some(b=>segmentIntersectsBox(origin,end,b,2)))continue;
         chosen={...record,anchor,box,leader};break search;

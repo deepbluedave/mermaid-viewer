@@ -11,9 +11,9 @@ import {resizeObject,resizeNodeTo,alignmentGuides} from './editing.mjs?v=editor-
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=editor-five-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=parallel-label-clearance-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
-import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=editor-five-1';
+import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=editor-five-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
