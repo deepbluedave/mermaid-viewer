@@ -257,3 +257,9 @@ for model/routing/tool tests. With the local server running, open `tests/browser
 `tests/extensions-ui.html` and `tests/icons.html` for real Mermaid, UI, persistence,
 local icon packs and native WebMCP tests.
 The native WebMCP cases need a browser providing `modelContext.getTools/executeTool`.
+
+### Present or make room to edit
+
+Use **View → Presentation Mode** for a read-only, full-window view. Drag or use arrow keys to pan; scroll, pinch or use the zoom buttons to zoom. **Fit diagram** resets the view, **Full screen** hides browser chrome when supported, and **Back to editor** (or Escape) returns to the unchanged editor.
+
+In the editor, the arrows at either side of the canvas hide and restore the corresponding panel independently. The left arrow remembers whether you were using Hierarchy or Mermaid source, including an unapplied source draft. On phones, use the Properties toolbar button to open the inspector sheet.

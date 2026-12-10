@@ -177,9 +177,9 @@ export function createEditingControls(api) {
     if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'PowerPoint – editable shapes'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, target, value);
     if (command === 'details') {
-      const panel = document.querySelector('.properties-panel'); panel.hidden=false;panel.classList.add('is-open');document.body.classList.remove('inspector-hidden');
+      api.openProperties(); const panel = document.querySelector('.properties-panel');
       $('btn-mobile-properties').setAttribute('aria-expanded','true');sizeBar();(narrow.matches ? $('btn-close-properties') : panel.querySelector('#property-label,.arrange-buttons button'))?.focus({preventScroll:true});
-    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'presentation'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
   }
   function themePicker(target,anchor,invoker){
     show('theme',target,anchor,invoker,'Diagram theme');
@@ -351,7 +351,7 @@ export function createEditingControls(api) {
   const globals={
     'btn-project-menu':()=>[{command:'new',label:'New diagram'},{command:'open',label:'Open…'},{command:'open-github',label:'Open from GitHub…'},{command:'examples',label:'Examples…'},{command:'recent',label:'Recent files…'},{command:'save',label:'Save project',shortcut:modifier+'S'},{command:'save-as',label:'Save as…'},{command:'download-copy',label:'Download a copy'},{command:'autosave',label:'Autosave',checked:state().files.autosave,separated:true},...(state().files.hasRecovery?[{command:'recovery',label:'Browser recovery…'}]:[]),{command:'export',label:'Export',submenu:true,separated:true}],
     'btn-edit-menu':()=>[{command:'undo',label:'Undo',shortcut:modifier+'Z'},{command:'redo',label:'Redo',shortcut:modifier+'Shift+Z'},{command:'copy',label:'Copy',shortcut:modifier+'C',separated:true},{command:'paste',label:'Paste',shortcut:modifier+'V'}],
-    'btn-view-menu':()=>[{command:'find-diagram',label:'Find in diagram…',shortcut:'Ctrl/⌘+Shift+F'},{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'fit-diagram',label:'Fit diagram',separated:true},{command:'trace-flow',label:'Trace a flow…'}],
+    'btn-view-menu':()=>[{command:'find-diagram',label:'Find in diagram…',shortcut:'Ctrl/⌘+Shift+F'},{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'presentation',label:'Presentation Mode',separated:true},{command:'fit-diagram',label:'Fit diagram'},{command:'trace-flow',label:'Trace a flow…'}],
     'btn-diagram-menu':()=>[{command:'theme',label:`Theme · ${diagramTheme(state().model).name}`},{command:'flow',label:'Flow direction',submenu:true,separated:true},{command:'layout',label:'Layout style',submenu:true},{command:'auto-layout',label:'Auto layout'},{command:'font',label:'Text size',separated:true}]
   };
   function rootMenu(){let panel=open;while(panel?.parentMenu)panel=panel.parentMenu;return panel;}
@@ -367,9 +367,9 @@ export function createEditingControls(api) {
     });
   }
   $('btn-theme').addEventListener('click',event=>activate('theme',{kind:'global',ids:[]},anchorFor(event.currentTarget),event.currentTarget));
-  function closeProperties(){api.flushProperties();document.querySelector('.properties-panel').classList.remove('is-open');$('btn-mobile-properties').setAttribute('aria-expanded','false');$('btn-mobile-properties').focus();}
+  function closeProperties(){api.closeProperties();$('btn-mobile-properties').focus();}
   $('btn-close-properties').addEventListener('click',closeProperties);
-  viewport.addEventListener('contextmenu', event => { if (event.target.closest('.zoom-toolbar')) return; event.preventDefault(); context(event); });
+  viewport.addEventListener('contextmenu', event => { if (event.target.closest('.zoom-toolbar,.canvas-panel-toggle')) return; event.preventDefault(); context(event); });
   document.addEventListener('pointerdown', event => {
     blockedClick = false;
     if (!open || inMenus(event.target)) return;
@@ -378,6 +378,7 @@ export function createEditingControls(api) {
   }, true);
   document.addEventListener('click', event => {if(blockedClick){blockedClick=false;event.preventDefault();event.stopImmediatePropagation();}},true);
   document.addEventListener('keydown', event => {
+    if ($('present-dialog').open) return;
     if(!open&&narrow.matches&&event.key==='Escape'&&document.querySelector('.properties-panel').classList.contains('is-open')){event.preventDefault();event.stopImmediatePropagation();closeProperties();return;}
     if (open) {
       if (event.key === 'Escape') {event.preventDefault(); event.stopImmediatePropagation(); if (open.type === 'edit') cancelEdit(); else if(open.type!=='menu'||!backMenu())dismiss(); return;}
@@ -423,7 +424,7 @@ export function createEditingControls(api) {
   // from creating an object before a long-press can open its menu.
   function clearTouch() {if (touch) clearTimeout(touch.timer); touch = null;}
   viewport.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch' || event.target.closest('.zoom-toolbar') || state().busy) return;
+    if (event.pointerType !== 'touch' || event.target.closest('.zoom-toolbar,.canvas-panel-toggle') || state().busy) return;
     if (!event.isPrimary) {clearTouch(); heldTouch = event.pointerId; api.cancelGesture(); event.stopImmediatePropagation(); return;}
     ghostClick = null; heldTouch = null;
     event.stopImmediatePropagation(); viewport.setPointerCapture(event.pointerId);
@@ -449,8 +450,8 @@ export function createEditingControls(api) {
     const panel=document.querySelector('.properties-panel');panel.classList.remove('is-open');
     if(narrow.matches){desktopSourceVisible=!$('source-panel').hidden;desktopInspectorVisible=!panel.hidden;panel.hidden=false;$('source-panel').hidden=true;}
     else{panel.hidden=!desktopInspectorVisible;$('source-panel').hidden=!desktopSourceVisible;}
-    $('btn-hierarchy').setAttribute('aria-expanded',String(!$('source-panel').hidden&&!$('hierarchy-content').hidden));$('btn-source').setAttribute('aria-expanded',String(!$('source-panel').hidden&&!$('source-content').hidden));render();position();sizeBar();
+    api.onPanelChange();render();position();sizeBar();
   });
-  if(narrow.matches){$('source-panel').hidden=true;$('btn-hierarchy').setAttribute('aria-expanded','false');}
+  if(narrow.matches){$('source-panel').hidden=true;api.onPanelChange();}
   return {render, beforeAction, position, viewChanged() {if (open?.type === 'menu') dismiss(false); else position();}, openAttachment(id, end) {api.select(id);attachments({kind:'connection', id, ids:[id], end}, {x:0,y:0}, null);}, editLabel(id) {edit('label', {kind:'node', id, ids:[id]}, {x:innerWidth / 2 - 140, y:innerHeight / 2 - 100}, null);}};
 }

@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <link rel="stylesheet" href="trace.css?v=editor-five-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=gallery-1">
+  <link rel="stylesheet" href="studio.css?v=presentation-1">
 </head>
 <body>
   <header class="topbar">
@@ -74,6 +74,8 @@
     </aside>
     <section id="viewport" aria-label="Diagram canvas" tabindex="0">
       <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="graphics-document" aria-label="Editable diagram"><g id="world"></g></svg>
+      <button disabled id="btn-toggle-left" class="canvas-panel-toggle" type="button" aria-controls="source-panel" aria-expanded="true" aria-label="Hide Hierarchy" title="Hide Hierarchy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button>
+      <button disabled id="btn-toggle-right" class="canvas-panel-toggle" type="button" aria-controls="properties-panel" aria-expanded="true" aria-label="Hide Properties" title="Hide Properties"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button>
       <div id="canvas-help">Drag nodes or zones · Shift-drag to select · Scroll to zoom</div>
       <div id="file-notice" class="file-notice" role="status" aria-live="polite" hidden></div>
       <section id="trace-panel" class="trace-panel" aria-labelledby="trace-title" hidden>
@@ -84,7 +86,7 @@
       <div id="loading" role="status">Starting local engines…</div>
       <div class="zoom-toolbar"><button disabled id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span id="zoom-text">100%</span><button disabled id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button disabled id="btn-fit">Fit diagram</button><label class="grid-control"><input disabled id="snap-grid" type="checkbox"> Snap grid</label><label class="grid-control"><input disabled id="alignment-guides" type="checkbox" checked> Guides</label></div>
     </section>
-    <aside class="properties-panel" aria-label="Object properties">
+    <aside id="properties-panel" class="properties-panel" aria-label="Object properties">
       <div class="inspector-heading"><div class="panel-heading"><h2>Properties</h2><span id="selection-count">No selection</span><button id="btn-close-properties" aria-label="Close Properties" title="Close Properties">×</button></div>
         <nav id="selection-bar" class="selection-bar" aria-label="Selection actions" hidden><span id="selection-name">Select an object to edit it</span><div class="selection-buttons"><div id="selection-actions"></div><button disabled id="btn-selection-more" class="icon-button" aria-label="More selection actions" title="More selection actions" aria-haspopup="menu" aria-expanded="false">•••</button></div></nav>
       </div>
@@ -93,6 +95,20 @@
     </aside>
   </main>
   <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
+  <dialog id="present-dialog" aria-labelledby="present-title">
+    <header class="present-bar">
+      <div class="present-heading"><h2 id="present-title">Presentation Mode</h2><p id="present-name"></p></div>
+      <div class="present-actions" role="group" aria-label="Presentation controls">
+        <button id="present-out" type="button" aria-label="Zoom out">−</button>
+        <output id="present-zoom" aria-label="Zoom level"></output>
+        <button id="present-in" type="button" aria-label="Zoom in">+</button>
+        <button id="present-fit" type="button">Fit diagram</button>
+        <button id="present-fullscreen" type="button" hidden>Full screen</button>
+        <button id="present-exit" type="button">Back to editor</button>
+      </div>
+    </header>
+    <svg id="present-canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Read-only diagram. Drag or use the arrow keys to pan. Scroll or pinch to zoom." tabindex="0"><g id="present-world"></g></svg>
+  </dialog>
   <dialog class="examples-dialog" id="examples-dialog" aria-labelledby="examples-title" aria-describedby="examples-help">
     <div class="examples-heading"><div><h2 id="examples-title">Example designs</h2><p id="examples-help">Start with a worked example, then make it yours.</p></div><button id="examples-close" type="button">Close</button></div>
     <div id="example-cards" class="example-cards"></div><p id="examples-status" role="status" aria-live="polite"></p>
@@ -113,6 +129,6 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=gallery-1"></script>
+  <script type="module" src="./app.mjs?v=presentation-1"></script>
 </body>
 </html>
