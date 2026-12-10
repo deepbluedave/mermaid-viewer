@@ -15,7 +15,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=parallel-label
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=theme-override-1';
+import {createEditingControls} from './controls.mjs?v=slide-export-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
 import {newSessionId} from './files.mjs?v=editor-five-1';
@@ -301,7 +301,7 @@ function executeControl(command,target,value){
     case 'paste':case 'paste-here':pasteSelection(target.point);break;
     case 'undo':undo();break;
     case 'redo':undo(true);break;
-    case 'export-svg':case 'export-png':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-pptx':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':{flushPropertyEdit();const panel=document.querySelector('.properties-panel');if(matchMedia('(max-width:850px)').matches){panel.hidden=false;panel.classList.toggle('is-open');}else panel.hidden=!panel.hidden;updateControls();break;}
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -677,7 +677,19 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='svg'){download(blob,'diagram.svg');status('SVG exported with the current arrangement.');return;}
-  const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();const output=document.createElement('canvas'),factor=Math.min(2,16000/Math.max(svg.width,svg.height));output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);const context=output.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,output.width,output.height);context.drawImage(image,0,0,output.width,output.height);const png=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!png)throw new Error('PNG generation failed.');download(png,'diagram.png');status('PNG exported with the current arrangement.');}finally{URL.revokeObjectURL(url);}
+  const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();const output=document.createElement('canvas'),factor=Math.min(2,16000/Math.max(svg.width,svg.height));output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);const context=output.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,output.width,output.height);context.drawImage(image,0,0,output.width,output.height);const png=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!png)throw new Error('PNG generation failed.');
+  if(type==='pptx'){
+    const {diagramPptx}=await import('./pptx-export.mjs?v=slide-export-1');
+    const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').replace(/[<>:"/\\|?*]/g,'-').trim();
+    const title=!name||name==='Untitled'?'Diagram':name;
+    // Set a font explicitly for Office SVG renderers that do not resolve system-ui.
+    const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
+    for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}
+    const vector={...svg,text:new XMLSerializer().serializeToString(tree)};
+    download(diagramPptx(vector,new Uint8Array(await png.arrayBuffer()),{name:title}),title+'.pptx');
+    status('PowerPoint exported as one widescreen slide.');return;
+  }
+  download(png,'diagram.png');status('PNG exported with the current arrangement.');}finally{URL.revokeObjectURL(url);}
 }catch(e){error(e)}}
 editor.addEventListener('input',()=>{sourceDirty=true;syncSource();status('Source draft edited. Apply it when ready.');files.changed();});
 $('btn-apply').addEventListener('click',applySource);$('btn-discard').addEventListener('click',()=>{syncSource(true);files.changed();status('Source draft discarded.');});

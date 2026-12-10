@@ -98,6 +98,10 @@ A dotted leader appears whenever the label's attachment point on the route lies 
 
 Project save/open, Undo/Redo, Auto layout, and source changes with matching edge IDs and endpoints retain manual label preferences. SVG and PNG preserve the labels and leaders; Mermaid exports omit manual placement.
 
+## Export a PowerPoint slide
+
+Choose **File → Export → PowerPoint (.pptx)** to fit the current diagram on one 16:9 slide. It keeps the diagram's aspect ratio, leaves margins, and ignores the editor zoom and selection. The slide contains one vector picture with a PNG fallback; use Diagram Studio to edit individual nodes and connections.
+
 ## Edit a selection together
 
 Shift-select objects to see the settings they share in **Properties**. Nodes and zones can show their own descriptions together, and selected connections can share arrow and line styles. Common colors and line width can be changed across a selection; **Mixed** means the selected objects currently differ. Edits affect only the selected objects, one Undo step at a time.

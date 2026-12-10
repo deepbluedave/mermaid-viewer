@@ -42,7 +42,7 @@
   <div id="command-controls" hidden>
     <div class="file-actions">
       <button disabled id="btn-new">New</button>
-      <select disabled id="export-format" aria-label="Export format"><option value="svg">SVG image</option><option value="png">PNG image</option><option value="mermaid">Mermaid source</option><option value="mermaid-portable">Portable Mermaid</option></select>
+      <select disabled id="export-format" aria-label="Export format"><option value="svg">SVG image</option><option value="png">PNG image</option><option value="pptx">PowerPoint (.pptx)</option><option value="mermaid">Mermaid source</option><option value="mermaid-portable">Portable Mermaid</option></select>
       <button disabled id="btn-export">Export</button>
       <button disabled id="btn-hierarchy" aria-expanded="true">Hierarchy</button>
       <button disabled id="btn-source" aria-expanded="false">Source</button>
@@ -109,6 +109,6 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=shared-properties-1"></script>
+  <script type="module" src="./app.mjs?v=slide-export-1"></script>
 </body>
 </html>
