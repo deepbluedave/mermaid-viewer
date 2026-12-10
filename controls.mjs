@@ -1,5 +1,6 @@
-import {iconLabel,ensureIconPacks} from './icons.mjs?v=editor-five-1';
-import {iconPreview} from './icon-picker.mjs?v=editor-five-1';
+import {rankDiscovery,normalizeDiscovery} from "./discovery.mjs?v=desktop-workflow-1";
+import {iconLabel,ensureIconPacks,iconCatalog,searchIcons} from './icons.mjs?v=editor-five-1';
+import {iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import { object, identityText, items, descendants, zonePadding, objectColors, MAX_ZONE_PADDING } from './core.mjs?v=editor-five-1';
 import { attachmentKey } from './attachments.mjs?v=editor-five-1';
 import { MAX_WAYPOINTS } from './waypoints.mjs?v=editor-five-1';
@@ -19,7 +20,7 @@ export function createEditingControls(api) {
   let overlay=rootOverlay;
   let open = null, barKey = '', touch = null, heldTouch = null, ghostClick = null, blockedClick = false;
   let menuSearch = '', menuSearchTime = 0, desktopKey='';
-  const desktopContext=$('desktop-context'), insertButton=$('btn-insert');
+  const desktopContext=$('desktop-context'), insertButton=$('btn-insert'), commandsButton=$('btn-command-palette');
   const recentKey='diagram-studio:insert-recents:v1';
   let recent=[];
   try{const saved=JSON.parse(localStorage.getItem(recentKey)||'[]');if(Array.isArray(saved))recent=saved.filter(p=>p?.kind==='zone'||p?.kind==='node'&&shapeNames.some(([shape])=>shape===p.shape)&&(!p.icon||/^[A-Za-z][\w-]*:[A-Za-z0-9][\w-]*$/.test(p.icon))).slice(0,6);}catch{/* recents are optional */}
@@ -106,35 +107,147 @@ export function createEditingControls(api) {
     recent=[preset,...recent.filter(p=>presetId(p)!==presetId(preset))].slice(0,6);
     try{localStorage.setItem(recentKey,JSON.stringify(recent));}catch{/* private mode may block storage */}
   }
-  function insertPalette(){
-    const anchor=anchorFor(insertButton),target={kind:'global',ids:[]};
-    if(open?.type==='insert'){dismiss();return;}if(!beforeAction())return;
-    show('insert',target,anchor,insertButton,'Insert into diagram');
-    const hint=document.createElement('p');hint.className='insert-hint';hint.textContent='Choose, then click the canvas. Or drag a tile straight onto it.';overlay.append(hint);
-    const choose=p=>{rememberPreset(p);dismiss(false);api.execute('insert-preset',target,p);};
+  const defaultShapes=shapeNames.filter(([shape])=>shape!=='icon').map(([shape])=>({
+    ...shapePreset(shape), keywords:({rectangle:'box process step',rounded:'soft box process step',diamond:'decision branch conditional',circle:'round start end',cylinder:'database storage',stadium:'pill terminal start end',human:'person user',agent:'robot bot AI'})[shape]||''
+  }));
+  function searchField(id,label,placeholder) {
+    const caption=document.createElement('label');caption.htmlFor=id;caption.className='visually-hidden';caption.textContent=label;
+    const field=document.createElement('input');field.id=id;field.type='search';field.placeholder=placeholder;field.autocomplete='off';field.spellcheck=false;field.className='discovery-search';
+    overlay.append(caption,field);return field;
+  }
+  function discoveryStatus() {
+    const status=document.createElement('p');status.setAttribute('role','status');status.className='discovery-status';status.hidden=true;return status;
+  }
+  function setDiscoveryStatus(el,message){el.textContent=message;el.hidden=!message;}
+  function navigateDiscovery(event,host,search){
+    if(event.altKey||event.ctrlKey||event.metaKey||event.isComposing)return;
+    const rows=[...host.querySelectorAll('button:not(:disabled)')];
+    const index=rows.indexOf(event.target);
+    if(event.key==='Enter'&&event.target===search&&rows.length){event.preventDefault();rows[0].click();return true;}
+    if(event.key==='ArrowDown'&&(event.target===search||index>=0)&&rows.length){event.preventDefault();rows[Math.min(rows.length-1,index+1)].focus();return true;}
+    if(event.key==='ArrowUp'&&index>=0){event.preventDefault();(rows[index-1]||search).focus();return true;}
+  }
+  function insertPalette(event,connection=null){
+    const invoker=connection?connection.invoker:insertButton;
+    const anchor=connection?.anchor||anchorFor(insertButton),target={kind:'global',ids:[]};
+    if(!connection&&open?.type==='insert'){dismiss();return;}
+    if(narrow.matches||state().review||reason('insert-preset',target)||!beforeAction())return;
+    show('insert',target,anchor,invoker,connection?'Connect to a new node':'Insert into diagram');
+    const current=open;current.onClose=connection?.onClose;
+    const search=searchField('insert-search',connection?'Search node shapes and icons':'Search shapes, zones and icons',connection?'Search node shapes and icons…':'Search shapes, zones and icons…');
+    const hint=document.createElement('p');hint.className='insert-hint';hint.textContent=connection?'Choose the new node to connect here. Esc cancels.':'Choose, then click the canvas. Or drag a tile straight onto it.';overlay.append(hint);
+    const status=discoveryStatus(),results=document.createElement('div');overlay.append(status,results);
+    let queryVersion=0,lastQuery='';
+    const choose=p=>{rememberPreset(p);if(connection){dismiss(false);connection.choose(p);}else {dismiss(false);api.execute('insert-preset',target,p);}};
     const addSection=(heading,presets)=>{
-      const h=document.createElement('h3');h.textContent=heading;overlay.append(h);
+      if(!presets.length)return;
+      const h=document.createElement('h3');h.textContent=heading;results.append(h);
       const group=document.createElement('div');group.className='insert-tiles';group.setAttribute('role','group');group.setAttribute('aria-label',heading);
       for(const preset of presets){
         const b=button('',()=>choose(preset));
-        b.type='button';b.dataset.insertTile=presetId(preset);b.setAttribute('aria-label',preset.label);b.title='Insert '+preset.label;
+        b.type='button';b.dataset.insertTile=presetId(preset);if(preset.icon)b.dataset.insertIcon=preset.icon;
+        b.setAttribute('aria-label',preset.label);b.title=preset.icon||'Insert '+preset.label;
         const label=document.createElement('span');label.textContent=preset.label;
         b.append(preset.icon?iconPreview(preset.icon,23):shapePreview(preset.kind==='zone'?'zone':preset.shape),label);
-        b.addEventListener('pointerdown',event=>api.startPaletteDrag(event,preset.kind,preset));group.append(b);
-      }overlay.append(group);
+        if(!connection)b.addEventListener('pointerdown',event=>api.startPaletteDrag(event,preset.kind,preset));
+        group.append(b);
+      }results.append(group);
     };
-    const browse=button('Search all icons…',()=>{dismiss(false);api.pickInsertIcon(insertButton,icon=>choose(iconPreset(icon)));},'btn-insert-icons');
-    browse.setAttribute('aria-haspopup','dialog');overlay.append(browse);
-    if(recent.length)addSection('Recent insertions',recent);
-    addSection('Shapes and zones',[...shapeNames.filter(([shape])=>shape!=='icon').map(([shape])=>shapePreset(shape)),zonePreset]);
-    addSection('AWS starters',awsPresets);
-    const iconTiles=[...recent.filter(x=>x.icon),...awsPresets],refs=iconTiles.map(x=>x.icon);if(refs.length){
-      const current=open;
-      ensureIconPacks(refs).then(()=>{
-        if(open!==current)return;for(const tile of overlay.querySelectorAll('[data-insert-tile]')){const preset=iconTiles.find(p=>tile.dataset.insertTile===presetId(p));if(preset)tile.firstElementChild?.replaceWith(iconPreview(preset.icon,23));}
+    function paintIcons(presets) {
+      ensureIconPacks(presets.map(p=>p.icon).filter(Boolean)).then(()=>{
+        if(open!==current)return;
+        for(const tile of results.querySelectorAll('[data-insert-icon]'))tile.firstElementChild?.replaceWith(iconPreview(tile.dataset.insertIcon,23));
       }).catch(()=>{});
     }
-    position();browse.focus({preventScroll:true});
+    const browse=button('Browse all icon packs…',()=>{const query=search.value.trim();dismiss(false);api.pickInsertIcon(invoker||viewport,icon=>choose(iconPreset(icon)),query);},'btn-insert-icons');
+    browse.setAttribute('aria-haspopup','dialog');overlay.append(browse);
+    const shapeOptions=connection?defaultShapes:[...defaultShapes,{...zonePreset,keywords:'boundary group container region swimlane'}];
+    function renderSearch(){
+      const version=++queryVersion,query=normalizeDiscovery(search.value);lastQuery=search.value;
+      results.replaceChildren();
+      if(!query){
+        const existing=recent.filter(p=>!connection||p.kind==='node');
+        setDiscoveryStatus(status,'');addSection('Recent insertions',existing);
+        addSection(connection?'Shapes':'Shapes and zones',shapeOptions);addSection('AWS starters',awsPresets);
+        paintIcons([...existing,...awsPresets]);position();return;
+      }
+      const shapes=rankDiscovery(shapeOptions,query);
+      addSection(connection?'Matching shapes':'Matching shapes and zones',shapes);
+      setDiscoveryStatus(status,'Searching icon packs…');position();
+      iconCatalog().then(catalog=>{
+        if(open!==current||version!==queryVersion)return;
+        const {items,total}=searchIcons(catalog,query,'',0,12);
+        const presets=items.map(i=>({...iconPreset(i.reference),label:i.reference.startsWith('logos:aws-')?i.label.replace(/\b(?:ec2|s3|rds)\b/gi,v=>v.toUpperCase()):i.label}));
+        addSection('Matching icons',presets);
+        setDiscoveryStatus(status,!total&&!shapes.length?'No matches. Try a shape, service or icon name.':total>presets.length?`Showing ${presets.length} of ${total.toLocaleString()} matching icons. Browse all for more.`:'');
+        paintIcons(presets);position();
+      }).catch(()=>{if(open===current&&version===queryVersion){setDiscoveryStatus(status,'The icon catalogue is unavailable. Shapes still work.');position();}});
+    }
+    search.addEventListener('input',()=>{if(search.value!==lastQuery)renderSearch();});
+    current.discoveryKey=event=>navigateDiscovery(event,results,search);
+    renderSearch();search.focus({preventScroll:true});return true;
+  }
+  function commandPalette(){
+    if(open?.type==='commands'){dismiss();return;}
+    const target=currentTarget(),anchor=anchorFor(commandsButton);
+    if(narrow.matches||reason('',target)||!beforeAction())return;
+    show('commands',target,anchor,commandsButton,'Search commands');
+    const search=searchField('command-search','Search commands','Try “trace”, “match size” or “PowerPoint”…');
+    const status=discoveryStatus(),results=document.createElement('div');results.className='command-results';results.setAttribute('role','group');results.setAttribute('aria-label','Matching commands');overlay.append(status,results);
+    const row=(command,label,group,keywords='',options={})=>({command,label,group,keywords,...options});
+    const selectKind=(...kinds)=>({kinds});
+    const entries=[
+      row('find-diagram','Find in diagram','Review','search locate object node connection',{safe:true}),
+      row('trace-flow','Trace a flow','Review','path dependency follow route upstream downstream',{safe:true}),
+      row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
+      row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
+      row('export-pptx-editable','Export editable PowerPoint','Export','pptx slide native shapes office',{safe:true}),
+      row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
+      row('export-svg','Export SVG','Export','vector image',{safe:true}),
+      row('export-png','Export PNG','Export','raster image',{safe:true}),
+      row('export-mermaid','Export Mermaid source','Export','mmd code text',{safe:true}),
+      row('source','Open Mermaid source panel','View','mmd code text'),
+      row('examples','Open examples gallery','File','templates AWS Kanban'),
+      row('open-github','Open from GitHub','File','import git repo URL'),
+      row('download-copy','Download project copy','File','save as backup json',{safe:true}),
+      row('theme','Change diagram theme','Diagram','colors colours styling design'),
+      row('auto-layout','Auto layout','Diagram','rearrange organise diagram'),
+      row('format-painter','Format Painter','Selection','copy appearance brush colours styling',selectKind('node')),
+      row('fit-label','Fit to label','Selection','node resize text',selectKind('node')),
+      row('pick-node-icon','Change node icon','Selection','picture shape',selectKind('node')),
+      row('fit-zone','Fit zone to contents','Selection','size resize bounds',selectKind('zone')),
+      row('align','Align selection','Selection','line up arrange objects',selectKind('multiple')),
+      row('distribute','Distribute selection','Selection','space evenly arrange objects',selectKind('multiple')),
+      row('match-size','Match size','Selection','node width height same equal',{...selectKind('multiple'),value:true}),
+      row('route-tools','Edit connector route','Selection','waypoint connection path attachments',selectKind('connection','waypoint'))
+    ];
+    function why(entry,t) {
+      if(entry.kinds&&!entry.kinds.includes(t.kind))return {node:'Select one node',zone:'Select one zone',multiple:'Select multiple objects',connection:'Select a connector'}[entry.kinds[0]];
+      return reason(entry.command,t);
+    }
+    function renderResults(){
+      const t=currentTarget(),query=normalizeDiscovery(search.value),review=state().review;
+      const matches=rankDiscovery(entries.filter(entry=>!review||entry.safe),query);
+      const visible=query?matches:[...matches.filter(entry=>entry.kinds&&!why(entry,t)),...matches.filter(entry=>!entry.kinds)].slice(0,10);
+      results.replaceChildren();
+      for(const entry of visible){
+        const b=button('',()=>{
+          const selected=currentTarget();
+          if(why(entry,selected)||(state().review&&!entry.safe))return;
+          dismiss(false);activate(entry.command,selected,anchor,commandsButton,entry.value);
+        });
+        b.type='button';b.disabled=Boolean(why(entry,t));if(b.disabled)b.title=why(entry,t);
+        const name=document.createElement('strong'),detail=document.createElement('small');
+        name.textContent=entry.label;detail.textContent=why(entry,t)||entry.group;
+        b.append(name,detail);results.append(b);
+      }
+      setDiscoveryStatus(status,visible.length?'':'No matching commands. Try a different search.');
+      results.scrollTop=0;position();
+    }
+    search.addEventListener('input',renderResults);
+    const current=open;
+    current.discoveryKey=event=>navigateDiscovery(event,results,search);
+    renderResults();search.focus({preventScroll:true});
   }
   function renderDesktop(target){
     const n=targetItem(target),actions=desktopActions(target),key=JSON.stringify([target.kind,target.ids,n?.shape,n?.icon,actions.map(x=>x.command)]);
@@ -154,7 +267,7 @@ export function createEditingControls(api) {
       more.type='button';more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');desktopContext.append(more);
     }
     for(const b of desktopContext.children)available(b,b.dataset.desktopCommand||'',target);
-    for(const id of ['btn-insert','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export'])$(id).disabled=Boolean(state().busy||state().gesture);
+    for(const id of ['btn-insert','btn-review-workspace','btn-review-fit','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export','btn-command-palette'])$(id).disabled=Boolean(state().busy||state().gesture);
   }
   function runDesktop(entry,target,invoker){
     if(rootMenu()?.invoker===invoker){if(open.type==='edit')beforeAction(true);else dismiss();return;}
@@ -175,7 +288,7 @@ export function createEditingControls(api) {
   function dismiss(restore = true) {
     const old = open;
     for(let panel=open;panel;panel=panel.parentMenu){panel.invoker?.setAttribute('aria-expanded','false');if(panel.element!==rootOverlay)panel.element?.remove();}
-    open=null;overlay=rootOverlay;overlay.hidden=true;overlay.replaceChildren();
+    open=null;overlay=rootOverlay;overlay.hidden=true;overlay.replaceChildren();old?.onClose?.();
     if(restore&&old)(old.invoker?.isConnected?old.invoker:viewport).focus({preventScroll:true});
   }
   function inMenus(target){for(let panel=open;panel;panel=panel.parentMenu)if(panel.element?.contains(target)||panel.invoker?.contains(target))return true;return false;}
@@ -434,7 +547,7 @@ export function createEditingControls(api) {
     return {...target, point};
   }
   function context(event) {
-    if (state().busy || !beforeAction()) return;
+    if (state().review||state().busy || !beforeAction()) return;
     api.cancelGesture(); const target = contextTarget(event), anchor = {x: event.clientX, y: event.clientY};
     if (target.kind === 'attachment') attachments(target, anchor, null); else menu(target, anchor, null);
   }
@@ -461,7 +574,8 @@ export function createEditingControls(api) {
     });
   }
   insertButton.addEventListener('click',insertPalette);
-  for(const [id,command] of [['btn-quick-find','find-diagram'],['btn-quick-trace','trace-flow'],['btn-quick-theme','theme'],['btn-quick-present','presentation'],['btn-quick-export','export']]){
+  commandsButton.addEventListener('click',commandPalette);
+  for(const [id,command] of [['btn-quick-find','find-diagram'],['btn-review-fit','fit-diagram'],['btn-quick-trace','trace-flow'],['btn-quick-theme','theme'],['btn-quick-present','presentation'],['btn-quick-export','export']]){
     const invoker=$(id);invoker.addEventListener('click',()=>runDesktop({command},{kind:'global',ids:[]},invoker));
   }
   $('btn-quick-more').addEventListener('click',event=>{
@@ -475,7 +589,7 @@ export function createEditingControls(api) {
   $('btn-theme').addEventListener('click',event=>activate('theme',{kind:'global',ids:[]},anchorFor(event.currentTarget),event.currentTarget));
   function closeProperties(){if(!beforeAction())return;api.closeProperties();$(narrow.matches?'btn-mobile-properties':'btn-toggle-right').focus({preventScroll:true});}
   $('btn-close-properties').addEventListener('click',closeProperties);
-  viewport.addEventListener('contextmenu', event => { if (event.target.closest('.zoom-toolbar')) return; event.preventDefault(); context(event); });
+  viewport.addEventListener('contextmenu', event => { if (state().review||event.target.closest('.zoom-toolbar')) return; event.preventDefault(); context(event); });
   document.addEventListener('pointerdown', event => {
     blockedClick = false;
     if (!open || inMenus(event.target)) return;
@@ -485,10 +599,14 @@ export function createEditingControls(api) {
   document.addEventListener('click', event => {if(blockedClick){blockedClick=false;event.preventDefault();event.stopImmediatePropagation();}},true);
   document.addEventListener('keydown', event => {
     if ($('present-dialog').open) return;
+    if(!narrow.matches&&(event.metaKey||event.ctrlKey)&&!event.altKey&&!event.shiftKey&&event.key.toLowerCase()==='k'&&!document.querySelector('dialog[open]')&&!commandsButton.disabled){
+      event.preventDefault();event.stopImmediatePropagation();commandPalette();return;
+    }
     if(!open&&narrow.matches&&event.key==='Escape'&&document.querySelector('.properties-panel').classList.contains('is-open')){event.preventDefault();event.stopImmediatePropagation();closeProperties();return;}
     if (open) {
       if (event.key === 'Escape') {event.preventDefault(); event.stopImmediatePropagation(); if (open.type === 'edit') cancelEdit(); else if(open.type!=='menu'||!backMenu())dismiss(); return;}
       if (overlay.contains(event.target)) {
+        if(open.discoveryKey?.(event)){event.stopImmediatePropagation();return;}
         // Menu navigation must never reach the canvas's nudge/tool shortcuts.
         event.stopPropagation();
         if(open.type==='menu'&&event.key==='ArrowLeft'&&open.parentMenu){event.preventDefault();backMenu();return;}
@@ -518,7 +636,7 @@ export function createEditingControls(api) {
         event.stopPropagation(); return;
       }
     }
-    if (event.target.closest('#viewport') && ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu')) {
+    if (!state().review && event.target.closest('#viewport') && ((event.shiftKey && event.key === 'F10') || event.key === 'ContextMenu')) {
       event.preventDefault(); event.stopImmediatePropagation(); const target = currentTarget();
       if (target.kind === 'canvas') target.point = api.diagramPoint({clientX: viewport.getBoundingClientRect().left + viewport.clientWidth / 2, clientY: viewport.getBoundingClientRect().top + viewport.clientHeight / 2});
       menu(target, {x: viewport.getBoundingClientRect().left + 20, y: viewport.getBoundingClientRect().top + 40}, null); return;
@@ -559,5 +677,5 @@ export function createEditingControls(api) {
     api.onPanelChange();render();position();sizeBar();
   });
   if(narrow.matches){$('source-panel').hidden=true;api.onPanelChange();}
-  return {render, beforeAction, position,dismiss,rememberPreset, viewChanged() {if (open?.type === 'menu') dismiss(false); else position();}, openAttachment(id, end) {api.select(id);attachments({kind:'connection', id, ids:[id], end}, {x:0,y:0}, null);}, editLabel(id) {edit('label', {kind:'node', id, ids:[id]}, {x:innerWidth / 2 - 140, y:innerHeight / 2 - 100}, null);}};
+  return {render, beforeAction, position,dismiss,rememberPreset,openConnectedInsert(connection){return insertPalette(null,connection);}, viewChanged() {if (open?.type === 'menu') dismiss(false); else position();}, openAttachment(id, end) {api.select(id);attachments({kind:'connection', id, ids:[id], end}, {x:0,y:0}, null);}, editLabel(id) {edit('label', {kind:'node', id, ids:[id]}, {x:innerWidth / 2 - 140, y:innerHeight / 2 - 100}, null);}};
 }

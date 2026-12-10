@@ -5,21 +5,23 @@ export class FilePermission extends Error {constructor(){super('File access need
 
 // A file connection belongs to one document generation. Every queued operation
 // captures that generation and its handle; switching documents cancels old work.
-export function createFileSession({onChange=()=>{},onError=()=>{},delay=1000,setTimer=setTimeout,clearTimer=clearTimeout,autosave:initialAutosave=false}={}){
+export function createFileSession({onChange=()=>{},onError=()=>{},delay=1000,setTimer=setTimeout,clearTimer=clearTimeout,autosave:initialAutosave=false,contentKey=text=>text}={}){
   let generation=0,text='',savedText=null,name='Untitled',connection=null,autosave=Boolean(initialAutosave),paused=null,timer=null,queue=Promise.resolve(),downloaded=false;
   const inFlight=new Map();
-  const state=()=>({generation,text,name,connected:Boolean(connection),handle:connection?.handle,dirty:text!==savedText,autosave,paused,saving:Boolean(inFlight.get(generation)),
-    label:inFlight.get(generation)?'Saving…':paused?(autosave?'Autosave paused':'Save paused'):text!==savedText?'Unsaved changes':downloaded?'Downloaded copy':connection?'Saved':'Not saved to a file'});
+  let currentKey='',savedKey=null;
+  const isDirty=()=>currentKey!==savedKey;
+  const state=()=>({generation,text,name,connected:Boolean(connection),handle:connection?.handle,dirty:isDirty(),downloaded,autosave,paused,saving:Boolean(inFlight.get(generation)),
+    label:inFlight.get(generation)?'Saving…':paused?(autosave?'Autosave paused':'Save paused'):isDirty()?'Unsaved changes':downloaded?'Downloaded copy':connection?'Saved':'Not saved to a file'});
   const emit=()=>onChange(state());
   const stop=()=>{if(timer!==null)clearTimer(timer);timer=null;};
-  function schedule(){stop();if(autosave&&connection&&!paused&&text!==savedText)timer=setTimer(()=>{timer=null;save({automatic:true});},delay);}
+  function schedule(){stop();if(autosave&&connection&&!paused&&isDirty())timer=setTimer(()=>{timer=null;save({automatic:true});},delay);}
   function setDocument({content,handle=null,baseline=null,filename='Untitled',saved=false}){
-    stop();generation++;text=content;savedText=saved?content:null;name=handle?.name||filename;connection=handle?{handle,baseline}:null;paused=null;downloaded=false;schedule();emit();return generation;
+    stop();generation++;text=content;currentKey=contentKey(content);savedText=saved?content:null;savedKey=saved?currentKey:null;name=handle?.name||filename;connection=handle?{handle,baseline}:null;paused=null;downloaded=false;schedule();emit();return generation;
   }
-  function update(content){if(content===text)return;text=content;schedule();emit();}
+  function update(content){if(content===text)return;text=content;currentKey=contentKey(content);schedule();emit();}
   function setAutosave(enabled){autosave=Boolean(enabled);if(!autosave)stop();else schedule();emit();}
   function pause(reason){stop();paused=reason;emit();}
-  function markDownloaded(content){savedText=content;downloaded=true;emit();}
+  function markDownloaded(content){savedText=content;savedKey=contentKey(content);downloaded=true;emit();}
   async function permission(handle,automatic){
     if(!handle.queryPermission)return;
     let result=await handle.queryPermission({mode:'readwrite'});
@@ -44,7 +46,7 @@ export function createFileSession({onChange=()=>{},onError=()=>{},delay=1000,set
         // A newly chosen file becomes the working file only after its write
         // succeeds. A cancelled/failed Save as retains the previous connection.
         target.baseline=snapshot;
-        if(token===generation){connection=target;name=target.handle.name;savedText=snapshot;paused=null;downloaded=false;}
+        if(token===generation){connection=target;name=target.handle.name;savedText=snapshot;savedKey=contentKey(snapshot);paused=null;downloaded=false;}
         return true;
       }catch(err){
         if(writable?.abort)try{await writable.abort();}catch{/* Retain the original write error. */}

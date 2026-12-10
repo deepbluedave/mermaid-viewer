@@ -1,25 +1,25 @@
 import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
-import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=editor-five-1';
+import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=gallery-business-1';
-import {createExampleGallery} from './examples-ui.mjs?v=gallery-compact-1';
+import {registerWebMCP} from './webmcp.mjs?v=desktop-workflow-1';
+import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
-import {createIconPicker,iconPreview} from './icon-picker.mjs?v=editor-five-1';
+import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
 import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=editor-five-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=presentation-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=desktop-workflow-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=desktop-toolbar-1';
+import {createEditingControls} from './controls.mjs?v=desktop-workflow-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
+import {createProjectFiles} from './file-ui.mjs?v=desktop-workflow-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
 import {createTracePanel} from './trace-ui.mjs?v=editor-five-1';
@@ -28,7 +28,8 @@ const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('edito
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
-let leftMode='hierarchy';
+let leftMode='hierarchy',reviewWorkspace=null;
+const reviewCommands=new Set(['fit-diagram','find-diagram','trace-flow','presentation','copy','export-svg','export-png','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -39,7 +40,7 @@ let propertiesNeedRefresh=false;
 let diagramRevision=0,revisionSnapshot='',webmcpRegistration=null;
 function currentRevision(){const state=copy(model);delete state.settings.view;const key=documentId+JSON.stringify(state);if(key!==revisionSnapshot){revisionSnapshot=key;diagramRevision++;}return diagramRevision;}
 let drawnView='';
-let connectSource=null,hoverId=null,dropTarget=null;
+let connectSource=null,hoverId=null,dropTarget=null,connectedPreview=null;
 let paletteStart=null,blockedPaletteClick=null,insertionPreset=null;
 let activeWaypoint=null,waypointEdge=null;
 let activeLabel=null;
@@ -71,7 +72,7 @@ function previewFindResult(id,dialog){
   world.style.visibility='hidden';canvas.append(frame);
   return revealed!==model;
 }
-const findDialog=createFindDialog({getModel:()=>model,preview:previewFindResult,clearPreview:clearFindPreview,selectInEditor:selectAndReveal});
+const findDialog=createFindDialog({getModel:()=>model,preview:previewFindResult,clearPreview:clearFindPreview,selectInEditor:selectAndReveal,isReview:()=>Boolean(reviewWorkspace)});
 function openFind(invoker){
   if(busy||gesture||files?.dialogOpen()||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return;
   flushPropertyEdit();findDialog.open(invoker);
@@ -126,6 +127,8 @@ function updateView() {
   for(const handle of world.querySelectorAll('.waypoint-handle'))handle.setAttribute('r',7/v.scale);
   for(const handle of world.querySelectorAll('.route-segment-handle')){handle.querySelector('circle').setAttribute('r',6/v.scale);handle.querySelector('path').setAttribute('d',`M${-3/v.scale},0 H${3/v.scale} M0,${-3/v.scale} V${3/v.scale}`);}
   for(const handle of world.querySelectorAll('[data-reconnect]'))handle.setAttribute('r',6/v.scale);
+  for(const handle of world.querySelectorAll('[data-connect-create]'))positionQuickConnect(handle,v);
+  world.querySelector('.connected-preview-marker')?.setAttribute('r',7/v.scale);
   const viewKey=`${v.x},${v.y},${v.scale}`;
   if(viewKey!==drawnView){drawnView=viewKey;editingControls?.viewChanged();files?.changed();}else editingControls?.position();
 }
@@ -169,7 +172,9 @@ function updateControls() {
     panel.querySelector(`#btn-reset-${end}-attachment-order`).disabled=busy||Boolean(gesture)||group.n.id!==selected[end]||!group.manual;
   }
   $('canvas-help').textContent={select:'Drag into or out of containers · Select a connection to edit its route',pan:'Drag to pan · Scroll to zoom · V returns to selection',node:'Click to add a node · Nodes keep a 24-unit gap · Escape cancels',connect:connectSource?'Drag or click a target · Release to connect · Escape cancels':'Drag from any source object to a target · Or click both',zone:'Click to add a zone · Drag nodes and zones into it',waypoint:'Click to place a waypoint · Adding one uses orthogonal routing · Escape cancels'}[tool];
-  if(painter)$('canvas-help').textContent=painter.continuous?'Format Painter · Choose nodes · Escape stops':'Format Painter · Choose a node · Escape cancels';
+  if(reviewWorkspace)$('canvas-help').textContent='Review workspace · Editing paused · Drag to pan or scroll to zoom';
+  else if(tool==='select'&&!panelMedia.matches&&painterSource()&&!painter&&!gesture)$('canvas-help').textContent='Drag the + to connect or add the next node · Enter opens the chooser when the handle has focus';
+  else if(painter)$('canvas-help').textContent=painter.continuous?'Format Painter · Choose nodes · Escape stops':'Format Painter · Choose a node · Escape cancels';
   editingControls?.render();files?.render();
 }
 function draw({inspect=true,reroute=true}={}) {
@@ -181,7 +186,7 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint}));tracePanel.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();tracePanel.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
@@ -190,20 +195,20 @@ function commit(before,message,{forceSource=false,inspect=true,reroute=true}={})
 }
 // Appearance edits do not expand frames or touch routing and manual geometry.
 function changeAppearance(message,fn){
-  if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;
+  if(reviewWorkspace||busy||gesture||(editingControls&&!editingControls.beforeAction()))return;
   flushPropertyEdit();const before=copy(model);
   try{fn();validateModel(model);commit(before,message,{reroute:false});}
   catch(e){model=before;safeDraw({reroute:false});error(e);}
 }
 function mutate(message,fn,{inspect=true,axis=null,spacing=true}={}) {
-  if(busy||gesture)return;
+  if(reviewWorkspace||busy||gesture)return;
   if(editingControls&&!editingControls.beforeAction())return;
   flushPropertyEdit();
   const before=copy(model),previousSelection=new Set(selection);
   try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
   catch(e){model=before;selection=previousSelection;safeDraw();error(e);}
 }
-function setTool(value){if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
+function setTool(value){if(reviewWorkspace)return;if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
 function select(id,extend=false){if(editingControls&&!editingControls.beforeAction())return;flushPropertyEdit();activeWaypoint=null;activeLabel=null;if(extend){selection.has(id)?selection.delete(id):selection.add(id);}else selection=new Set(id?[id]:[]);for(const selected of selection){let parent=object(model,selected)?.parentId;while(parent){collapsedZones.delete(parent);parent=object(model,parent)?.parentId;}}safeDraw({reroute:false});}
 function queuePropertyEdit(edit){if(pendingPropertyEdit&&(pendingPropertyEdit.id!==edit.id||(pendingPropertyEdit.field||'label')!==(edit.field||'label')))flushPropertyEdit();pendingPropertyEdit={...pendingPropertyEdit,...edit};}
 function flushFontSize(){
@@ -268,6 +273,7 @@ function cancelControlDraft(){
   sourceDirty=edit.sourceDirtyBefore;editor.value=edit.sourceBefore;syncSource();safeDraw();status('Edit cancelled.');
 }
 function executeControl(command,target,value){
+  if(reviewWorkspace&&!reviewCommands.has(command))return;
   const id=target.id,ids=new Set(target.ids||[]),n=object(model,id);
   switch(command){
     case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
@@ -277,6 +283,7 @@ function executeControl(command,target,value){
     case 'set-shape':mutate('Node shape updated.',()=>{chooseShape(object(model,id),value);resizeNode(object(model,id),diagramFontSize(model));});break;
     case 'set-style':mutate('Line style updated.',()=>object(model,id).style=value);break;
     case 'set-arrows':mutate('Arrow direction updated.',()=>object(model,id).direction=value);break;
+    case 'format-painter':armPainter(false);break;
     case 'fit-label':mutate('Node fitted to label.',()=>{delete object(model,id).manualSize;resizeNode(object(model,id),diagramFontSize(model));});break;
     case 'container':mutate(n.container?'Node containment removed; children retained.':'Node containment enabled.',()=>setNodeContainer(model,id,!n.container));break;
     case 'connect':setTool('connect');connectSource=id;selection=new Set([id]);safeDraw({reroute:false});status('Choose the target object. Escape cancels.');break;
@@ -532,7 +539,7 @@ function renderAttachmentOrder(edge,end){
   const reset=document.createElement('button');reset.id=`btn-reset-${end}-attachment-order`;reset.textContent='Reset side order';reset.disabled=!group.manual;reset.addEventListener('click',()=>executeControl('reset-side-order',{id:edge.id,ids:[edge.id],end}));
   panel.append(row,reset);propertyHost.append(panel);
 }
-function selectAndReveal(id,extend=false){const endpoints=model.edges.includes(object(model,id))?[object(model,id).source,object(model,id).target]:[id],ancestors=new Set();for(const endpoint of endpoints){let parent=object(model,endpoint)?.parentId;while(parent){ancestors.add(parent);parent=object(model,parent)?.parentId;}}if([...ancestors].some(id=>object(model,id).collapsed))mutate('Ancestors expanded.',()=>{for(const ancestor of ancestors)object(model,ancestor).collapsed=false;},{spacing:false});select(id,extend);const n=object(model,id);if(!n)return;const bounds=model.edges.includes(n)?routes.get(id):[{x:n.x,y:n.y},{x:n.x+n.width,y:n.y+n.height}];if(!bounds?.length)return;const x=(Math.min(...bounds.map(p=>p.x))+Math.max(...bounds.map(p=>p.x)))/2,y=(Math.min(...bounds.map(p=>p.y))+Math.max(...bounds.map(p=>p.y)))/2,v=model.settings.view;const sx=x*v.scale+v.x,sy=y*v.scale+v.y;if(sx<40||sx>viewport.clientWidth-40||sy<40||sy>viewport.clientHeight-40){v.x=viewport.clientWidth/2-x*v.scale;v.y=viewport.clientHeight/2-y*v.scale;updateView();}}
+function selectAndReveal(id,extend=false){const endpoints=model.edges.includes(object(model,id))?[object(model,id).source,object(model,id).target]:[id],ancestors=new Set();for(const endpoint of endpoints){let parent=object(model,endpoint)?.parentId;while(parent){ancestors.add(parent);parent=object(model,parent)?.parentId;}}if(reviewWorkspace){const hiddenBy=[...ancestors].filter(parent=>object(model,parent).collapsed);if(hiddenBy.length){id=hiddenBy.reduce((outer,parent)=>depth(model,object(model,parent))<depth(model,object(model,outer))?parent:outer);status('Result is inside a collapsed container. Return to Edit to expand it.');}viewport.focus({preventScroll:true});}else if([...ancestors].some(id=>object(model,id).collapsed))mutate('Ancestors expanded.',()=>{for(const ancestor of ancestors)object(model,ancestor).collapsed=false;},{spacing:false});select(id,extend);const n=object(model,id);if(!n)return;const bounds=model.edges.includes(n)?routes.get(id):[{x:n.x,y:n.y},{x:n.x+n.width,y:n.y+n.height}];if(!bounds?.length)return;const x=(Math.min(...bounds.map(p=>p.x))+Math.max(...bounds.map(p=>p.x)))/2,y=(Math.min(...bounds.map(p=>p.y))+Math.max(...bounds.map(p=>p.y)))/2,v=model.settings.view;const sx=x*v.scale+v.x,sy=y*v.scale+v.y;if(sx<40||sx>viewport.clientWidth-40||sy<40||sy>viewport.clientHeight-40){v.x=viewport.clientWidth/2-x*v.scale;v.y=viewport.clientHeight/2-y*v.scale;updateView();}}
 function renderHierarchy(){
   if(panelsSuspended){hierarchyNeedsRefresh=true;return;}hierarchyNeedsRefresh=false;
   const host=$('hierarchy-tree');host.replaceChildren();
@@ -576,12 +583,80 @@ document.addEventListener('pointerup',()=>{paletteStart=null;setTimeout(()=>{blo
 document.addEventListener('pointercancel',()=>{paletteStart=null;blockedPaletteClick=null;});
 document.addEventListener('click',event=>{if(blockedPaletteClick&&event.target.closest('[data-tool]')?.dataset.tool===blockedPaletteClick){event.preventDefault();event.stopImmediatePropagation();}blockedPaletteClick=null;},true);
 function connectionAt(clientX,clientY){const hit=document.elementFromPoint(clientX,clientY),handle=hit?.closest('[data-connect]'),id=handle?.dataset.connect||hit?.closest('[data-object-id]')?.dataset.objectId;return items(model).some(n=>n.id===id)?{id,side:handle?.dataset.side||null}:null;}
-function beginConnection(event,source,side=null,clickTarget=null,targetSide=null){capture(event,{type:'connect',source,side,clickTarget,targetSide});connectSource=source;hoverId=null;selection=new Set([source]);safeDraw({reroute:false});viewport.focus();status(clickTarget?'Release over the target to connect.':'Drag to a target and release, or click the target. Escape cancels.');}
+function beginConnection(event,source,side=null,clickTarget=null,targetSide=null,create=false){
+  capture(event,{type:'connect',source,side,clickTarget,targetSide,create});
+  connectSource=source;hoverId=null;selection=new Set([source]);safeDraw({reroute:false});viewport.focus();
+  status(create?'Drop on an object to connect, or on empty space to add the next node.':clickTarget?'Release over the target to connect.':'Drag to a target and release, or click the target. Escape cancels.');
+}
+function draggedConnectionTarget(event,g){
+  const target=connectionAt(event.clientX,event.clientY);
+  if(!g.create||!target)return target;
+  const hit=document.elementFromPoint(event.clientX,event.clientY);
+  // A zone's empty interior is available for drawing; its title/header remains an explicit target.
+  if(model.zones.some(z=>z.id===target.id&&!z.collapsed)&&!hit?.closest('[data-zone-header],.zone-title,[data-connect]'))return null;
+  return target;
+}
+function positionQuickConnect(handle,v){
+  const n=object(model,handle.dataset.connectCreate);if(!n)return;
+  const scale=v.scale,gap=20/scale,pad=11/scale,w=viewport.clientWidth,h=viewport.clientHeight,neighbors=model.nodes.filter(o=>o.id!==n.id&&(!o.container||!descendants(model,o.id).has(n.id)));
+  const sides=[['east',1,0],['south',0,1],['west',-1,0],['north',0,-1]];
+  const available=sides.map(([side,dx,dy])=>{
+    const p=sidePoint(n,side),x=p.x+dx*gap,y=p.y+dy*gap,sx=x*scale+v.x,sy=y*scale+v.y;
+    const room=side==='east'?w-sx:side==='west'?sx:side==='south'?h-sy:sy;
+    return{side,x,y,room,visible:sx>=12&&sx<=w-12&&sy>=12&&sy<=h-12};
+  }).filter(o=>o.visible&&!neighbors.some(n=>o.x+pad>n.x&&o.x-pad<n.x+n.width&&o.y+pad>n.y&&o.y-pad<n.y+n.height));
+  const option=available.find(o=>o.room>85)||available[0];
+  handle.style.display=option?'':'none';
+  if(option){handle.dataset.side=option.side;handle.setAttribute('transform',`translate(${option.x},${option.y}) scale(${1/scale})`);}
+}
+function renderConnectedPreview(){
+  world.querySelector('.connected-placement-preview')?.remove();
+  if(!connectedPreview)return;
+  const {source,side,point}=connectedPreview,n=object(model,source);
+  if(!n)return;
+  const p=sidePoint(n,side),r=7/model.settings.view.scale;
+  const group=svgElement('g',{class:'connected-placement-preview editor-only','aria-hidden':'true'});
+  group.append(svgElement('path',{class:'connection-preview',d:`M${p.x},${p.y} L${point.x},${point.y}`}),svgElement('circle',{class:'connected-preview-marker',cx:point.x,cy:point.y,r}));
+  world.append(group);
+}
+function chooseConnectedNode(source,side,point,anchor){
+  const sourceNode=model.nodes.find(n=>n.id===source);if(!sourceNode)return;
+  const invoker=world.querySelector('[data-connect-create]');
+  if(!editingControls.openConnectedInsert)return;
+  connectedPreview={source,side,point};renderConnectedPreview();
+  const clear=()=>{connectedPreview=null;renderConnectedPreview();};
+  const opened=editingControls.openConnectedInsert({onClose:clear,anchor:{x:anchor.clientX+10,y:anchor.clientY+8},invoker,choose:preset=>{
+    if(model.nodes.find(n=>n.id===source)!==sourceNode||preset?.kind!=='node')return;
+    mutate('Node and connection added.',()=>{
+      const node=insertionNode(point,preset);
+      node.x=snap(point.x-node.width/2);node.y=snap(point.y-node.height/2);
+      const parent=parentZoneAt(point);
+      model.nodes.push(node);
+      dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});
+      model.edges.push({id:nextId(model,'Edge'),source,target:node.id,label:'',direction:'forward',style:'normal',routing:'orthogonal',sourceSide:side,targetSide:null});
+      selection=new Set([node.id]);activeWaypoint=null;activeLabel=null;
+    });
+    viewport.focus({preventScroll:true});
+  }});
+  if(!opened)clear();
+}
+function suggestedConnectionPoint(source,side){
+  const n=model.nodes.find(n=>n.id===source),anchor=sidePoint(n,side);
+  const v=model.settings.view,b=viewport.getBoundingClientRect(),screenX=anchor.x*v.scale+v.x,screenY=anchor.y*v.scale+v.y;
+  const room=(side==='east'?b.width-screenX:side==='west'?screenX:side==='south'?b.height-screenY:screenY)/v.scale;
+  const gap=Math.max(75,Math.min(room-30/v.scale,Math.max(126,Math.min(370,86/v.scale))));
+  const x=side==='east'?gap:side==='west'?-gap:0,y=side==='south'?gap:side==='north'?-gap:0;
+  return {x:anchor.x+x,y:anchor.y+y};
+}
 function beginPointer(event){
   if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.file-notice'))return;
   if(editingControls&&!editingControls.beforeAction())return;
   $('error-banner').hidden=true;
   const point=diagramPoint(event),target=event.target;
+  if(reviewWorkspace){
+    const id=target.closest('[data-object-id]')?.dataset.objectId;
+    capture(event,{type:'pan',view:{...model.settings.view},reviewHit:id});viewport.focus({preventScroll:true});return;
+  }
   if(painter&&!spaceHeld){
     event.preventDefault();
     paintTarget(target.closest('[data-object-id][data-kind="node"]')?.dataset.objectId ??
@@ -600,6 +675,7 @@ function beginPointer(event){
   const waypoint=tool==='select'?target.closest('[data-waypoint]'):null;if(waypoint){const id=waypoint.dataset.waypoint,index=Number(waypoint.dataset.waypointIndex);select(id);activeWaypoint={edgeId:id,index};safeDraw({reroute:false});capture(event,{type:'waypoint',id,index,insert:false});viewport.focus();return;}
   const segment=target.closest('[data-route-segment]');if(segment){const id=segment.dataset.routeSegment,edge=object(model,id);if((edge.waypoints||[]).length>=MAX_WAYPOINTS){error(new Error(`A connection can have at most ${MAX_WAYPOINTS} waypoints.`));return;}capture(event,{type:'waypoint',id,index:waypointInsertionIndex(routes.get(id),edge.waypoints,point),insert:true});viewport.focus();return;}
   const reconnect=target.closest('[data-reconnect]');if(reconnect){capture(event,{type:'connect',edgeId:reconnect.dataset.reconnect,end:reconnect.dataset.end});return;}
+  const quickConnect=target.closest('[data-connect-create]');if(quickConnect){beginConnection(event,quickConnect.dataset.connectCreate,quickConnect.dataset.side,null,null,true);return;}
   const handle=target.closest('[data-connect]');if(handle){if(tool==='connect'&&connectSource&&handle.dataset.connect!==connectSource)beginConnection(event,connectSource,null,handle.dataset.connect,handle.dataset.side);else beginConnection(event,handle.dataset.connect,handle.dataset.side);return;}
   const resize=target.closest('[data-resize]');if(resize){capture(event,{type:'resize',id:resize.dataset.resize,handle:resize.dataset.handle});return;}
   const hit=target.closest('[data-object-id]'),id=hit?.dataset.objectId,item=id?object(model,id):null;
@@ -614,6 +690,13 @@ function beginPointer(event){
   viewport.focus();
 }
 viewport.addEventListener('pointerdown',beginPointer);
+viewport.addEventListener('keydown',event=>{
+  const handle=event.target.closest('[data-connect-create]');
+  if(busy||gesture||!handle||!['Enter',' '].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();
+  const box=handle.getBoundingClientRect(),{connectCreate,side}=handle.dataset;
+  chooseConnectedNode(connectCreate,side,suggestedConnectionPoint(connectCreate,side),{clientX:box.right,clientY:box.bottom});
+});
 viewport.addEventListener('keydown',event=>{const button=event.target.closest('[data-collapse]');if(button&&['Enter',' '].includes(event.key)){event.preventDefault();event.stopPropagation();executeControl('collapse',{id:button.dataset.collapse});}});
 function moveGesture(event){
   if(!gesture||gesture.pointerId!==event.pointerId)return;
@@ -646,7 +729,7 @@ function moveGesture(event){
     selection=new Set(g.extend);for(const n of items(presentationModel(model)))if(n.x>=x&&n.y>=y&&n.x+n.width<=x+w&&n.y+n.height<=y+h)selection.add(n.id);
     safeDraw({inspect:false,reroute:false});world.append(svgElement('rect',{class:'marquee editor-only',x,y,width:w,height:h}));
   }else if(g.type==='connect'){
-    hoverId=connectionAt(event.clientX,event.clientY)?.id||null;safeDraw({inspect:false,reroute:false});let start;
+    hoverId=draggedConnectionTarget(event,g)?.id||null;safeDraw({inspect:false,reroute:false});let start;
     if(g.edgeId){const edge=object(model,g.edgeId),path=routes.get(g.edgeId);start=g.end==='source'?path.at(-1):path[0];}
     else{const node=object(model,g.source);start=g.side?sidePoint(node,g.side):{x:node.x+node.width/2,y:node.y+node.height/2};}
     world.append(svgElement('path',{class:'connection-preview editor-only',d:`M${start.x},${start.y} L${point.x},${point.y}`}));
@@ -668,17 +751,26 @@ function finishGesture(event){
     return;
   }
   if(g.type==='connect'&&(g.moved||g.clickTarget)){
-    const targetHit=connectionAt(event.clientX,event.clientY),target=targetHit?.id,side=targetHit?.side||(!g.moved?g.targetSide:null);
-    if(target&&(g.moved||target===g.clickTarget)){
+    const targetHit=draggedConnectionTarget(event,g),target=targetHit?.id,side=targetHit?.side||(!g.moved?g.targetSide:null);
+    if(target&&(!g.create||target!==g.source)&&(g.moved||target===g.clickTarget)){
       if(g.edgeId){const edge=object(model,g.edgeId);edge[g.end]=target;edge[g.end+'Side']=side;pruneAttachmentOrders(model);selection=new Set([edge.id]);}
       else{const edge={id:nextId(model,'Edge'),source:g.source,target,label:'',direction:'forward',style:'normal',routing:'orthogonal',sourceSide:g.side,targetSide:side};model.edges.push(edge);selection=new Set([edge.id]);}
       releaseCapture();connectSource=null;if(!g.edgeId){tool='select';hoverId=null;}commit(g.before,g.edgeId?'Connection reattached.':'Connection added.');return;
     }
+    if(g.create&&!target&&placementPoint(event)&&!document.elementFromPoint(event.clientX,event.clientY)?.closest('.diagram-edge,.edge-label')){
+      const point=diagramPoint(event);releaseCapture();connectSource=null;hoverId=null;safeDraw({reroute:false});
+      chooseConnectedNode(g.source,g.side,point,event);return;
+    }
     connectSource=null;hoverId=null;selection=new Set(g.selectionBefore);status('Connection cancelled. Drag to a node or zone to connect.');
+  }
+  if(g.type==='connect'&&g.create&&!g.moved){
+    releaseCapture();connectSource=null;hoverId=null;safeDraw({reroute:false});
+    chooseConnectedNode(g.source,g.side,suggestedConnectionPoint(g.source,g.side),event);return;
   }
   if(g.type==='connect'&&!g.moved&&!g.edgeId){connectSource=g.source;selection=new Set([g.source]);}
   if(g.type==='move'&&g.moved){dropSelection(model,g.selected,items(g.before),g.dropParents);translateWaypoints(g.before,model);}
   releaseCapture();
+  if(reviewWorkspace&&g.type==='pan'&&!g.moved){select(g.reviewHit??null);return;}
   if(g.type==='connect'&&g.edgeId&&!g.moved){safeDraw({reroute:false});editingControls?.openAttachment(g.edgeId,g.end);return;}
   if(g.type==='marquee'&&!g.moved&&g.zoneId)select(g.zoneId,true);
   if(['move','resize','waypoint','label'].includes(g.type)&&g.moved)commit(g.before,g.type==='move'?'Selection moved.':g.type==='resize'?'Object resized.':g.type==='label'?'Label position updated.':'Waypoint updated.');else safeDraw({reroute:false});
@@ -686,12 +778,12 @@ function finishGesture(event){
 viewport.addEventListener('pointerup',finishGesture);
 function cancelGesture(){if(!gesture)return;if(frame){cancelAnimationFrame(frame);frame=null;}const g=gesture;model=g.before;selection=g.selectionBefore;activeWaypoint=g.waypointBefore;activeLabel=g.labelBefore;if(g.type==='connect'){connectSource=null;hoverId=null;}releaseCapture();safeDraw();status('Gesture cancelled.');}
 viewport.addEventListener('pointercancel',cancelGesture);viewport.addEventListener('lostpointercapture',()=>{if(gesture)cancelGesture();});window.addEventListener('blur',()=>{spaceHeld=false;paletteStart=null;cancelGesture();});
-viewport.addEventListener('dblclick',event=>{if(busy||tool!=='select'||event.target.closest('[data-waypoint],[data-route-segment],[data-reconnect]'))return;const id=event.target.closest('[data-object-id]')?.dataset.objectId;if(id){select(id);editingControls?.editLabel(id);}});
+viewport.addEventListener('dblclick',event=>{if(reviewWorkspace||busy||tool!=='select'||event.target.closest('[data-waypoint],[data-route-segment],[data-reconnect]'))return;const id=event.target.closest('[data-object-id]')?.dataset.objectId;if(id){select(id);editingControls?.editLabel(id);}});
 function zoomAt(scale,point={x:viewport.clientWidth/2,y:viewport.clientHeight/2}){const v=model.settings.view,next=Math.max(.02,Math.min(8,scale)),ratio=next/v.scale;v.x=point.x-(point.x-v.x)*ratio;v.y=point.y-(point.y-v.y)*ratio;v.scale=next;updateView();}
 viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar,.trace-panel,.file-notice'))return;event.preventDefault();if(gesture||busy)return;zoomAt(model.settings.view.scale*Math.exp(-event.deltaY*.0015),canvasPoint(event));},{passive:false});
 function fit(){if(!items(model).length)return;const scene=world.querySelector('#diagram-scene');if(!scene)return;const b=scene.getBBox(),padding=54;const scale=Math.max(.02,Math.min(1.25,(viewport.clientWidth-2*padding)/Math.max(1,b.width),(viewport.clientHeight-2*padding)/Math.max(1,b.height)));model.settings.view={x:(viewport.clientWidth-b.width*scale)/2-b.x*scale,y:(viewport.clientHeight-b.height*scale)/2-b.y*scale,scale};updateView();}
 function deleteSelected(){if(activeWaypoint&&selection.has(activeWaypoint.edgeId)){mutate('Waypoint removed.',()=>{object(model,activeWaypoint.edgeId)?.waypoints?.splice(activeWaypoint.index,1);activeWaypoint=null;});return;}mutate('Selection deleted.',()=>{deleteSelection(model,selection);selection.clear();});}
-function undo(redo=false){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
+function undo(redo=false){if(reviewWorkspace||busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
 async function runAsync(message,fn,{forceSource=false,signal}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));if(signal?.aborted)throw new Error('GitHub import cancelled; no edits applied.');router.route(model);commit(before,message,{forceSource});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
 async function applySource(){flushPropertyEdit();const draft=editor.value;if(!draft.trim()){error(new Error('Enter a Mermaid flowchart, or choose New for an empty diagram.'));return;}let fresh=false;const applied=await runAsync('Source applied.',async()=>{const parsed=await importMermaid(draft,{layout:model.settings.layout}),ids=new Set(items(model).map(n=>n.id));fresh=!items(parsed).some(n=>ids.has(n.id));model=mergeSource(model,parsed);selection=new Set([...selection].filter(id=>object(model,id)));},{forceSource:true});if(applied&&fresh)fit();}
 function newDiagram(){if(busy||(editingControls&&!editingControls.beforeAction()))return;if(gesture)cancelGesture();flushPropertyEdit();const before=copy(model);model=emptyModel();selection.clear();activeWaypoint=null;activeLabel=null;waypointEdge=null;collapsedZones.clear();connectSource=null;hoverId=null;tool='select';commit(before,'New diagram. Add nodes and zones, or paste Mermaid.',{forceSource:true});syncSource(true);$('error-banner').hidden=true;viewport.focus();}
@@ -764,6 +856,30 @@ for(const id of ['btn-hide-hierarchy','btn-hide-source']){
 }
 $('btn-toggle-right').addEventListener('click',panelAction(()=>setPropertiesOpen(true),()=> 'btn-close-properties'));
 syncPanelToggles();
+function setReviewWorkspace(enabled,{focus=true}={}){
+  if(enabled===Boolean(reviewWorkspace))return;
+  if(enabled){
+    if(panelMedia.matches||busy||gesture||!editingControls?.beforeAction())return;
+    flushPropertyEdit();cancelPainter();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool='select';
+    reviewWorkspace={view:{...model.settings.view}};
+    document.documentElement.dataset.workspace='review';
+  }else{
+    if(gesture)cancelGesture();
+    model.settings.view=reviewWorkspace.view;
+    reviewWorkspace=null;
+    delete document.documentElement.dataset.workspace;
+  }
+  const button=$('btn-review-workspace');
+  canvas.setAttribute('aria-label',enabled?'Diagram for review':'Editable diagram');
+  button.textContent=enabled?'Back to Edit':'Review';
+  button.title=enabled?'Restore the editing workspace':'Review the diagram without editing it';
+  safeDraw({reroute:false});
+  if(enabled)fit();
+  status(enabled?'Review workspace. Editing paused.':'Editing workspace restored.');
+  if(focus)button.focus({preventScroll:true});
+}
+$('btn-review-workspace').addEventListener('click',()=>setReviewWorkspace(!reviewWorkspace));
+panelMedia.addEventListener('change',()=>{if(panelMedia.matches&&reviewWorkspace)setReviewWorkspace(false,{focus:false});});
 function openPresentation(invoker){
   if(!prepareFileAction()||files.dialogOpen()||findDialog.isOpen()||examplesDialog.open)return;
   try{
@@ -788,6 +904,15 @@ document.addEventListener('keydown',event=>{
   if(presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel'))return;
   if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();openFind();return;}
   const editing=textEditing(event.target);const mod=event.metaKey||event.ctrlKey;
+  if(reviewWorkspace){
+    if(mod&&['s','v','z','y'].includes(event.key.toLowerCase()))event.preventDefault();
+    if(event.target===viewport&&!mod){
+      if(event.key==='Escape'&&gesture)cancelGesture();
+      else if(event.key==='Escape')select(null);
+      else if(event.key.startsWith('Arrow')){event.preventDefault();const v=model.settings.view,step=event.shiftKey?120:36;v.x+=event.key==='ArrowLeft'?step:event.key==='ArrowRight'?-step:0;v.y+=event.key==='ArrowUp'?step:event.key==='ArrowDown'?-step:0;updateView();}
+    }
+    return;
+  }
   if(mod&&event.key.toLowerCase()==='s'){event.preventDefault();saveProject();return;}
   if(event.key==='Escape'&&painter){event.preventDefault();cancelPainter();safeDraw({reroute:false});status('Format Painter off.');return;}
   if(event.key==='Enter'&&painter&&event.target.closest('#world [data-object-id][data-kind="node"]')){
@@ -813,12 +938,12 @@ let propertyTextWidth=0;
 new ResizeObserver(()=>{const width=properties.getBoundingClientRect().width;if(width!==propertyTextWidth){propertyTextWidth=width;fitPropertyText();}}).observe(properties);
 
 const examplesDialog=$('examples-dialog');
-const exampleGallery=createExampleGallery({dialog:examplesDialog,openCopy:async file=>{if(await files.load(file,null,{remote:true}))fit();}});
+const exampleGallery=createExampleGallery({dialog:examplesDialog,openCopy:async file=>{if(await files.load(file,null,{remote:true,source:{kind:'example',title:file.title}}))fit();}});
 function showExamples(invoker){if(!files.dialogOpen()&&prepareFileAction())exampleGallery.show(invoker);}
 $('btn-examples').addEventListener('click',event=>showExamples(event.currentTarget));
 function prepareFileAction(){if(presentDialog.open||busy||gesture||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();try{validateModel(model);return true;}catch(e){error(e);return false;}}
 files=createProjectFiles({
-  snapshot:()=>controlEdit?.before||gesture?.before||model,
+  snapshot:()=>reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:controlEdit?.before||gesture?.before||model,
   sourceDraft:()=>sourceDirty?editor.value:null,
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
   prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,
@@ -860,22 +985,23 @@ async function pasteSelection(point=null){
   catch(e){error(new Error(e.name==='NotAllowedError'?'Clipboard access was blocked. Use Ctrl/Cmd+V on the canvas.':e.message));}
 }
 document.addEventListener('copy',event=>{if(!canClipboard(event.target)||!selection.size||!event.clipboardData)return;try{const text=copiedText();if(text){event.clipboardData.setData('text/plain',text);event.preventDefault();status('Diagram selection copied.');}}catch(e){error(e);}});
-document.addEventListener('paste',event=>{if(!canClipboard(event.target)||!event.clipboardData)return;event.preventDefault();pasteText(event.clipboardData.getData('text/plain'));});
+document.addEventListener('paste',event=>{if(reviewWorkspace||!canClipboard(event.target)||!event.clipboardData)return;event.preventDefault();pasteText(event.clipboardData.getData('text/plain'));});
 editingControls=createEditingControls({
-  state:()=>({model,selection,activeWaypoint,tool,gesture,busy,routes,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
+  state:()=>({model,selection,activeWaypoint,tool,gesture,busy,review:Boolean(reviewWorkspace),routes,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
   execute:executeControl,select,diagramPoint,cancelGesture,beginPointer,startPaletteDrag,
-  pickInsertIcon(returnFocus,onChoose){iconPicker.open({returnFocus,onChoose});},
+  pickInsertIcon(returnFocus,onChoose,query){iconPicker.open({returnFocus,onChoose,query});},
   flushProperties:flushPropertyEdit,openProperties:()=>setPropertiesOpen(true),closeProperties:()=>setPropertiesOpen(false),onPanelChange:syncPanelToggles,
   activateWaypoint(id,index){select(id);activeWaypoint={edgeId:id,index};safeDraw({reroute:false});},
   activateLabel(id){select(id);activeLabel=id;safeDraw({reroute:false});},
   beginDraft:beginControlDraft,previewDraft:previewControlDraft,finishDraft:finishControlDraft,cancelDraft:cancelControlDraft
 });
 function agentState(){
- const f=files.state();return{model,revision:currentRevision(),selection,
+ const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
+ reviewing:Boolean(reviewWorkspace),
  blocked:presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
-function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');const block=agentState().blocked;if(block)throw new Error(block);}
+function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){
  checkAgent(signal);const revision=currentRevision();await ensureIconPacks(modelIconReferences(next));checkAgent(signal);if(revision!==currentRevision())throw new Error('The diagram changed while icons were loading. Read it again.');if(editingControls&&!editingControls.beforeAction())throw new Error('Finish the current editor action first.');const before=copy(model),validated=validateModel(next);router.route(validated);if(signal?.aborted){router.route(model);throw new Error('Tool execution cancelled; no edits applied.');}
  model=validated;const visible=presentationModel(model),ids=new Set([...items(visible),...visible.edges].map(o=>o.id));selection=new Set([...selection].filter(id=>ids.has(id)));commit(before,message);return true;

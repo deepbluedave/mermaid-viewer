@@ -1,5 +1,6 @@
-import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=editor-five-1';
-import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=editor-five-1';
+import {projectContentKey,describeDocument} from './document-state.mjs?v=desktop-workflow-1';
+import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=desktop-workflow-1';
+import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
 import {createGitHubImportDialog} from './github-import-ui.mjs?v=editor-five-1';
 import {validateModel} from './core.mjs?v=editor-five-1';
 
@@ -7,12 +8,13 @@ const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];
 export function createProjectFiles(api){
   let started=false,switching=false,picking=false,recovery=null,recoveryStore=null,recoveryFailed=false,recoveryKey='',lastError=null,noticeKey='',inputApproval=null,hasRecovery=false;
+  let origin={kind:'new'};
   const canPick=kind=>window.isSecureContext&&typeof window['show'+kind+'FilePicker']==='function';
   const supported=()=>session.state().connected||canPick('Save');
   try{let tabId=sessionStorage.getItem('diagram-studio.tab');if(!tabId){tabId=newSessionId();sessionStorage.setItem('diagram-studio.tab',tabId);}recoveryStore=createRecoveryStore(localStorage,tabId);recovery=recoveryStore.find({ownOnly:true});hasRecovery=Boolean(recoveryStore.find());}catch{recoveryFailed=true;}
   let preferenceStorage=null;try{preferenceStorage=localStorage;}catch{}
   const recentFiles=createRecentFiles();
-  const session=createFileSession({autosave:readAutosavePreference(preferenceStorage),onChange:()=>{render();recover();api.update();},onError:err=>{lastError=err;render();api.status(err.message);}});
+  const session=createFileSession({contentKey:projectContentKey,autosave:readAutosavePreference(preferenceStorage),onChange:()=>{render();recover();api.update();},onError:err=>{lastError=err;render();api.status(err.message);}});
   function snapshot(){return JSON.stringify(validateModel(api.snapshot()),null,2);}
   function recover(){
     if(!started||switching||!recoveryStore)return;
@@ -20,7 +22,7 @@ export function createProjectFiles(api){
     try{if(s.dirty||draft!==null){recoveryStore.write({content:s.text,sourceDraft:draft,filename:s.name});hasRecovery=true;}else if(!recovery){recoveryStore.clear();hasRecovery=Boolean(recoveryStore.find());}}
     catch{recoveryFailed=true;render();}
   }
-  function changed(){if(!started||switching)return;try{session.update(snapshot());recover();}catch{/* Only the last validated diagram is eligible for saving. */}}
+  function changed(){if(!started||switching)return;try{session.update(snapshot());recover();render();}catch{/* Only the last validated diagram is eligible for saving. */}}
   const noticeToggle=$('file-notice-toggle'), fileNotice=$('file-notice');
   let noticeMode=null,noticeExpanded=false;
   function expandNotice(expanded,focus=false){
@@ -35,12 +37,19 @@ export function createProjectFiles(api){
     }
   });
   function render(){
-    const s=session.state();$('file-name').textContent=s.name;$('file-state').textContent=s.label;
+    const s=session.state(),doc=describeDocument(s,origin,api.sourceDraft()!==null);
+    const identity=$('document-identity');
+    identity.dataset.origin=doc.kind;identity.title=doc.title+' · '+doc.source+' · '+doc.state+'\n'+doc.saveHint;
+    $('document-title').textContent=doc.title;$('document-summary').textContent=doc.source+' · '+doc.state;
+    $('document-summary').dataset.state=s.paused||s.dirty?'attention':'normal';
+    $('file-name').textContent=s.name;$('file-state').textContent=s.label;
+    $('file-origin').textContent=doc.source+' · ';$('file-origin').hidden=doc.kind==='new';
+    document.title=doc.title+' — Mermaid Diagram Studio';
     $('file-state').dataset.state=s.paused?'paused':s.saving?'saving':s.dirty?'dirty':'saved';
     $('file-info').title=`${s.name} · ${s.connected?'Working file connected':supported()?'Use Save to choose a working file':'Download mode: this browser cannot update local files directly'}${s.autosave?' · Autosave on':''}${recoveryFailed?' · Browser recovery unavailable':''}`;
     $('file-info').dataset.connected=String(s.connected);$('file-info').dataset.direct=String(supported());
     $('file-info').dataset.autosave=String(s.autosave);
-    $('btn-save').title=s.connected?`Save ${s.name} (Ctrl/Cmd+S)`:'Save project (Ctrl/Cmd+S)';
+    $('btn-save').title=s.connected?`Save ${s.name} (Ctrl/Cmd+S)`:'Save local project (Ctrl/Cmd+S). '+doc.saveHint;
     const mode=s.paused?'pause:'+s.paused:recovery?'recovery:'+recovery.key:null;
     if(mode!==noticeMode){noticeMode=mode;noticeExpanded=false;}
     noticeToggle.hidden=!noticeMode;
@@ -111,7 +120,7 @@ export function createProjectFiles(api){
   }
   window.addEventListener('storage',event=>{if(event.key===AUTOSAVE_PREFERENCE)session.setAutosave(event.newValue==='true');});
   async function settle(){api.lock(true,'Finishing file save…');try{await session.settle();}finally{api.lock(false);}}
-  async function load(file,handle=null,{guarded=false,remote=false,beforeLoad=null,signal}={}){
+  async function load(file,handle=null,{guarded=false,remote=false,source=null,beforeLoad=null,signal}={}){
     if(picking||switching||(!guarded&&!await guard()))return false;
     switching=true;
     try{await settle();
@@ -120,9 +129,10 @@ export function createProjectFiles(api){
       const json=/\.json$/i.test(file.name),ok=await api.load(raw,json,{preserveLayout:remote,signal});
       if(!ok)return false;
       const content=snapshot(),baseline=json?raw:null;
-      session.setDocument({content,handle:json?handle:null,baseline,filename:json?file.name:remote?file.name.replace(/\.(?:mermaid|mmd)$/i,'.mermaid-project.json'):'Untitled',saved:json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
+      origin={...(source||{kind:json?'copy':'mermaid'}),...(json||!source&&file.name==='Untitled'?{}:{initialKey:projectContentKey(content)})};
+      session.setDocument({content,handle:json?handle:null,baseline,filename:json?file.name:remote?file.name.replace(/\.(?:mermaid|mmd)$/i,'.mermaid-project.json'):'Untitled',saved:origin.kind==='example'||json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
       recentFiles.remember({handle,name:file.name,content:raw});
-      lastError=null;recovery=null;recoveryKey='';api.newIdentity();api.status(json?(session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.');return true;
+      lastError=null;recovery=null;recoveryKey='';api.newIdentity();api.status(origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.');return true;
     }catch(err){if(beforeLoad)throw err;api.error(err);return false;}
     finally{switching=false;recover();render();if(session.state().autosave)session.setAutosave(true);}
   }
@@ -130,7 +140,7 @@ export function createProjectFiles(api){
     if(result.kind!=='file')throw new Error('Choose a specific GitHub diagram file.');
     // Refuse invalid projects before the dirty-file guard presents discard.
     if(result.format==='json')validateModel(JSON.parse(result.source));
-    return load({name:result.name,text:async()=>result.source},null,{guarded:!!beforeLoad,remote:true,beforeLoad,signal});
+    return load({name:result.name,text:async()=>result.source},null,{guarded:!!beforeLoad,remote:true,source:{kind:'git'},beforeLoad,signal});
   }
   const githubDialog=$('github-dialog');
   const githubUI=githubDialog&&createGitHubImportDialog({dialog:githubDialog,openFile:async result=>{try{await importGitHub(result);}catch(err){api.error(err);}}});
@@ -147,7 +157,7 @@ export function createProjectFiles(api){
   }
   async function newDiagram(){
     if(picking||switching||!await guard())return;switching=true;
-    try{await settle();api.clear();session.setDocument({content:snapshot(),saved:true});lastError=null;recovery=null;recoveryKey='';api.newIdentity();}finally{switching=false;recover();render();}
+    try{await settle();api.clear();origin={kind:'new'};session.setDocument({content:snapshot(),saved:true});lastError=null;recovery=null;recoveryKey='';api.newIdentity();}finally{switching=false;recover();render();}
   }
   async function reload(){
     if(!session.state().handle||picking||switching||!api.prepare())return;
@@ -159,7 +169,7 @@ export function createProjectFiles(api){
     try{
       validateModel(JSON.parse(record.content));switching=true;await settle();
       const ok=await api.load(record.content,true);if(!ok)return;
-      api.restoreDraft(record.sourceDraft);session.setDocument({content:snapshot(),filename:record.filename||'Untitled',saved:false});api.newIdentity();
+      api.restoreDraft(record.sourceDraft);origin={kind:'recovery'};session.setDocument({content:snapshot(),filename:record.filename||'Untitled',saved:false});api.newIdentity();
       recovery=null;if(recoveryStore.owns(record))recoveryStore.remove(record);recoveryKey='';api.status('Browser recovery restored. Use Save to choose or reconnect the working file. Your browser autosave preference is retained.');
     }catch(err){api.error(err);}finally{switching=false;recover();render();}
   }

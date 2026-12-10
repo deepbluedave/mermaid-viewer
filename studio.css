@@ -317,7 +317,7 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
  .panel-dock{flex-basis:48px;min-width:48px;padding-top:6px}
  .panel-arrow,.panel-dock .panel-arrow,.properties-panel .panel-heading .panel-arrow{width:44px;min-height:44px}
 }
-@media(max-width:680px){
+@media(max-width:795px){
  .present-bar{flex-wrap:wrap;gap:6px;padding:8px 10px}
  .present-heading{width:100%}
  .present-actions{flex-wrap:wrap;max-width:100%}
@@ -426,3 +426,106 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .topbar .wide-tools button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 @media(min-width:1420px) and (max-width:1600px){.desktop-review #btn-quick-trace{display:inline-block}}
 @media(min-width:851px) and (max-width:1080px){.topbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}}
+
+/* Document identity uses the existing header footprint, not another toolbar. */
+#document-identity{display:none}
+@media(min-width:1101px){
+ .topbar>.brand{flex:0 0 145px;width:145px;min-width:145px}
+ .topbar .brand-name{display:none}
+ #document-identity{display:block;min-width:0;flex:1;line-height:1.12}
+ .topbar #document-title,#document-summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .topbar #document-title{font-size:13px;color:#e4edf8}
+ #document-summary{margin-top:3px;color:#a6bcce;font-size:10px}
+ #document-summary[data-state=attention]{color:#fbd38d}
+}
+#file-origin{flex-shrink:0;color:#a6bcce}
+@media(min-width:1101px){#file-origin{display:none}}
+/* Selection-only on-canvas drawing affordance. */
+.quick-connect-handle{cursor:crosshair;outline:none}.quick-connect-handle circle{fill:#eff6ff;stroke:#0284c7;stroke-width:1.5}.quick-connect-handle path{fill:none;stroke:#075985;stroke-width:1.7;stroke-linecap:round;pointer-events:none}.quick-connect-handle:hover circle,.quick-connect-handle:focus-visible circle{fill:#bae6fd;stroke:#075985;stroke-width:2.25}
+/* Review keeps the editing layout intact underneath a distraction-free workspace. */
+#btn-review-workspace,#btn-review-fit{display:none}
+@media (min-width:851px){
+  #btn-review-workspace{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:32px;margin-left:2px;padding:5px 9px;font-size:12px;white-space:nowrap}
+  html:not([data-workspace=review]) #btn-review-workspace{background:transparent;border-color:#38536e;color:#cfdfef}
+  html:not([data-workspace=review]) #btn-review-workspace:hover:not(:disabled){background:#1b3049}
+  html[data-workspace=review] #btn-review-workspace{background:#19334e;border-color:#5b89ac;color:#e1f2ff;font-weight:650}
+  html[data-workspace=review] :is(.topbar>.toolbar,.topbar>.app-menus,.topbar>.file-toolbar,#source-panel,#properties-panel,.panel-dock,#selection-bar,#file-notice-toggle,#file-notice,#btn-quick-more,#btn-quick-theme,.zoom-toolbar .grid-control,.zoom-toolbar #btn-fit){display:none}
+  html[data-workspace=review] .desktop-review :is(#btn-quick-find,#btn-quick-trace,#btn-quick-present,#btn-review-fit){display:inline-flex}
+  html[data-workspace=review] #viewport{cursor:grab}
+  html[data-workspace=review] #viewport.gesturing{cursor:grabbing}
+  html[data-workspace=review] :is(.diagram-node,.diagram-zone,.zone-title,.zone-header){cursor:inherit}
+  html[data-workspace=review] #canvas-help{color:#334155;background:#f8fafcf2;font-size:11px;box-shadow:0 1px 4px #33415522}
+}
+/* Desktop discovery: one search field at the top of each chooser. */
+.discovery-search{display:block;width:100%;min-height:37px;margin:8px 0;padding:8px 10px;border:1px solid #6787a7;border-radius:6px;background:#101d2d;color:#f1f7ff;font:inherit}
+.discovery-search::placeholder{color:#a4bad1}
+.discovery-search:focus-visible,.command-results button:focus-visible{outline:2px solid var(--accent,#7dc9fa);outline-offset:2px}
+.discovery-status{font-size:12px;color:var(--muted);margin:8px 0}
+.insert-popover #btn-insert-icons{margin-top:9px}
+.commands-popover{width:min(440px,calc(100vw - 24px));padding:14px}
+.commands-popover h2{margin:0 0 6px}
+.command-results{max-height:min(50vh,440px);overflow:auto;display:grid;gap:3px;padding:2px}
+.command-results button{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:7px 9px}
+.command-results strong{font-size:12px;font-weight:600}
+.command-results small{color:var(--muted);font-size:11px;text-align:right}
+#btn-command-palette{align-items:center;gap:4px;justify-content:center}
+#btn-command-palette svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;flex:none}
+@media(min-width:851px){
+  #btn-command-palette{display:inline-flex;min-width:32px}
+}
+@media(min-width:851px) and (max-width:1600px){
+  #btn-command-palette>span{display:none}
+}
+
+/* Size editing controls against their actual allocation, not the whole window. */
+@media(min-width:851px){
+ .topbar>.toolbar{container-type:inline-size}
+}
+@media(min-width:1101px) and (max-width:1220px){
+ .topbar>.brand{flex-basis:107px;width:107px;min-width:107px}
+ .topbar>.brand .brand-mark{width:22px;height:26px}
+}
+@media(min-width:851px) and (max-width:2100px){
+ .topbar .wide-tools :is([data-tool=select],[data-tool=pan],[data-tool=node],[data-tool=zone])>span{display:none}
+}
+@container (max-width:795px){
+ .desktop-context .context-extra{display:none}
+ #desktop-selection-more{display:inline-flex}
+}
+@container (max-width:645px){
+ .desktop-context>button:not(#desktop-selection-more){display:none}
+}
+@container (max-width:610px){
+ .toolbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}
+}
+@container (max-width:475px){
+ .toolbar #btn-format-painter{display:none}
+ .toolbar .history-tools{padding-left:4px}
+}
+
+.connected-placement-preview{pointer-events:none}.connected-placement-preview .connection-preview{vector-effect:non-scaling-stroke}.connected-preview-marker{fill:#eff6ff;stroke:#0284c7;stroke-width:1.8;vector-effect:non-scaling-stroke}
+
+@container (max-width:420px){
+ .toolbar .wide-tools [data-tool=connect]>span{display:none}
+}
+@container (max-width:353px){
+ .toolbar .history-tools #btn-delete{display:none}
+}
+@container (max-width:322px){
+ .toolbar .history-tools #btn-redo{display:none}
+}
+
+@media(min-width:851px){
+ html[data-workspace=review] .topbar>.brand{display:flex;flex:0 1 auto;width:auto;min-width:0;max-width:min(42vw,420px)}
+ html[data-workspace=review] .topbar .brand-name{display:none}
+ html[data-workspace=review] #document-identity{display:block;min-width:0;line-height:1.12}
+ html[data-workspace=review] #document-title,html[data-workspace=review] #document-summary{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-workspace=review] #viewport{background-image:none}
+}
+
+@media(min-width:1320px){
+ html:not([data-workspace=review]) .topbar>.brand{flex-basis:187px;width:187px;min-width:187px}
+}
+@media(min-width:1770px){
+ html:not([data-workspace=review]) .topbar>.brand{flex-basis:211px;width:211px;min-width:211px}
+}

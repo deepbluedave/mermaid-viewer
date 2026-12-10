@@ -24,3 +24,27 @@ test('real disk adapter writes JSON atomically and detects an external edit',asy
 test('an automatic snapshot superseded while queued is skipped instead of briefly reverting the disk',async()=>{const h=handle(),f=fixture(),wait=deferred();h.setWait(wait);f.s.setDocument({content:'old',handle:h,baseline:'old',saved:true});f.s.update('first');const first=f.s.save();await new Promise(r=>setTimeout(r,0));f.s.update('second');const second=f.s.save({automatic:true});f.s.update('first');wait.resolve();await first;assert.equal(await second,false);assert.equal(h.disk(),'first');assert.deepEqual(h.writes,['first']);assert.equal(f.s.state().dirty,false);});
 test('a new generation does not claim Saving for an old generation that is finishing',async()=>{const h=handle(),f=fixture(),wait=deferred();h.setWait(wait);f.s.setDocument({content:'old',handle:h,baseline:'old',saved:true});f.s.update('first');const first=f.s.save();await new Promise(r=>setTimeout(r,0));f.s.setDocument({content:'new',saved:true});assert.equal(f.s.state().saving,false);wait.resolve();await first;assert.equal(f.s.state().saving,false);});
 test('startup recovery can stay in its own tab while explicit recovery discovery retains other records',()=>{const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k),get length(){return map.size;},key:i=>[...map.keys()][i]};const a=createRecoveryStore(storage,'a'),b=createRecoveryStore(storage,'b');a.write({content:'active tab'});assert.equal(b.find({ownOnly:true}),null);const other=b.find();assert.equal(other.content,'active tab');assert.equal(b.owns(other),false);assert.equal(a.owns(other),true);});
+
+test('document comparison ignores zoom and pan, but saves the chosen view with real edits',async()=>{
+  const {projectContentKey}=await import('../document-state.mjs');
+  const doc=(x,label='Original')=>JSON.stringify({nodes:[{label}],settings:{view:{x,y:0,scale:1}}});
+  const session=createFileSession({contentKey:projectContentKey});
+  session.setDocument({content:doc(0),saved:true,filename:'example.mermaid-project.json'});
+  session.update(doc(54));assert.equal(session.state().dirty,false);
+  session.update(doc(54,'Edited'));assert.equal(session.state().dirty,true);
+  assert.equal(JSON.parse(session.state().text).settings.view.x,54);
+  session.markDownloaded(session.state().text);session.update(doc(75,'Edited'));
+  assert.equal(session.state().dirty,false);assert.equal(session.state().downloaded,true);
+});
+test('document badges distinguish a gallery copy, Git and a writable local project',async()=>{
+  const {describeDocument,projectContentKey}=await import('../document-state.mjs');
+  const info={name:'three-az.mermaid-project.json',connected:false,dirty:false};
+  assert.deepEqual(describeDocument(info,{kind:'example',title:'AWS: Three-AZ web workload'}),{
+    kind:'example',source:'Example copy',title:'AWS: Three-AZ web workload',state:'No unsaved edits',saveHint:'Save makes a local project; the gallery example is unchanged.'
+  });
+  const text=JSON.stringify({nodes:[]});
+  assert.equal(describeDocument({...info,dirty:true,text},{kind:'git',initialKey:projectContentKey(text)}).state,'Local save needed');
+  assert.match(describeDocument(info,{kind:'git'}).saveHint,/does not update GitHub/);
+  assert.equal(describeDocument({...info,connected:true},{kind:'git'}).source,'Local project');
+  assert.equal(describeDocument(info,{kind:'git'},true).state,'Source draft pending');
+});

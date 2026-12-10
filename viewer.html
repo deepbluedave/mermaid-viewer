@@ -6,17 +6,18 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <link rel="stylesheet" href="trace.css?v=editor-five-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=desktop-toolbar-1">
+  <link rel="stylesheet" href="studio.css?v=desktop-workflow-1">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand" title="Diagram Studio"><span class="brand-mark" aria-hidden="true">◇</span><strong>Diagram Studio</strong></div>
+    <div class="brand" title="Diagram Studio"><span class="brand-mark" aria-hidden="true">◇</span><strong class="brand-name">Diagram Studio</strong><div id="document-identity"><strong id="document-title">Untitled</strong><span id="document-summary">New diagram</span></div></div>
     <nav class="app-menus" role="menubar" aria-label="Application menus">
       <button disabled id="btn-project-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">File</button>
       <button disabled id="btn-edit-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">Edit</button>
       <button disabled id="btn-view-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">View</button>
       <button disabled id="btn-diagram-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">Diagram</button>
     </nav>
+    <button disabled id="btn-review-workspace" type="button" title="Review the diagram without editing it">Review</button>
     <nav class="toolbar" aria-label="Diagram tools">
       <button disabled id="btn-tool-menu" class="narrow-only" aria-haspopup="menu" aria-expanded="false">Select ▾</button>
       <div class="tool-group wide-tools" role="group" aria-label="Editing tools">
@@ -39,10 +40,12 @@
     </nav>
     <div class="desktop-review" role="group" aria-label="Review and share">
       <button disabled id="btn-quick-find" type="button" title="Find in diagram (Ctrl/Cmd+Shift+F)">Find</button>
+      <button disabled id="btn-review-fit" type="button" title="Fit the whole diagram to the canvas">Fit diagram</button>
       <button disabled id="btn-quick-trace" class="review-extra" type="button" title="Trace a flow">Trace</button>
       <button disabled id="btn-quick-theme" class="review-extra" type="button" title="Diagram theme" aria-haspopup="dialog" aria-expanded="false">Theme</button>
       <button disabled id="btn-quick-present" class="review-extra" type="button" title="Presentation Mode">Present</button>
       <button disabled id="btn-quick-more" type="button" title="More diagram tools" aria-haspopup="menu" aria-expanded="false">More ▾</button>
+      <button disabled id="btn-command-palette" type="button" aria-label="Search commands" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Control+K Meta+K" title="Search commands (Ctrl/Cmd+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16H6a2 2 0 1 0 2 2V6a2 2 0 1 0-2 2h12a2 2 0 1 0-2-2v12a2 2 0 1 0 2-2Z"/></svg><span>Commands</span></button>
       <button disabled id="btn-quick-export" type="button" title="Export diagram" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
     </div>
     <div class="file-toolbar" role="group" aria-label="File actions"><button disabled id="btn-examples" class="save-button" title="Browse example designs" aria-label="Examples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><rect x="14" y="15" width="7" height="5" rx="1"/></svg><span>Examples</span></button><button disabled id="btn-open" class="save-button" title="Open diagram" aria-label="Open diagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h6l2 3h10v3M3 8h8M3 11h19l-4 10H2l1-10Z"/></svg><span>Open</span></button>
@@ -104,7 +107,7 @@
     </aside>
     <div id="right-panel-dock" class="panel-dock" hidden><button disabled id="btn-toggle-right" class="panel-arrow" type="button" aria-controls="properties-panel" aria-expanded="false" aria-label="Show Properties" title="Show Properties"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button></div>
   </main>
-  <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
+  <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-origin" hidden></span><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
   <dialog id="present-dialog" aria-labelledby="present-title">
     <header class="present-bar">
       <div class="present-heading"><h2 id="present-title">Presentation Mode</h2><p id="present-name"></p></div>
@@ -140,6 +143,6 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=desktop-toolbar-1"></script>
+  <script type="module" src="./app.mjs?v=desktop-workflow-1"></script>
 </body>
 </html>

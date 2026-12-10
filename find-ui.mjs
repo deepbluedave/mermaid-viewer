@@ -6,7 +6,7 @@ function el(tag,content,attributes={}){
   return node;
 }
 const button=(text,attributes={})=>el('button',text,{type:'button',...attributes});
-export function createFindDialog({getModel,preview,clearPreview,selectInEditor}){
+export function createFindDialog({getModel,preview,clearPreview,selectInEditor,isReview=()=>false}){
   const dialog=el('dialog',null,{id:'find-dialog','aria-labelledby':'find-title'}),
     title=el('h2','Find in diagram',{id:'find-title'}),
     close=button('Close'),search=el('input',null,{type:'search',id:'diagram-find-query',maxlength:256,placeholder:'Search the diagram…','aria-describedby':'find-help',autofocus:''}),
@@ -24,8 +24,8 @@ export function createFindDialog({getModel,preview,clearPreview,selectInEditor})
     for(const b of resultButtons)b.setAttribute('aria-pressed',String(b.dataset.resultId===hit.id));
     try{
       const hidden=preview(hit.id,dialog);
-      select.textContent=hidden?'Expand and select':'Select in editor';select.disabled=false;
-      context.textContent=hidden?'Preview only. Expand and select changes the diagram.':'Preview only. Close returns to your original view.';
+      select.textContent=hidden?(isReview()?'Show containing object':'Expand and select'):(isReview()?'Show on canvas':'Select in editor');select.disabled=false;
+      context.textContent=hidden?(isReview()?'This result is inside a collapsed container. Review does not expand it.':'Preview only. Expand and select changes the diagram.'):'Preview only. Close returns to your original view.';
     }catch{context.textContent='Preview unavailable. You can still select this result in the editor.';select.disabled=false;}
     context.hidden=false;
   }

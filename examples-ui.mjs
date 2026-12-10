@@ -44,7 +44,7 @@ export function createExampleGallery({dialog,openCopy}){
           if(!result.ok)throw new Error('This example could not be opened.');
           const project=await result.text();
           if(signal.aborted||!dialog.open)return;controller=null;dialog.close();
-          await openCopy({name:new URL(example.projectUrl).pathname.split('/').at(-1),text:async()=>project});
+          await openCopy({name:new URL(example.projectUrl).pathname.split('/').at(-1),title:example.title,text:async()=>project});
         }catch(err){if(!signal.aborted)status.textContent=err.message;}
         finally{if(!signal.aborted){controller=null;setLoading(false);}}
       });

@@ -40,7 +40,7 @@ export function createIconPicker(){
  search.addEventListener('input',()=>{visible=96;grid.scrollTop=0;render();});filter.addEventListener('change',()=>{visible=96;grid.scrollTop=0;render();});more.addEventListener('click',()=>{visible+=96;render();});
  return{
   isOpen:()=>dialog.open,
-  open({value,onChoose,returnFocus=document.activeElement}){if(dialog.open)close();session={value,onChoose,returnFocus};visible=96;search.value='';filter.value='';grid.replaceChildren();dialog.showModal();search.focus();render();},
+  open({value,onChoose,query='',returnFocus=document.activeElement}){if(dialog.open)close();session={value,onChoose,returnFocus};visible=96;search.value=query;filter.value='';grid.replaceChildren();dialog.showModal();search.focus();render();},
   close
  };
 }

@@ -11,7 +11,7 @@ import {diagramTheme} from './themes.mjs?v=editor-five-1';
 const ns='http://www.w3.org/2000/svg';
 export const svgElement=(tag,attributes={},text=null)=>{const element=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))if(value!==null&&value!==undefined)element.setAttribute(key,String(value));if(text!==null)element.textContent=text;return element;};
 export const sceneStyle=`.diagram-zone>rect{fill:#eef2f6;fill-opacity:.8;stroke:var(--zone-border,#94a3b8);stroke-width:1;stroke-dasharray:3 3}.diagram-zone>.zone-header{fill:#e2e8f0;fill-opacity:.7;stroke:none}.zone-title>.zone-label-backing{fill:#e2e8f0;fill-opacity:.72;stroke:none}.zone-label{fill:#475569;font:12px system-ui,sans-serif}.diagram-node>.node-shape{fill:#fff;stroke:var(--diagram-ink,#64748b);stroke-width:1.3}.diagram-node text{fill:#1e293b;font:13px system-ui,sans-serif}.edge-line{fill:none;stroke:var(--diagram-ink,#64748b);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.edge-label rect{fill:var(--label-fill,#fff);stroke:var(--label-border,#e2e8f0);stroke-width:.7}.edge-label text{fill:var(--label-text,#475569);font:11px system-ui,sans-serif}.node-container-title text{font-family:system-ui,sans-serif}`;
-export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,idPrefix=''}={}) {
+export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix=''}={}) {
   model=presentationModel(model);
   const fontSize=diagramFontSize(model),headerHeight=zoneHeaderHeight(model);
   const theme=diagramTheme(model);
@@ -81,12 +81,19 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
     }else{appendTextLines(text,n,lines,i=>({x:w/2,y:(n.shape==='icon'?(n.iconPosition==='top'?8+lines.length*lineHeight/2:h-lines.length*lineHeight/2-8):n.shape==='person'?h/2+20:h/2)-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));group.append(text);nodeLayer.append(group);}
     if(controls&&(n.container||n.collapsed))appendCollapse(controlLayer,n,model.settings.view.scale);
     if(controls&&!n.collapsed&&tool==='select'&&selection.has(n.id)){controlLayer.append(svgElement('rect',{class:'resize-outline',x:n.x,y:n.y,width:w,height:h}));appendResizeHandles(controlLayer,n,model.settings.view.scale);}
+    if(controls&&quickConnect&&tool==='select'&&selection.size===1&&selection.has(n.id))appendQuickConnect(controlLayer,n);
     if(controls&&tool==='connect'&&(hoverId===n.id||connectSource===n.id))for(const side of ['north','south','west','east']){const p=sidePoint(n,side);controlLayer.append(svgElement('circle',{class:'connection-handle',cx:p.x,cy:p.y,r:5,'data-connect':n.id,'data-side':side}));}
   }
   return scene;
 }
 function appendTextLines(text,n,lines,position){let offset=0;lines.forEach((line,i)=>{const row=svgElement('tspan',position(i)),value=lineRuns(n,line,offset);offset=value.end;if(n.textFormat!=='markdown'){row.textContent=line;text.append(row);return;}for(const run of value.runs)row.append(svgElement('tspan',{'font-weight':run.bold?'700':'400','font-style':run.italic?'italic':'normal'},run.text));text.append(row);});}
 function appendCollapse(layer,n,scale){const g=svgElement('g',{class:'collapse-control editor-only',transform:`translate(${n.x+n.width-14},${n.y+14}) scale(${1/scale})`,'data-collapse':n.id,role:'button',tabindex:0,'aria-label':`${n.collapsed?'Expand':'Collapse'} ${identityText(n)}`});g.append(svgElement('circle',{r:9,fill:'#fff',stroke:'#94a3b8'}),svgElement('path',{d:n.collapsed?'M-2,-4 L2,0 L-2,4':'M-4,-2 L0,2 L4,-2',fill:'none',stroke:'#475569','stroke-width':1.5,'pointer-events':'none'}));layer.append(g);}
+function appendQuickConnect(layer,n){
+  const label=identityText(n)||n.id;
+  const handle=svgElement('g',{class:'quick-connect-handle','data-connect-create':n.id,role:'button',tabindex:0,'aria-haspopup':'dialog','aria-label':`Add or connect from ${label}`});
+  handle.append(svgElement('circle',{r:11}),svgElement('path',{d:'M-4 0H4M0-4V4'}),svgElement('title',{},'Drag to connect or add the next node. Click to add nearby.'));
+  layer.append(handle);
+}
 function appendResizeHandles(layer,n,scale=1){const size=8/scale;for(const [handle,x,y]of[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]])layer.append(svgElement('rect',{class:'resize-handle',x:n.x+n.width*x-size/2,y:n.y+n.height*y-size/2,width:size,height:size,'vector-effect':'non-scaling-stroke','data-resize':n.id,'data-handle':handle,'aria-label':`Resize ${identityText(n)}: ${handle}`}));}
 export function exportSvg(model,routes) {
   const scene=createScene(model,routes,new Set(),{controls:false});
