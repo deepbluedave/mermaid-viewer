@@ -98,6 +98,10 @@ A dotted leader appears whenever the label's attachment point on the route lies 
 
 Project save/open, Undo/Redo, Auto layout, and source changes with matching edge IDs and endpoints retain manual label preferences. SVG and PNG preserve the labels and leaders; Mermaid exports omit manual placement.
 
+## Edit a selection together
+
+Shift-select objects to see the settings they share in **Properties**. Nodes and zones can show their own descriptions together, and selected connections can share arrow and line styles. Common colors and line width can be changed across a selection; **Mixed** means the selected objects currently differ. Edits affect only the selected objects, one Undo step at a time.
+
 ## Diagram themes
 
 Use **Diagram → Theme**. Choose Clean, Blueprint, Botanical, or Paper. Each card shows a small diagram preview. Clean retains the original white nodes and soft grey zones. Other themes use quiet node fills and coordinated stage colors. Stage colors follow object IDs, so moving, renaming or reordering a zone does not change its color. Nested zones shade their parent, including a parent's custom fill.

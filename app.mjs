@@ -333,6 +333,62 @@ function appearanceFields(n,id,edge){
   const width=document.createElement('input');width.type='number';width.min=.5;width.max=8;width.step=.5;width.value=n.borderWidth||(edge?n.style==='thick'?3:1.5:1.3);field('Line width',width);width.addEventListener('change',()=>changeAppearance('Stroke width updated.',()=>n.borderWidth=Number(width.value)));
   pairFields(color,width);if(!edge)selectControl('Border style',n.borderStyle||(model.zones.includes(n)?'dashed':'solid'),[['solid','Solid'],['dashed','Dashed']],value=>changeAppearance('Border style updated.',()=>n.borderStyle=value));
 }
+function renderSharedProperties(){
+  const selected=[...selection].map(id=>object(model,id)).filter(Boolean);
+  if(selected.length<2)return;
+  const ids=selected.map(o=>o.id),isEdge=o=>model.edges.includes(o),theme=diagramTheme(model);
+  const shapesOnly=selected.every(o=>!isEdge(o)),edgesOnly=selected.every(isEdge);
+  const shared=read=>{const v=read(selected[0]);return selected.every(o=>Object.is(read(o),v))?v:undefined;};
+  const setAll=(name,key,value)=>changeAppearance(`${name} updated for ${ids.length} items.`,()=>{
+    for(const id of ids){const o=object(model,id),field=key(o);if(value===null)delete o[field];else o[field]=value;}
+  });
+  const keyOf=key=>()=>key;
+  const enumField=(name,key,read,options)=>{
+    const v=shared(read),input=selectControl(name,v,v===undefined?[['','Mixed'],...options]:options,value=>{if(value)setAll(name,keyOf(key),value);});
+    if(v===undefined)input.options[0].disabled=true;
+  };
+  const colorField=(name,key,read)=>{
+    const v=shared(o=>read(o).toLowerCase()),inheritance=shared(o=>o[key(o)]===undefined);
+    const input=document.createElement('input');input.type='text';input.maxLength=7;input.spellcheck=false;input.value=v??'';input.placeholder=v===undefined?'Mixed':'#rrggbb';field(name,input);
+    const host=input.parentElement;host.classList.add('color-field');
+    const picker=document.createElement('input');picker.type='color';picker.value=v??'#64748b';picker.disabled=busy;picker.setAttribute('aria-label',name+' picker');host.append(picker);
+    const row=document.createElement('div');row.className='color-inheritance';
+    const badge=document.createElement('span');badge.className='color-origin';badge.textContent=v===undefined||inheritance===undefined?'Mixed':inheritance?'Theme':'Custom';
+    row.append(badge);
+    if(selected.some(o=>o[key(o)]!==undefined)){
+      const reset=document.createElement('button');reset.type='button';reset.textContent='Reset to theme';reset.disabled=busy;reset.setAttribute('aria-label','Reset '+name.toLowerCase()+' to theme');
+      reset.addEventListener('click',()=>setAll(name,key,null));row.append(reset);
+    }
+    host.append(row);
+    input.addEventListener('input',()=>input.setCustomValidity(''));
+    input.addEventListener('change',()=>{const value=input.value.trim();if(!value&&v===undefined)return;if(!/^#[\da-f]{6}$/i.test(value)){input.setCustomValidity('Enter a six-digit hex color such as #38bdf8.');input.reportValidity();return;}setAll(name,key,value.toLowerCase());});
+    input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
+    picker.addEventListener('change',()=>setAll(name,key,picker.value));
+  };
+
+  if(shapesOnly){
+    propertyGroup('Context');
+    const v=shared(o=>Boolean(o.showDescription)),toggle=document.createElement('input');
+    toggle.type='checkbox';toggle.checked=v===true;toggle.indeterminate=v===undefined;field('Show description',toggle);
+    toggle.addEventListener('change',()=>mutate('Description display updated for selected items.',()=>{for(const id of ids)applyPropertyValue(id,'showDescription',toggle.checked);}));
+  }
+  propertyGroup('Appearance');
+  if(shapesOnly)colorField('Fill color',keyOf('backgroundColor'),o=>objectColors(model,o).background);
+  if(edgesOnly)colorField('Label fill',keyOf('labelBackgroundColor'),o=>o.labelBackgroundColor||theme.node);
+  colorField(edgesOnly?'Label color':'Text color',keyOf('fontColor'),o=>isEdge(o)?o.fontColor||theme.zoneText:objectColors(model,o).font);
+  colorField(shapesOnly?'Border color':edgesOnly?'Line color':'Stroke color',o=>isEdge(o)?'color':'borderColor',o=>isEdge(o)?o.color||theme.ink:o.borderColor||(model.zones.includes(o)?theme.zoneBorder:theme.ink));
+
+  const width=shared(o=>o.borderWidth||(isEdge(o)?o.style==='thick'?3:1.5:model.zones.includes(o)?1:1.3));
+  const input=document.createElement('input');input.type='number';input.min=.5;input.max=8;input.step='any';input.value=width??'';if(width===undefined)input.placeholder='Mixed';field('Line width',input);
+  input.addEventListener('input',()=>input.setCustomValidity(''));
+  input.addEventListener('change',()=>{if(!input.value&&width===undefined)return;if(!input.value||!input.checkValidity()){if(!input.value)input.setCustomValidity('Enter a line width from 0.5 to 8.');input.reportValidity();return;}setAll('Line width',keyOf('borderWidth'),Number(input.value));});
+  if(shapesOnly)enumField('Border style','borderStyle',o=>o.borderStyle||(model.zones.includes(o)?'dashed':'solid'),[['solid','Solid'],['dashed','Dashed']]);
+  if(edgesOnly){
+    enumField('Arrows','direction',o=>o.direction,[['forward','One arrow'],['none','No arrows'],['both','Two arrows']]);
+    enumField('Line style','style',o=>o.style,[['normal','Normal'],['dashed','Dashed'],['thick','Thick']]);
+  }
+  propertyHost=properties;
+}
 function renderProperties(){
   propertiesNeedRefresh=false;
   propertyHost=properties;
@@ -342,11 +398,14 @@ function renderProperties(){
   properties.replaceChildren();$('selection-count').textContent=selection.size?`${selection.size} selected`:'No selection';
   if(!selection.size){const p=document.createElement('p');p.className='empty-properties';p.textContent='Select a node, edge, or zone to edit its properties.';properties.append(p);return;}
   if(selection.size>1){
-    const p=document.createElement('p');p.className='empty-properties';p.textContent='Align zones and nodes as whole groups. Their contents move together; membership stays the same.';properties.append(p);
-    const selected=items(model).filter(n=>selection.has(n.id)),roots=selected.filter(n=>!selected.some(other=>other.id!==n.id&&descendants(model,other.id).has(n.id))),row=document.createElement('div');row.className='arrange-buttons';
-    for(const [command,label]of[['top','Align top'],['left','Align left'],['distribute-x','Space across'],['distribute-y','Space down']]){const b=document.createElement('button');b.id=`btn-align-${command}`;b.textContent=label;b.dataset.arrangeMinimum=command.startsWith('distribute')?3:2;b.disabled=roots.length<Number(b.dataset.arrangeMinimum);b.addEventListener('click',()=>arrangeSelection(command));row.append(b);}properties.append(row);
-    if(selected.some(n=>model.zones.includes(n))){const b=document.createElement('button');b.id='btn-fit-zone';b.textContent='Fit selected zones to contents';b.addEventListener('click',()=>mutate('Selected zones fitted to contents.',()=>fitZonesToContents(model,selection),{spacing:false}));properties.append(b);}
-    const hint=document.createElement('p');hint.className='small-note';hint.textContent='Use Align and Distribute in the selection bar for more options. Clearance is resolved along the other axis to keep the alignment.';properties.append(hint);return;
+    renderSharedProperties();
+    const selected=items(model).filter(n=>selection.has(n.id));if(!selected.length)return;
+    propertyGroup('Arrange');
+    const p=document.createElement('p');p.className='empty-properties';p.textContent='Align zones and nodes as whole groups. Their contents move together; membership stays the same.';propertyHost.append(p);
+    const roots=selected.filter(n=>!selected.some(other=>other.id!==n.id&&descendants(model,other.id).has(n.id))),row=document.createElement('div');row.className='arrange-buttons';
+    for(const [command,label]of[['top','Align top'],['left','Align left'],['distribute-x','Space across'],['distribute-y','Space down']]){const b=document.createElement('button');b.id=`btn-align-${command}`;b.textContent=label;b.dataset.arrangeMinimum=command.startsWith('distribute')?3:2;b.disabled=roots.length<Number(b.dataset.arrangeMinimum);b.addEventListener('click',()=>arrangeSelection(command));row.append(b);}propertyHost.append(row);
+    if(selected.some(n=>model.zones.includes(n))){const b=document.createElement('button');b.id='btn-fit-zone';b.textContent='Fit selected zones to contents';b.addEventListener('click',()=>mutate('Selected zones fitted to contents.',()=>fitZonesToContents(model,selection),{spacing:false}));propertyHost.append(b);}
+    const hint=document.createElement('p');hint.className='small-note';hint.textContent='Use Align and Distribute in the selection bar for more options. Clearance is resolved along the other axis to keep the alignment.';propertyHost.append(hint);propertyHost=properties;return;
   }
   const n=selectedObject();if(!n)return;const id=n.id;
   const identity=document.createElement('div');identity.className='object-id';identity.textContent=`${model.edges.includes(n)?'Edge':model.zones.includes(n)?'Zone':'Node'} · ${id}`;properties.append(identity);
