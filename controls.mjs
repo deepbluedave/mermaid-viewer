@@ -367,9 +367,9 @@ export function createEditingControls(api) {
     });
   }
   $('btn-theme').addEventListener('click',event=>activate('theme',{kind:'global',ids:[]},anchorFor(event.currentTarget),event.currentTarget));
-  function closeProperties(){api.closeProperties();$('btn-mobile-properties').focus();}
+  function closeProperties(){if(!beforeAction())return;api.closeProperties();$(narrow.matches?'btn-mobile-properties':'btn-toggle-right').focus({preventScroll:true});}
   $('btn-close-properties').addEventListener('click',closeProperties);
-  viewport.addEventListener('contextmenu', event => { if (event.target.closest('.zoom-toolbar,.canvas-panel-toggle')) return; event.preventDefault(); context(event); });
+  viewport.addEventListener('contextmenu', event => { if (event.target.closest('.zoom-toolbar')) return; event.preventDefault(); context(event); });
   document.addEventListener('pointerdown', event => {
     blockedClick = false;
     if (!open || inMenus(event.target)) return;
@@ -424,7 +424,7 @@ export function createEditingControls(api) {
   // from creating an object before a long-press can open its menu.
   function clearTouch() {if (touch) clearTimeout(touch.timer); touch = null;}
   viewport.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'touch' || event.target.closest('.zoom-toolbar,.canvas-panel-toggle') || state().busy) return;
+    if (event.pointerType !== 'touch' || event.target.closest('.zoom-toolbar') || state().busy) return;
     if (!event.isPrimary) {clearTouch(); heldTouch = event.pointerId; api.cancelGesture(); event.stopImmediatePropagation(); return;}
     ghostClick = null; heldTouch = null;
     event.stopImmediatePropagation(); viewport.setPointerCapture(event.pointerId);
