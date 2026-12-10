@@ -1,0 +1,876 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**AWS · THREE-AZ WEB WORKLOAD**\nReliability Pillar · REL10-BP01 · Figure 9, redrawn for architecture review",
+      "x": 26,
+      "y": 22,
+      "width": 1780,
+      "height": 86,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 1780,
+        "height": 86
+      },
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#143048",
+      "borderColor": "#143048",
+      "fontColor": "#ffffff",
+      "borderWidth": 1.5,
+      "notes": "Source: https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html (Figure 9 and implementation guidance). This independently drawn diagram retains the source services and fault boundaries. Egress, health-routing and failover labels explain documented operation; the separate review strip is illustrative. No second Region, VPC endpoints, recovery time, or capacity figures are assumed."
+    },
+    {
+      "id": "Users",
+      "label": "**Users**",
+      "x": 598,
+      "y": 123,
+      "width": 218,
+      "height": 92,
+      "shape": "icon",
+      "manualSize": {
+        "width": 218,
+        "height": 92
+      },
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "studio:human",
+      "iconForm": "none",
+      "iconPosition": "top",
+      "iconSize": 48,
+      "description": "Public users send HTTPS requests to the load balancer.",
+      "notes": "",
+      "attributes": []
+    },
+    {
+      "id": "ELB",
+      "label": "**Elastic Load Balancing**\nAll three AZs",
+      "x": 565,
+      "y": 347,
+      "width": 284,
+      "height": 113,
+      "shape": "icon",
+      "manualSize": {
+        "width": 284,
+        "height": 113
+      },
+      "parentId": "VPC",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-elb",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "The load balancer spans the three AZs and makes health-based routing decisions.",
+      "notes": "The source says ELB. AWS implementation guidance recommends ALB or NLB; this web illustration shows HTTPS and assumes cross-zone load balancing where relevant. Do not infer identical ALB and NLB failure behaviour. https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Ingress"
+        },
+        {
+          "name": "Scope",
+          "value": "Three AZs"
+        }
+      ]
+    },
+    {
+      "id": "Compute",
+      "label": "**EC2 Auto Scaling group**\nOne group across all three AZs",
+      "x": 986,
+      "y": 338,
+      "width": 335,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 335,
+        "height": 82
+      },
+      "parentId": "VPC",
+      "textFormat": "markdown",
+      "backgroundColor": "#edf3f8",
+      "borderColor": "#879eaf",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Obtain enough healthy capacity from the surviving zones even before scale-out completes. The group is not a separate network hop."
+    },
+    {
+      "id": "EC2A",
+      "label": "**Amazon EC2**\nApp targets",
+      "x": 245,
+      "y": 617,
+      "width": 193,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 193,
+        "height": 115
+      },
+      "parentId": "AZA",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-ec2",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Application compute in the shared Auto Scaling group.",
+      "notes": "Figure 9 distributes instances across the three AZs. Test surviving capacity and verify the customer path under an AZ loss. https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Compute"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ A"
+        }
+      ]
+    },
+    {
+      "id": "NATA",
+      "label": "**NAT**\nZonal egress",
+      "x": 89,
+      "y": 617,
+      "width": 147,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 147,
+        "height": 115
+      },
+      "parentId": "AZA",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-vpc",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Outbound IPv4 egress for workloads in this AZ.",
+      "notes": "Figure 9 shows a NAT gateway per AZ. This example uses the zonal model in that figure, not a Regional NAT gateway. Route each private subnet's default IPv4 egress to its local public NAT, if public egress is needed. The matching AWS NAT-specific mark is not bundled, so this uses the bundled VPC-family mark. https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Egress"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ A"
+        }
+      ]
+    },
+    {
+      "id": "EC2B",
+      "label": "**Amazon EC2**\nApp targets",
+      "x": 681,
+      "y": 617,
+      "width": 193,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 193,
+        "height": 115
+      },
+      "parentId": "AZB",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-ec2",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Application compute in the shared Auto Scaling group.",
+      "notes": "Figure 9 distributes instances across the three AZs. Test surviving capacity and verify the customer path under an AZ loss. https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Compute"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ B"
+        }
+      ]
+    },
+    {
+      "id": "NATB",
+      "label": "**NAT**\nZonal egress",
+      "x": 525,
+      "y": 617,
+      "width": 147,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 147,
+        "height": 115
+      },
+      "parentId": "AZB",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-vpc",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Outbound IPv4 egress for workloads in this AZ.",
+      "notes": "Figure 9 shows a NAT gateway per AZ. This example uses the zonal model in that figure, not a Regional NAT gateway. Route each private subnet's default IPv4 egress to its local public NAT, if public egress is needed. The matching AWS NAT-specific mark is not bundled, so this uses the bundled VPC-family mark. https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Egress"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ B"
+        }
+      ]
+    },
+    {
+      "id": "EC2C",
+      "label": "**Amazon EC2**\nApp targets",
+      "x": 1117,
+      "y": 617,
+      "width": 193,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 193,
+        "height": 115
+      },
+      "parentId": "AZC",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-ec2",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Application compute in the shared Auto Scaling group.",
+      "notes": "Figure 9 distributes instances across the three AZs. Test surviving capacity and verify the customer path under an AZ loss. https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Compute"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ C"
+        }
+      ]
+    },
+    {
+      "id": "NATC",
+      "label": "**NAT**\nZonal egress",
+      "x": 961,
+      "y": 617,
+      "width": 147,
+      "height": 115,
+      "shape": "icon",
+      "manualSize": {
+        "width": 147,
+        "height": 115
+      },
+      "parentId": "AZC",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-vpc",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Outbound IPv4 egress for workloads in this AZ.",
+      "notes": "Figure 9 shows a NAT gateway per AZ. This example uses the zonal model in that figure, not a Regional NAT gateway. Route each private subnet's default IPv4 egress to its local public NAT, if public egress is needed. The matching AWS NAT-specific mark is not bundled, so this uses the bundled VPC-family mark. https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateway-basics.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Egress"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ C"
+        }
+      ]
+    },
+    {
+      "id": "Primary",
+      "label": "**Amazon RDS**\nPrimary",
+      "x": 244,
+      "y": 751,
+      "width": 190,
+      "height": 110,
+      "shape": "icon",
+      "manualSize": {
+        "width": 190,
+        "height": 110
+      },
+      "parentId": "AZA",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-rds",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "The primary serves database traffic in normal operation.",
+      "notes": "Traditional Multi-AZ DB instance deployment as depicted in Figure 9. The application uses the DB endpoint rather than binding to a host IP. https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Data"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ A"
+        },
+        {
+          "name": "Database role",
+          "value": "Primary"
+        }
+      ]
+    },
+    {
+      "id": "Standby",
+      "label": "**Amazon RDS**\nStandby",
+      "x": 683,
+      "y": 751,
+      "width": 190,
+      "height": 110,
+      "shape": "icon",
+      "manualSize": {
+        "width": 190,
+        "height": 110
+      },
+      "parentId": "AZB",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-rds",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "The standby can be promoted; it is not an application read target.",
+      "notes": "This is a Multi-AZ DB instance with one standby, not a Multi-AZ DB cluster with readable standbys. RDS handles automatic failover when applicable. A client must reconnect after failover; do not claim uninterrupted connections. https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Data"
+        },
+        {
+          "name": "Fault domain",
+          "value": "AZ B"
+        },
+        {
+          "name": "Database role",
+          "value": "Standby"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "label": "**Amazon S3**\nS3 Standard storage",
+      "x": 1444,
+      "y": 438,
+      "width": 290,
+      "height": 133,
+      "shape": "icon",
+      "manualSize": {
+        "width": 290,
+        "height": 133
+      },
+      "parentId": "Regional",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-s3",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Regional S3 Standard storage outside the VPC boundary.",
+      "notes": "The figure shows protection across AZs. This redraw specifies S3 Standard, not a One Zone class.",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Data"
+        },
+        {
+          "name": "Scope",
+          "value": "Regional"
+        }
+      ]
+    },
+    {
+      "id": "DynamoDB",
+      "label": "**Amazon DynamoDB**\nKey-value data",
+      "x": 1444,
+      "y": 670,
+      "width": 290,
+      "height": 133,
+      "shape": "icon",
+      "manualSize": {
+        "width": 290,
+        "height": 133
+      },
+      "parentId": "Regional",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-dynamodb",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Regional managed table, replicated across AZs.",
+      "notes": "This figure shows in-Region resilience only, not a global table or multi-Region writes.",
+      "attributes": [
+        {
+          "name": "Tier",
+          "value": "Data"
+        },
+        {
+          "name": "Scope",
+          "value": "Regional"
+        }
+      ]
+    },
+    {
+      "id": "AZCNote",
+      "label": "**Compute only in the reference**\nNo RDS standby in this AZ",
+      "x": 968,
+      "y": 765,
+      "width": 342,
+      "height": 78,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 342,
+        "height": 78
+      },
+      "parentId": "AZC",
+      "textFormat": "markdown",
+      "backgroundColor": "#edf3f8",
+      "borderColor": "#879eaf",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "The source places the RDS standby in AZ B only."
+    },
+    {
+      "id": "HealthyCapacity",
+      "label": "**01 · Surviving capacity**\nCan two AZs meet demand?",
+      "x": 50,
+      "y": 1053,
+      "width": 407,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 407,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Under an AZ impairment, verify traffic on healthy targets and the effective capacity and quotas before relying on scale-out.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "Reconnect",
+      "label": "**02 · Database failover**\nMeasure reconnect and retries",
+      "x": 480,
+      "y": 1053,
+      "width": 420,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 420,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Observe endpoint changes, pooled connections and bounded retries in an approved resilience exercise.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "LocalEgress",
+      "label": "**03 · Zonal egress**\nNo cross-AZ NAT dependency",
+      "x": 924,
+      "y": 1053,
+      "width": 420,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 420,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Review route tables and the selected NAT deployment model.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "RegionLoss",
+      "label": "**04 · Regional limit**\nNot a Region-loss design",
+      "x": 1370,
+      "y": 1053,
+      "width": 410,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 410,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Multi-AZ does not cover an entire Region’s loss. Decide whether business recovery objectives justify a separate multi-Region strategy.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "Region",
+      "label": "AWS REGION  /  SINGLE REGION",
+      "x": 26,
+      "y": 230,
+      "width": 1780,
+      "height": 732,
+      "parentId": null,
+      "backgroundColor": "#edf3fa",
+      "borderColor": "#23698d",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "AZs are separated fault domains within a Region, not separate Regions. Regional disaster recovery is out of scope."
+    },
+    {
+      "id": "VPC",
+      "label": "AMAZON VPC  /  THREE AVAILABILITY ZONES",
+      "x": 45,
+      "y": 282,
+      "width": 1330,
+      "height": 647,
+      "parentId": "Region",
+      "backgroundColor": "#f6f9fc",
+      "borderColor": "#23698d",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": ""
+    },
+    {
+      "id": "Regional",
+      "label": "REGIONAL SERVICES  /  OUTSIDE VPC",
+      "x": 1400,
+      "y": 282,
+      "width": 382,
+      "height": 647,
+      "parentId": "Region",
+      "backgroundColor": "#edf7f3",
+      "borderColor": "#257866",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "AWS draws S3 and DynamoDB outside the VPC: they are managed Regional services. Endpoint and egress choices are not implied by this illustration."
+    },
+    {
+      "id": "AZA",
+      "label": "AVAILABILITY ZONE A",
+      "x": 74,
+      "y": 542,
+      "width": 392,
+      "height": 343,
+      "parentId": "VPC",
+      "backgroundColor": "#f3f4fc",
+      "borderColor": "#6c52a0",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "Separate zonal fault domain. The egress path shown is local to this zone."
+    },
+    {
+      "id": "AZB",
+      "label": "AVAILABILITY ZONE B",
+      "x": 510,
+      "y": 542,
+      "width": 392,
+      "height": 343,
+      "parentId": "VPC",
+      "backgroundColor": "#f2f7fb",
+      "borderColor": "#6c52a0",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "Separate zonal fault domain. The egress path shown is local to this zone."
+    },
+    {
+      "id": "AZC",
+      "label": "AVAILABILITY ZONE C",
+      "x": 946,
+      "y": 542,
+      "width": 392,
+      "height": 343,
+      "parentId": "VPC",
+      "backgroundColor": "#eef7f6",
+      "borderColor": "#6c52a0",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "Separate zonal fault domain. The egress path shown is local to this zone."
+    },
+    {
+      "id": "Review",
+      "label": "DESIGN REVIEW  /  ILLUSTRATIVE CHECKS, NOT ADDITIONAL INFRASTRUCTURE",
+      "x": 26,
+      "y": 993,
+      "width": 1780,
+      "height": 172,
+      "parentId": null,
+      "backgroundColor": "#fff5e8",
+      "borderColor": "#976018",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": ""
+    }
+  ],
+  "edges": [
+    {
+      "id": "RouteA",
+      "source": "ELB",
+      "target": "EC2A",
+      "label": "",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "north",
+      "borderWidth": 3,
+      "notes": "With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones."
+    },
+    {
+      "id": "EgressA",
+      "source": "EC2A",
+      "target": "NATA",
+      "label": "",
+      "color": "#5d768a",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "borderWidth": 2.4,
+      "notes": "Optional outbound path. Not the inbound user path."
+    },
+    {
+      "id": "RouteB",
+      "source": "ELB",
+      "target": "EC2B",
+      "label": "",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "north",
+      "borderWidth": 3,
+      "notes": "With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones."
+    },
+    {
+      "id": "EgressB",
+      "source": "EC2B",
+      "target": "NATB",
+      "label": "",
+      "color": "#5d768a",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "borderWidth": 2.4,
+      "notes": "Optional outbound path. Not the inbound user path."
+    },
+    {
+      "id": "RouteC",
+      "source": "ELB",
+      "target": "EC2C",
+      "label": "",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "north",
+      "borderWidth": 3,
+      "notes": "With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones."
+    },
+    {
+      "id": "EgressC",
+      "source": "EC2C",
+      "target": "NATC",
+      "label": "",
+      "color": "#5d768a",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "borderWidth": 2.4,
+      "notes": "Optional outbound path. Not the inbound user path."
+    },
+    {
+      "id": "Inbound",
+      "source": "Users",
+      "target": "ELB",
+      "label": "HTTPS",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "borderWidth": 3.2
+    },
+    {
+      "id": "SQL",
+      "source": "EC2A",
+      "target": "Primary",
+      "label": "",
+      "color": "#257866",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "north",
+      "borderWidth": 2.4,
+      "waypoints": [
+        {
+          "x": 450,
+          "y": 741
+        },
+        {
+          "x": 339,
+          "y": 741
+        }
+      ],
+      "notes": "Representative arrow; eligible app targets in B and C use the same RDS DB endpoint."
+    },
+    {
+      "id": "ReplicaSync",
+      "source": "Primary",
+      "target": "Standby",
+      "label": "Synchronous standby",
+      "color": "#6c52a0",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.4
+    },
+    {
+      "id": "Objects",
+      "source": "EC2C",
+      "target": "S3",
+      "label": "Object API",
+      "color": "#257866",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.4,
+      "notes": "Illustrative logical data access; does not assert which network path or API endpoint implementation is configured."
+    },
+    {
+      "id": "Records",
+      "source": "EC2C",
+      "target": "DynamoDB",
+      "label": "Table API",
+      "color": "#257866",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.4,
+      "notes": "Illustrative logical data access; the other app targets can use the same Regional service."
+    }
+  ],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 18,
+    "view": {
+      "x": 25,
+      "y": 25,
+      "scale": 0.54
+    },
+    "theme": "clean"
+  }
+}

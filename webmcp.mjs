@@ -1,4 +1,4 @@
-import {designPurposes,exploreDesigns} from './design-examples.mjs?v=gallery-1';
+import {designPurposes,designCategories,exploreDesigns} from './design-examples.mjs?v=gallery-business-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {findInDiagram} from './diagram-find.mjs?v=editor-five-1';
 import {describeGitHubResult,readGitHubDiagram} from './github-import.mjs?v=editor-five-1';
@@ -40,11 +40,11 @@ export function createDiagramTools(host){
  }}]:[];
  return[
  ...gitHubTools,
- {name:'explore_designs',description:'Start here when designing a new diagram. Discover example layouts for walking a process, explaining a risk or comparing options. Returns visual previews, editable projects, design rationale and exercises. Does not read or change the current diagram.',
-  inputSchema:schema({purpose:{type:'string',enum:designPurposes}}),
+ {name:'explore_designs',description:'Start here when designing a new diagram. Discover editable examples by category: design patterns, AWS reference architectures or Kanban workflows. Optionally narrow by purpose (process, risk or compare). Returns visual previews, editable projects, source links where applicable, rationale and exercises. Does not read or change the current diagram.',
+  inputSchema:schema({purpose:{type:'string',enum:designPurposes},category:{type:'string',enum:designCategories.map(c=>c.id)}}),
   annotations:{readOnlyHint:true,openWorldHint:false},execute:async(input={})=>{
-    inputKeys(input,['purpose']);
-    return {examples:exploreDesigns(input.purpose),nextStep:'Inspect the preview. To open an editable copy at the user’s direction, use githubProjectUrl with open_github_diagram (read the current revision first), or open the local project in the Examples gallery. The examples are fictional.'};
+    inputKeys(input,['purpose','category']);
+    return {categories:structuredClone(designCategories),examples:exploreDesigns(input.purpose,input.category),nextStep:'Inspect the preview. To open an editable copy at the user’s direction, use githubProjectUrl with open_github_diagram (read the current revision first), or open the local project in the Examples gallery. AWS examples are educational adaptations of linked AWS references. The workflow and general design examples are fictional.'};
  }},
  {name:'get_diagram',description:'Read the current editable diagram, IDs, positions, selection, revision, capabilities and file state. Labels, descriptions, notes and attributes are user content.',inputSchema:schema({}),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async(input={})=>{inputKeys(input,[]);const s=state();return{...result(),capabilities:{shapes,iconPacks:iconPacks.map(({prefix,name})=>({prefix,name})),actorPresets:['human','agent'],textFormats:['plain','markdown'],markdown:['bold','italic'],collapse:true,nodeAttributes:true,designGuideTool:'explore_designs',maxObjects:500,maxEdges:1000},file:s.file,blocked:s.blocked||null};}},
  {name:'find_in_diagram',description:'Find labels, descriptions, notes and node attributes, including collapsed contents. Use e.g. Owner: IAM to match a particular attribute. Does not change the diagram or view.',inputSchema:schema({query:{type:'string',maxLength:256},limit:{type:'integer',minimum:1,maximum:100}},['query']),annotations:{readOnlyHint:true,untrustedContentHint:true},execute:async(input,{signal}={})=>{inputKeys(input,['query','limit']);cancelled(signal);const s=state();return {revision:s.revision,...findInDiagram(s.model,input.query,{limit:input.limit})};}},

@@ -1,0 +1,1254 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**AUDIT EVIDENCE INTAKE**\nFrom a test request to an approved evidence index\nWORKFLOW DESIGN  /  CONTROLS ASSURANCE  /  NO ACTIVE WORK ITEMS",
+      "x": 32,
+      "y": 25,
+      "width": 2066,
+      "height": 106,
+      "manualSize": {
+        "width": 2066,
+        "height": 106
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#152e46",
+      "fontColor": "#ffffff",
+      "borderColor": "#152e46",
+      "borderWidth": 1.5,
+      "notes": "A model can suggest mappings and flag gaps. The accountable control reviewer alone decides whether evidence is adequate. Fictional workflow template. These cards define a process and are not active tickets or operational instructions.",
+      "attributes": [
+        {
+          "name": "Type",
+          "value": "Static Kanban design"
+        },
+        {
+          "name": "Scope",
+          "value": "Fictional"
+        },
+        {
+          "name": "Read",
+          "value": "Left to right"
+        }
+      ]
+    },
+    {
+      "id": "Stage1Owner",
+      "label": "**HUMAN**\nAudit coordinator",
+      "x": 50,
+      "y": 211,
+      "width": 334,
+      "height": 120,
+      "manualSize": {
+        "width": 334,
+        "height": 120
+      },
+      "parentId": "Stage1",
+      "shape": "icon",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#703a16",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "icon": "studio:human",
+      "iconPosition": "bottom",
+      "iconForm": "rounded",
+      "iconSize": 50,
+      "notes": "Choose the population, expected collection method, allowed source system and reporting period. The requester cannot unilaterally change the approved scope once collection starts.",
+      "attributes": [
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Owner",
+          "value": "Audit coordinator"
+        },
+        {
+          "name": "Stage",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "id": "Stage1Work",
+      "label": "**Column purpose**\nDefine the control, period\nand permitted source.",
+      "x": 50,
+      "y": 355,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage1",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Choose the population, expected collection method, allowed source system and reporting period. The requester cannot unilaterally change the approved scope once collection starts.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "1"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Column purpose"
+        },
+        {
+          "name": "Owner",
+          "value": "Audit coordinator"
+        }
+      ]
+    },
+    {
+      "id": "Stage1Input",
+      "label": "**Entry / input**\nControl + test objective\nExpected date range",
+      "x": 50,
+      "y": 476,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage1",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Choose the population, expected collection method, allowed source system and reporting period. The requester cannot unilaterally change the approved scope once collection starts.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "1"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Entry / input"
+        },
+        {
+          "name": "Owner",
+          "value": "Audit coordinator"
+        }
+      ]
+    },
+    {
+      "id": "Stage1Outcome",
+      "label": "**Exit / outcome**\nApproved request brief\nwith source boundaries",
+      "x": 50,
+      "y": 597,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage1",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Choose the population, expected collection method, allowed source system and reporting period. The requester cannot unilaterally change the approved scope once collection starts.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "1"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Exit / outcome"
+        },
+        {
+          "name": "Owner",
+          "value": "Audit coordinator"
+        }
+      ]
+    },
+    {
+      "id": "Stage1Policy",
+      "label": "**Control / gate**\nName a control owner and\na separate reviewer.",
+      "x": 50,
+      "y": 718,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage1",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Choose the population, expected collection method, allowed source system and reporting period. The requester cannot unilaterally change the approved scope once collection starts.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "1"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Control / gate"
+        },
+        {
+          "name": "Owner",
+          "value": "Audit coordinator"
+        }
+      ]
+    },
+    {
+      "id": "Stage2Owner",
+      "label": "**SYSTEM / SCRIPT**\nCollection job",
+      "x": 474,
+      "y": 211,
+      "width": 334,
+      "height": 120,
+      "manualSize": {
+        "width": 334,
+        "height": 120
+      },
+      "parentId": "Stage2",
+      "shape": "icon",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#134857",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "icon": "studio:server",
+      "iconPosition": "bottom",
+      "iconForm": "rounded",
+      "iconSize": 50,
+      "notes": "Use an allowlisted connector and minimum data needed. Capture collector identity, capture time, period, hash, version and source URI. Raw evidence stays in the authorised store.",
+      "attributes": [
+        {
+          "name": "Role",
+          "value": "Deterministic script"
+        },
+        {
+          "name": "Owner",
+          "value": "Collection job"
+        },
+        {
+          "name": "Stage",
+          "value": "2"
+        }
+      ]
+    },
+    {
+      "id": "Stage2Work",
+      "label": "**Column purpose**\nFetch allowed records,\nhash and register each.",
+      "x": 474,
+      "y": 355,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage2",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Use an allowlisted connector and minimum data needed. Capture collector identity, capture time, period, hash, version and source URI. Raw evidence stays in the authorised store.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "2"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Column purpose"
+        },
+        {
+          "name": "Owner",
+          "value": "Collection job"
+        }
+      ]
+    },
+    {
+      "id": "Stage2Input",
+      "label": "**Entry / input**\nApproved request brief\nRead-only connector scope",
+      "x": 474,
+      "y": 476,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage2",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Use an allowlisted connector and minimum data needed. Capture collector identity, capture time, period, hash, version and source URI. Raw evidence stays in the authorised store.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "2"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Entry / input"
+        },
+        {
+          "name": "Owner",
+          "value": "Collection job"
+        }
+      ]
+    },
+    {
+      "id": "Stage2Outcome",
+      "label": "**Exit / outcome**\nEvidence manifest with\nsource links and hashes",
+      "x": 474,
+      "y": 597,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage2",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Use an allowlisted connector and minimum data needed. Capture collector identity, capture time, period, hash, version and source URI. Raw evidence stays in the authorised store.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "2"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Exit / outcome"
+        },
+        {
+          "name": "Owner",
+          "value": "Collection job"
+        }
+      ]
+    },
+    {
+      "id": "Stage2Policy",
+      "label": "**Control / gate**\nLog provenance. Never\nchange a source record.",
+      "x": 474,
+      "y": 718,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage2",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Use an allowlisted connector and minimum data needed. Capture collector identity, capture time, period, hash, version and source URI. Raw evidence stays in the authorised store.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "2"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Control / gate"
+        },
+        {
+          "name": "Owner",
+          "value": "Collection job"
+        }
+      ]
+    },
+    {
+      "id": "Stage3Owner",
+      "label": "**AGENT**\nEvidence assistant",
+      "x": 898,
+      "y": 211,
+      "width": 334,
+      "height": 120,
+      "manualSize": {
+        "width": 334,
+        "height": 120
+      },
+      "parentId": "Stage3",
+      "shape": "icon",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#543681",
+      "borderColor": "#7952a5",
+      "borderWidth": 1.5,
+      "icon": "studio:agent",
+      "iconPosition": "bottom",
+      "iconForm": "rounded",
+      "iconSize": 50,
+      "notes": "Every recommendation points to manifest entries. The assistant can highlight contradictions and uncertainty; it cannot expand scope, request broader access, change evidence or decide adequacy.",
+      "attributes": [
+        {
+          "name": "Role",
+          "value": "Agent"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence assistant"
+        },
+        {
+          "name": "Stage",
+          "value": "3"
+        }
+      ]
+    },
+    {
+      "id": "Stage3Work",
+      "label": "**Column purpose**\nSuggest control mappings\nand flag coverage gaps.",
+      "x": 898,
+      "y": 355,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage3",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#7952a5",
+      "borderWidth": 1.5,
+      "notes": "Every recommendation points to manifest entries. The assistant can highlight contradictions and uncertainty; it cannot expand scope, request broader access, change evidence or decide adequacy.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "3"
+        },
+        {
+          "name": "Role",
+          "value": "Agent"
+        },
+        {
+          "name": "Card",
+          "value": "Column purpose"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence assistant"
+        }
+      ]
+    },
+    {
+      "id": "Stage3Input",
+      "label": "**Entry / input**\nEvidence manifest\nControl test procedure",
+      "x": 898,
+      "y": 476,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage3",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#7952a5",
+      "borderWidth": 1.5,
+      "notes": "Every recommendation points to manifest entries. The assistant can highlight contradictions and uncertainty; it cannot expand scope, request broader access, change evidence or decide adequacy.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "3"
+        },
+        {
+          "name": "Role",
+          "value": "Agent"
+        },
+        {
+          "name": "Card",
+          "value": "Entry / input"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence assistant"
+        }
+      ]
+    },
+    {
+      "id": "Stage3Outcome",
+      "label": "**Exit / outcome**\nDraft mappings, source\nlinks and gap flags",
+      "x": 898,
+      "y": 597,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage3",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#7952a5",
+      "borderWidth": 1.5,
+      "notes": "Every recommendation points to manifest entries. The assistant can highlight contradictions and uncertainty; it cannot expand scope, request broader access, change evidence or decide adequacy.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "3"
+        },
+        {
+          "name": "Role",
+          "value": "Agent"
+        },
+        {
+          "name": "Card",
+          "value": "Exit / outcome"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence assistant"
+        }
+      ]
+    },
+    {
+      "id": "Stage3Policy",
+      "label": "**Control / gate**\nNo pass or fail decision.\nNo invented evidence.",
+      "x": 898,
+      "y": 718,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage3",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#7952a5",
+      "borderWidth": 1.5,
+      "notes": "Every recommendation points to manifest entries. The assistant can highlight contradictions and uncertainty; it cannot expand scope, request broader access, change evidence or decide adequacy.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "3"
+        },
+        {
+          "name": "Role",
+          "value": "Agent"
+        },
+        {
+          "name": "Card",
+          "value": "Control / gate"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence assistant"
+        }
+      ]
+    },
+    {
+      "id": "Stage4Owner",
+      "label": "**HUMAN**\nControl reviewer",
+      "x": 1322,
+      "y": 211,
+      "width": 334,
+      "height": 120,
+      "manualSize": {
+        "width": 334,
+        "height": 120
+      },
+      "parentId": "Stage4",
+      "shape": "icon",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#703a16",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "icon": "studio:human",
+      "iconPosition": "bottom",
+      "iconForm": "rounded",
+      "iconSize": 50,
+      "notes": "Check that evidence is relevant, covers the right period and reflects the test population. The reviewer records who decided, when, the rationale, and unresolved gaps. Return ambiguous collection or mappings rather than overriding silently.",
+      "attributes": [
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Owner",
+          "value": "Control reviewer"
+        },
+        {
+          "name": "Stage",
+          "value": "4"
+        }
+      ]
+    },
+    {
+      "id": "Stage4Work",
+      "label": "**Column purpose**\nCheck coverage and source,\nthen approve or return.",
+      "x": 1322,
+      "y": 355,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage4",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Check that evidence is relevant, covers the right period and reflects the test population. The reviewer records who decided, when, the rationale, and unresolved gaps. Return ambiguous collection or mappings rather than overriding silently.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "4"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Column purpose"
+        },
+        {
+          "name": "Owner",
+          "value": "Control reviewer"
+        }
+      ]
+    },
+    {
+      "id": "Stage4Input",
+      "label": "**Entry / input**\nDraft mappings + gaps\nEvidence manifest",
+      "x": 1322,
+      "y": 476,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage4",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Check that evidence is relevant, covers the right period and reflects the test population. The reviewer records who decided, when, the rationale, and unresolved gaps. Return ambiguous collection or mappings rather than overriding silently.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "4"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Entry / input"
+        },
+        {
+          "name": "Owner",
+          "value": "Control reviewer"
+        }
+      ]
+    },
+    {
+      "id": "Stage4Outcome",
+      "label": "**Exit / outcome**\nSigned decision or\nspecific rework request",
+      "x": 1322,
+      "y": 597,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage4",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Check that evidence is relevant, covers the right period and reflects the test population. The reviewer records who decided, when, the rationale, and unresolved gaps. Return ambiguous collection or mappings rather than overriding silently.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "4"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Exit / outcome"
+        },
+        {
+          "name": "Owner",
+          "value": "Control reviewer"
+        }
+      ]
+    },
+    {
+      "id": "Stage4Policy",
+      "label": "**Control / gate**\nReviewer sign-off is\na hard gate.",
+      "x": 1322,
+      "y": 718,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage4",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#a15c29",
+      "borderWidth": 1.5,
+      "notes": "Check that evidence is relevant, covers the right period and reflects the test population. The reviewer records who decided, when, the rationale, and unresolved gaps. Return ambiguous collection or mappings rather than overriding silently.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "4"
+        },
+        {
+          "name": "Role",
+          "value": "Human"
+        },
+        {
+          "name": "Card",
+          "value": "Control / gate"
+        },
+        {
+          "name": "Owner",
+          "value": "Control reviewer"
+        }
+      ]
+    },
+    {
+      "id": "Stage5Owner",
+      "label": "**SYSTEM / SCRIPT**\nRecords job",
+      "x": 1746,
+      "y": 211,
+      "width": 334,
+      "height": 120,
+      "manualSize": {
+        "width": 334,
+        "height": 120
+      },
+      "parentId": "Stage5",
+      "shape": "icon",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#134857",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "icon": "studio:server",
+      "iconPosition": "bottom",
+      "iconForm": "rounded",
+      "iconSize": 50,
+      "notes": "Check that the signature references the same manifest version. Write an idempotent index and keep evidence references access-controlled. Apply the configured retention schedule and send the authorised completion receipt.",
+      "attributes": [
+        {
+          "name": "Role",
+          "value": "Deterministic script"
+        },
+        {
+          "name": "Owner",
+          "value": "Records job"
+        },
+        {
+          "name": "Stage",
+          "value": "5"
+        }
+      ]
+    },
+    {
+      "id": "Stage5Work",
+      "label": "**Column purpose**\nVerify the sign-off and\nfile an immutable index.",
+      "x": 1746,
+      "y": 355,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage5",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Check that the signature references the same manifest version. Write an idempotent index and keep evidence references access-controlled. Apply the configured retention schedule and send the authorised completion receipt.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "5"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Column purpose"
+        },
+        {
+          "name": "Owner",
+          "value": "Records job"
+        }
+      ]
+    },
+    {
+      "id": "Stage5Input",
+      "label": "**Entry / input**\nSigned approval\nManifest + policy IDs",
+      "x": 1746,
+      "y": 476,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage5",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Check that the signature references the same manifest version. Write an idempotent index and keep evidence references access-controlled. Apply the configured retention schedule and send the authorised completion receipt.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "5"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Entry / input"
+        },
+        {
+          "name": "Owner",
+          "value": "Records job"
+        }
+      ]
+    },
+    {
+      "id": "Stage5Outcome",
+      "label": "**Exit / outcome**\nIndexed evidence pack\nAudit trail + receipt",
+      "x": 1746,
+      "y": 597,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage5",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Check that the signature references the same manifest version. Write an idempotent index and keep evidence references access-controlled. Apply the configured retention schedule and send the authorised completion receipt.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "5"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Exit / outcome"
+        },
+        {
+          "name": "Owner",
+          "value": "Records job"
+        }
+      ]
+    },
+    {
+      "id": "Stage5Policy",
+      "label": "**Control / gate**\nNo signed decision,\nno filing as approved.",
+      "x": 1746,
+      "y": 718,
+      "width": 334,
+      "height": 97,
+      "manualSize": {
+        "width": 334,
+        "height": 97
+      },
+      "parentId": "Stage5",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#267484",
+      "borderWidth": 1.5,
+      "notes": "Check that the signature references the same manifest version. Write an idempotent index and keep evidence references access-controlled. Apply the configured retention schedule and send the authorised completion receipt.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "5"
+        },
+        {
+          "name": "Role",
+          "value": "Script"
+        },
+        {
+          "name": "Card",
+          "value": "Control / gate"
+        },
+        {
+          "name": "Owner",
+          "value": "Records job"
+        }
+      ]
+    },
+    {
+      "id": "Exception1",
+      "label": "**Scope or access mismatch**\nStop collection and return to the audit coordinator.\nDo not broaden connector access.",
+      "x": 56,
+      "y": 958,
+      "width": 813,
+      "height": 97,
+      "manualSize": {
+        "width": 813,
+        "height": 97
+      },
+      "parentId": "Exceptions",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#b66d54",
+      "borderWidth": 1.5,
+      "notes": "Trigger: inaccessible, unexpected or out-of-period source. Owner: audit coordinator. Re-entry: approve a revised scoped request or record inability to collect.",
+      "attributes": [
+        {
+          "name": "Card",
+          "value": "Exception"
+        },
+        {
+          "name": "Disposition",
+          "value": "Return or hold"
+        }
+      ]
+    },
+    {
+      "id": "Exception3",
+      "label": "**Evidence gap or disagreement**\nReviewer returns to the evidence assistant, or\nrequests scoped recollection. Keep the original.",
+      "x": 904,
+      "y": 958,
+      "width": 813,
+      "height": 97,
+      "manualSize": {
+        "width": 813,
+        "height": 97
+      },
+      "parentId": "Exceptions",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#223f57",
+      "borderColor": "#b66d54",
+      "borderWidth": 1.5,
+      "notes": "Trigger: insufficient coverage, provenance or incorrect mapping. Re-entry: use the previous version as a baseline; create a new manifest version only if recollecting.",
+      "attributes": [
+        {
+          "name": "Card",
+          "value": "Exception"
+        },
+        {
+          "name": "Disposition",
+          "value": "Return or hold"
+        }
+      ]
+    },
+    {
+      "id": "Ops",
+      "label": "**Operational record and measures**\nRecord: Manifest version + file hashes  /  decision actor, time and rationale  /  retention class\nTrack: First-pass acceptance  /  median time to sign-off  /  count of unverified sources",
+      "x": 32,
+      "y": 1098,
+      "width": 2066,
+      "height": 111,
+      "manualSize": {
+        "width": 2066,
+        "height": 111
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#152e46",
+      "fontColor": "#ffffff",
+      "borderColor": "#152e46",
+      "borderWidth": 1.5,
+      "notes": "A model can suggest mappings and flag gaps. The accountable control reviewer alone decides whether evidence is adequate.",
+      "attributes": [
+        {
+          "name": "Card",
+          "value": "Operational measures"
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "Stage1",
+      "label": "01   /   Scope the request",
+      "x": 32,
+      "y": 164,
+      "width": 370,
+      "height": 677,
+      "parentId": null,
+      "backgroundColor": "#fff6e8",
+      "borderColor": "#a15c29",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Stage2",
+      "label": "02   /   Collect artefacts",
+      "x": 456,
+      "y": 164,
+      "width": 370,
+      "height": 677,
+      "parentId": null,
+      "backgroundColor": "#e7f4f4",
+      "borderColor": "#267484",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Stage3",
+      "label": "03   /   Triage evidence",
+      "x": 880,
+      "y": 164,
+      "width": 370,
+      "height": 677,
+      "parentId": null,
+      "backgroundColor": "#efeafb",
+      "borderColor": "#7952a5",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Stage4",
+      "label": "04   /   Assess and sign off",
+      "x": 1304,
+      "y": 164,
+      "width": 370,
+      "height": 677,
+      "parentId": null,
+      "backgroundColor": "#fff6e8",
+      "borderColor": "#a15c29",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Stage5",
+      "label": "05   /   File the decision",
+      "x": 1728,
+      "y": 164,
+      "width": 370,
+      "height": 677,
+      "parentId": null,
+      "backgroundColor": "#e7f4f4",
+      "borderColor": "#267484",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Exceptions",
+      "label": "EXCEPTION DESIGN  /  REWORK OR HOLD",
+      "x": 32,
+      "y": 906,
+      "width": 2066,
+      "height": 166,
+      "parentId": null,
+      "backgroundColor": "#fff3ed",
+      "borderColor": "#b66d54",
+      "borderWidth": 2,
+      "borderStyle": "solid"
+    }
+  ],
+  "edges": [
+    {
+      "id": "Next1",
+      "source": "Stage1Owner",
+      "target": "Stage2Owner",
+      "label": "",
+      "color": "#405c72",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.6
+    },
+    {
+      "id": "Next2",
+      "source": "Stage2Owner",
+      "target": "Stage3Owner",
+      "label": "",
+      "color": "#405c72",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.6
+    },
+    {
+      "id": "Next3",
+      "source": "Stage3Owner",
+      "target": "Stage4Owner",
+      "label": "",
+      "color": "#405c72",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.6
+    },
+    {
+      "id": "Next4",
+      "source": "Stage4Owner",
+      "target": "Stage5Owner",
+      "label": "",
+      "color": "#405c72",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.6
+    },
+    {
+      "id": "Return1",
+      "source": "Stage2Policy",
+      "target": "Exception1",
+      "label": "",
+      "color": "#b64f38",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "borderWidth": 2.5
+    },
+    {
+      "id": "Return3",
+      "source": "Stage4Policy",
+      "target": "Exception3",
+      "label": "",
+      "color": "#b64f38",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "borderWidth": 2.5
+    }
+  ],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 16,
+    "view": {
+      "x": 24,
+      "y": 24,
+      "scale": 0.64
+    },
+    "theme": "paper"
+  }
+}

@@ -6,7 +6,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <link rel="stylesheet" href="trace.css?v=editor-five-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=panel-docks-1">
+  <link rel="stylesheet" href="studio.css?v=gallery-business-1">
 </head>
 <body>
   <header class="topbar">
@@ -111,7 +111,8 @@
   </dialog>
   <dialog class="examples-dialog" id="examples-dialog" aria-labelledby="examples-title" aria-describedby="examples-help">
     <div class="examples-heading"><div><h2 id="examples-title">Example designs</h2><p id="examples-help">Start with a worked example, then make it yours.</p></div><button id="examples-close" type="button">Close</button></div>
-    <div id="example-cards" class="example-cards"></div><p id="examples-status" role="status" aria-live="polite"></p>
+    <div class="example-filter"><label for="example-category">Category</label><select id="example-category" aria-controls="example-cards"></select><span id="examples-count" role="status" aria-live="polite"></span></div>
+    <div id="example-cards"></div><p id="examples-status" role="status" aria-live="polite"></p>
   </dialog>
   <dialog class="github-dialog" id="github-dialog" aria-labelledby="github-dialog-title">
     <h2 id="github-dialog-title">Open from GitHub</h2>
@@ -129,6 +130,6 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=panel-docks-1"></script>
+  <script type="module" src="./app.mjs?v=gallery-business-1"></script>
 </body>
 </html>

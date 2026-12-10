@@ -1,0 +1,565 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**AWS · SERVERLESS WEB APPLICATION**\nServerless Applications Lens · Figure 6 · User identity, static assets and CRUD request paths",
+      "x": 26,
+      "y": 22,
+      "width": 1540,
+      "height": 86,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 1540,
+        "height": 86
+      },
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#143048",
+      "borderColor": "#143048",
+      "fontColor": "#ffffff",
+      "borderWidth": 1.5,
+      "notes": "Source: https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/web-application.html. This is a fresh drawing of Figure 6, not a deployed AWS workload. Layers, control labels and separate implementation checks clarify the design. Figure 6 does not imply provisioned concurrency, API caching, cross-Region failover or a VPC."
+    },
+    {
+      "id": "Client",
+      "label": "**Browser**\nWeb application",
+      "x": 36,
+      "y": 450,
+      "width": 170,
+      "height": 131,
+      "shape": "icon",
+      "manualSize": {
+        "width": 170,
+        "height": 131
+      },
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "studio:human",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Website user opens the front end and signs in.",
+      "notes": "The browser makes separate CloudFront and Cognito requests; the authenticated API requests subsequently carry the token. https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/web-application.html",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Client"
+        },
+        {
+          "name": "Path",
+          "value": "Sign-in and web"
+        }
+      ]
+    },
+    {
+      "id": "Cognito",
+      "label": "**1 · Amazon Cognito**\nUser pool",
+      "x": 408,
+      "y": 261,
+      "width": 236,
+      "height": 126,
+      "shape": "icon",
+      "manualSize": {
+        "width": 236,
+        "height": 126
+      },
+      "parentId": "Identity",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-cognito",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Authenticates the user and issues tokens.",
+      "notes": "For API Gateway REST APIs, ensure the Cognito user-pool authorizer and method configuration match the chosen token and required scopes. https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Regional"
+        },
+        {
+          "name": "Path",
+          "value": "Identity"
+        }
+      ]
+    },
+    {
+      "id": "CloudFront",
+      "label": "**2 · Amazon CloudFront**\nGlobal edge delivery",
+      "x": 329,
+      "y": 491,
+      "width": 239,
+      "height": 131,
+      "shape": "icon",
+      "manualSize": {
+        "width": 239,
+        "height": 131
+      },
+      "parentId": "Cloud",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-cloudfront",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Routes static asset and API requests to distinct origins.",
+      "notes": "Cache static assets appropriately. Make authenticated API forwarding and cache behaviour explicit; do not assume authenticated responses are safe to cache. https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/web-application.html",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Global"
+        },
+        {
+          "name": "Path",
+          "value": "Edge"
+        }
+      ]
+    },
+    {
+      "id": "S3",
+      "label": "**3 · Amazon S3**\nHTML, CSS, JS, images",
+      "x": 1070,
+      "y": 258,
+      "width": 320,
+      "height": 126,
+      "shape": "icon",
+      "manualSize": {
+        "width": 320,
+        "height": 126
+      },
+      "parentId": "Static",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-s3",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Hosts the static website assets behind CloudFront.",
+      "notes": "Figure 6 states secure delivery via CloudFront. A common implementation extension is private S3 REST origin access via OAC; that extension is not required by the figure wording. https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Regional"
+        },
+        {
+          "name": "Path",
+          "value": "Static"
+        }
+      ]
+    },
+    {
+      "id": "Gateway",
+      "label": "**4 · API Gateway**\nREST + authorizer",
+      "x": 669,
+      "y": 558,
+      "width": 248,
+      "height": 133,
+      "shape": "icon",
+      "manualSize": {
+        "width": 248,
+        "height": 133
+      },
+      "parentId": "Api",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-api-gateway",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Checks the configured Cognito token before forwarding allowed requests.",
+      "notes": "Client passes its token on protected routes. Configure correct header forwarding across the CDN and avoid accidental cache sharing. https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Regional"
+        },
+        {
+          "name": "Path",
+          "value": "API"
+        }
+      ]
+    },
+    {
+      "id": "Lambda",
+      "label": "**5 · AWS Lambda**\nCRUD business logic",
+      "x": 990,
+      "y": 558,
+      "width": 216,
+      "height": 133,
+      "shape": "icon",
+      "manualSize": {
+        "width": 216,
+        "height": 133
+      },
+      "parentId": "Api",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-lambda",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Implements business logic and reads or writes the table.",
+      "notes": "Treat object-level authorization and the function’s data permissions as separate controls from login.",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Regional"
+        },
+        {
+          "name": "Path",
+          "value": "API"
+        }
+      ]
+    },
+    {
+      "id": "DynamoDB",
+      "label": "**6 · DynamoDB**\nApplication data",
+      "x": 1301,
+      "y": 558,
+      "width": 212,
+      "height": 133,
+      "shape": "icon",
+      "manualSize": {
+        "width": 212,
+        "height": 133
+      },
+      "parentId": "Api",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#9db4c4",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "icon": "logos:aws-dynamodb",
+      "iconForm": "none",
+      "iconPosition": "bottom",
+      "iconSize": 48,
+      "description": "Stores application records.",
+      "notes": "Match keys to access patterns; do not assume data model, multi-Region replication or backup policy from Figure 6.",
+      "attributes": [
+        {
+          "name": "Scope",
+          "value": "Regional"
+        },
+        {
+          "name": "Path",
+          "value": "API"
+        }
+      ]
+    },
+    {
+      "id": "Authorization",
+      "label": "**Control check**  ·  reject invalid tokens before Lambda runs",
+      "x": 651,
+      "y": 694,
+      "width": 876,
+      "height": 46,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 876,
+        "height": 46
+      },
+      "parentId": "Api",
+      "textFormat": "markdown",
+      "backgroundColor": "#edf3f8",
+      "borderColor": "#879eaf",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "A successful Cognito login is not the same as authorization to every record. Review application rules separately."
+    },
+    {
+      "id": "OriginAccess",
+      "label": "**01 · Keep origin private**\nConsider CloudFront OAC",
+      "x": 55,
+      "y": 875,
+      "width": 333,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 333,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Use OAC for a supported S3 REST origin and restrict bucket policy to the intended distribution. https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-restricting-access-to-s3.html",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "AuthCache",
+      "label": "**02 · Protect private responses**\nForward token; check caching",
+      "x": 421,
+      "y": 875,
+      "width": 350,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 350,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Prefer no caching on private API behavior unless the cache key and response policy explicitly prevent sharing between users.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "LeastPrivilege",
+      "label": "**03 · Restrict write access**\nScope the function’s role",
+      "x": 804,
+      "y": 875,
+      "width": 343,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 343,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Allow database actions needed by the function and verify access to the intended table or indexes only.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    },
+    {
+      "id": "Observe",
+      "label": "**04 · Prove the failure paths**\nReview 401/403, 429 and 5xx",
+      "x": 1181,
+      "y": 875,
+      "width": 350,
+      "height": 82,
+      "shape": "rounded",
+      "manualSize": {
+        "width": 350,
+        "height": 82
+      },
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "borderColor": "#976018",
+      "fontColor": "#143048",
+      "borderWidth": 1.5,
+      "notes": "Check the actual access, throttling and error behaviour rather than relying on the service list. Account for browser-visible failures.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Review overlay"
+        }
+      ]
+    }
+  ],
+  "zones": [
+    {
+      "id": "Cloud",
+      "label": "AWS CLOUD  /  GLOBAL EDGE AND REGIONAL MANAGED SERVICES",
+      "x": 300,
+      "y": 143,
+      "width": 1266,
+      "height": 633,
+      "parentId": null,
+      "backgroundColor": "#f4f6fa",
+      "borderColor": "#23698d",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": ""
+    },
+    {
+      "id": "Identity",
+      "label": "IDENTITY  /  USER POOL",
+      "x": 317,
+      "y": 208,
+      "width": 391,
+      "height": 212,
+      "parentId": "Cloud",
+      "backgroundColor": "#fcf0f5",
+      "borderColor": "#6c52a0",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "The browser signs in to the user pool; protected API requests use the returned token."
+    },
+    {
+      "id": "Static",
+      "label": "STATIC ORIGIN  /  SITE FILES",
+      "x": 918,
+      "y": 208,
+      "width": 620,
+      "height": 212,
+      "parentId": "Cloud",
+      "backgroundColor": "#eff7f2",
+      "borderColor": "#257866",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "CloudFront reaches the S3 origin for static objects, separate from REST API requests."
+    },
+    {
+      "id": "Api",
+      "label": "REGIONAL BACKEND  /  AUTHENTICATED API AND DATA",
+      "x": 640,
+      "y": 475,
+      "width": 898,
+      "height": 274,
+      "parentId": "Cloud",
+      "backgroundColor": "#eff6fa",
+      "borderColor": "#23698d",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "A logical managed service grouping, not a VPC/subnet boundary. API Gateway authorizes requests before Lambda executes."
+    },
+    {
+      "id": "Review",
+      "label": "DESIGN REVIEW  /  ILLUSTRATIVE CHECKS, NOT ADDITIONAL INFRASTRUCTURE",
+      "x": 26,
+      "y": 811,
+      "width": 1540,
+      "height": 181,
+      "parentId": null,
+      "backgroundColor": "#fff5e8",
+      "borderColor": "#976018",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "notes": "These prompts extend the reference diagram for review; they are not additional Figure 6 nodes."
+    }
+  ],
+  "edges": [
+    {
+      "id": "Login",
+      "source": "Client",
+      "target": "Cognito",
+      "label": "Sign-in / token",
+      "color": "#6c52a0",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "both",
+      "routing": "orthogonal",
+      "sourceSide": "north",
+      "targetSide": "west",
+      "borderWidth": 2.8
+    },
+    {
+      "id": "WebRequest",
+      "source": "Client",
+      "target": "CloudFront",
+      "label": "HTTPS",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 3
+    },
+    {
+      "id": "Assets",
+      "source": "CloudFront",
+      "target": "S3",
+      "label": "Static origin",
+      "color": "#257866",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "north",
+      "targetSide": "west",
+      "borderWidth": 2.8
+    },
+    {
+      "id": "ApiRequest",
+      "source": "CloudFront",
+      "target": "Gateway",
+      "label": "REST + token",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 3
+    },
+    {
+      "id": "Invoke",
+      "source": "Gateway",
+      "target": "Lambda",
+      "label": "Invoke",
+      "color": "#23698d",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 3
+    },
+    {
+      "id": "CRUD",
+      "source": "Lambda",
+      "target": "DynamoDB",
+      "label": "Read / write",
+      "color": "#257866",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 3
+    }
+  ],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 18,
+    "view": {
+      "x": 25,
+      "y": 25,
+      "scale": 0.54
+    },
+    "theme": "clean"
+  }
+}

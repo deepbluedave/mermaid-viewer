@@ -263,3 +263,11 @@ The native WebMCP cases need a browser providing `modelContext.getTools/executeT
 Use **View → Presentation Mode** for a read-only, full-window view. Drag or use arrow keys to pan; scroll, pinch or use the zoom buttons to zoom. **Fit diagram** resets the view, **Full screen** hides browser chrome when supported, and **Back to editor** (or Escape) returns to the unchanged editor.
 
 In the editor, the arrows in the panel headers hide each panel independently. Use the arrow in its slim side dock to reopen it without placing buttons over the drawing. The left arrow remembers whether you were using Hierarchy or Mermaid source, including an unapplied source draft. On phones, use the Properties toolbar button to open the inspector sheet.
+
+### Find an example by category
+
+Open **Examples** and choose **Design patterns**, **AWS architectures**, or **Kanban workflows**. The AWS examples adapt named Well-Architected figures and link to the official sources; review notes distinguish observations from the reference design. The Kanban boards document a process and its handoffs; they are not live queues. Each example opens as an editable copy.
+
+In WebMCP, use read-only `explore_designs({category:"aws-architecture"})` or
+`explore_designs({category:"kanban-workflows"})`. The existing `purpose` filter still works,
+and can be combined with `category`. Omit both for the whole catalogue.
