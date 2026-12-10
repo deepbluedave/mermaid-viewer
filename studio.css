@@ -365,3 +365,64 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
  .example-group .example-cards{grid-template-columns:1fr}
  .example-group .example-card button{min-height:44px}
 }
+
+/* The desktop command bar reuses the existing row. Compact desktop fallbacks
+   retain labels and access without affecting the separate touch layout. */
+.desktop-toolbar-button,.desktop-review,.desktop-context{display:none}
+.insert-popover{width:min(480px,calc(100vw - 24px));padding:14px}
+.insert-popover h2{margin:0 0 6px}
+.insert-popover h3{margin:14px 0 6px;color:#bbcee3;font-size:11px;letter-spacing:.04em}
+.insert-hint{margin:0 0 10px;color:var(--muted);font-size:12px}
+.insert-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.insert-tiles button{min-height:54px;display:grid;justify-items:center;align-content:center;gap:3px;padding:4px;font-size:11px;white-space:normal;touch-action:none}
+.insert-tiles svg,.desktop-context svg{flex:none}
+#btn-insert-icons{width:100%;text-align:left}
+@media(min-width:851px){
+  #btn-insert{display:inline-block;background:#19334e;border-color:#46708e;color:#e1f2ff;font-weight:650}
+  #btn-insert:hover:not(:disabled),#btn-insert[aria-expanded=true]{background:#254c6c}
+  .topbar>.toolbar{gap:5px;margin-left:2px}
+  .desktop-context,.desktop-review{display:flex;align-items:center;gap:3px;white-space:nowrap}
+  .desktop-context{flex:0 0 auto;padding-left:7px;border-left:1px solid var(--line)}
+  .desktop-context[hidden]{display:none}
+  .desktop-context button,.desktop-review button{padding:5px 7px;min-height:32px;font-size:12px}
+  .desktop-context button{display:inline-flex;align-items:center;gap:3px}
+  .desktop-context .menu-shape-preview{width:19px;height:14px;margin:0}
+  .desktop-review{flex:0 0 auto;order:1;margin-left:auto}
+  .file-toolbar{order:2}
+  #btn-quick-export{border-color:#55708e}
+  #desktop-selection-more{display:none}
+}
+@media(min-width:851px) and (max-width:1600px){.desktop-review .review-extra{display:none}}
+@media(min-width:851px) and (max-width:1360px){
+  .desktop-context .context-extra{display:none}
+  #desktop-selection-more{display:inline-flex}
+  .desktop-context button,.desktop-review button{font-size:11px;padding:5px 6px}
+  .topbar{gap:6px}
+}
+@media(min-width:851px) and (max-width:1100px){
+  .topbar .brand strong,.wide-tools button>span{display:none}
+  .topbar .wide-tools button{padding:5px 6px;min-width:28px}
+  .topbar>.toolbar{gap:4px}
+}
+@media(min-width:851px) and (max-width:950px){.desktop-context>button:not(#desktop-selection-more){display:none}}
+@media(min-width:851px){
+  .topbar .toolbar #btn-mobile-selection{display:none}
+  .topbar .wide-tools button{padding-inline:7px}
+}
+@media(min-width:851px) and (max-width:1850px){
+  .topbar .wide-tools :is([data-tool=select],[data-tool=pan],[data-tool=node],[data-tool=zone])>span{display:none}
+  .topbar .wide-tools :is([data-tool=select],[data-tool=pan],[data-tool=node],[data-tool=zone]){min-width:32px}
+}
+@media(min-width:851px) and (max-width:1800px){.file-toolbar .save-button>span{display:none}}
+@media(min-width:851px) and (max-width:1080px){
+  .topbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}
+  .desktop-context>button:not(#desktop-selection-more){display:none}
+}
+@media(min-width:851px) and (max-width:920px){
+  .topbar>.brand{display:none}
+  .desktop-review #btn-quick-find{display:none}
+}
+.topbar .wide-tools button{display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.topbar .wide-tools button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(min-width:1420px) and (max-width:1600px){.desktop-review #btn-quick-trace{display:inline-block}}
+@media(min-width:851px) and (max-width:1080px){.topbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}}

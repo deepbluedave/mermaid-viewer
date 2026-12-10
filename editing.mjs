@@ -40,3 +40,33 @@ export function alignmentGuides(model,selection,scale=model.settings.view.scale)
   }
   return [...guides.values()];
 }
+
+// Match to the largest selected dimensions without pushing any other objects.
+// Text and shape minima may require one or both axes to grow together.
+export function matchNodeSizes(model,ids){
+  const nodes=[...ids].map(id=>object(model,id));
+  if(nodes.length<2||nodes.some(n=>!model.nodes.includes(n)||n.container))throw new Error('Select at least two standalone nodes.');
+  const font=diagramFontSize(model),produces=(n,width,height)=>{
+    const candidate=copy(n);
+    setNodeSize(candidate,width,height,font);
+    candidate.x+=(n.width-candidate.width)/2;candidate.y+=(n.height-candidate.height)/2;
+    return candidate;
+  };
+  let width=Math.max(...nodes.map(n=>n.width)),height=Math.max(...nodes.map(n=>n.height)),result;
+  for(let i=0;i<16;i++){
+    result=nodes.map(n=>produces(n,width,height));
+    const w=Math.max(...result.map(n=>n.width)),h=Math.max(...result.map(n=>n.height));
+    if(Math.abs(w-width)<1e-6&&Math.abs(h-height)<1e-6)break;
+    width=w;height=h;
+  }
+  if(result.some(n=>Math.abs(n.width-width)>1e-6||Math.abs(n.height-height)>1e-6))
+    throw new Error('These shapes cannot share the same dimensions.');
+  const fixed=model.nodes.filter(n=>!ids.has(n.id));
+  for(let i=0;i<result.length;i++){
+    const n=result[i];const peers=[...fixed,...result.slice(0,i)];
+    if(peers.some(other=>!related(model,n,other)&&overlapsWithGap(n,other)))
+      throw new Error('Matching size needs more space. Move the selected nodes farther apart and try again.');
+  }
+  nodes.forEach((n,i)=>{if(Math.abs(n.width-result[i].width)>1e-6||Math.abs(n.height-result[i].height)>1e-6)Object.assign(n,result[i]);});
+  return nodes;
+}

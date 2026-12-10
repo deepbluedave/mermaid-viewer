@@ -1,3 +1,5 @@
+import {iconLabel,ensureIconPacks} from './icons.mjs?v=editor-five-1';
+import {iconPreview} from './icon-picker.mjs?v=editor-five-1';
 import { object, identityText, items, descendants, zonePadding, objectColors, MAX_ZONE_PADDING } from './core.mjs?v=editor-five-1';
 import { attachmentKey } from './attachments.mjs?v=editor-five-1';
 import { MAX_WAYPOINTS } from './waypoints.mjs?v=editor-five-1';
@@ -16,7 +18,16 @@ export function createEditingControls(api) {
   const rootOverlay = $('editing-overlay'), bar = $('selection-actions'), viewport = $('viewport');
   let overlay=rootOverlay;
   let open = null, barKey = '', touch = null, heldTouch = null, ghostClick = null, blockedClick = false;
-  let menuSearch = '', menuSearchTime = 0;
+  let menuSearch = '', menuSearchTime = 0, desktopKey='';
+  const desktopContext=$('desktop-context'), insertButton=$('btn-insert');
+  const recentKey='diagram-studio:insert-recents:v1';
+  let recent=[];
+  try{const saved=JSON.parse(localStorage.getItem(recentKey)||'[]');if(Array.isArray(saved))recent=saved.filter(p=>p?.kind==='zone'||p?.kind==='node'&&shapeNames.some(([shape])=>shape===p.shape)&&(!p.icon||/^[A-Za-z][\w-]*:[A-Za-z0-9][\w-]*$/.test(p.icon))).slice(0,6);}catch{/* recents are optional */}
+  const shapePreset=(shape)=>({kind:'node',shape,label:shapeNames.find(([id])=>id===shape)?.[1]||'New node'});
+  const iconPreset=icon=>({kind:'node',shape:'icon',icon,label:iconLabel(icon).replace(/^aws\s+/i,'').replace(/\b(?:ec2|s3|rds)\b/gi,v=>v.toUpperCase())});
+  const awsPresets=['ec2','s3','lambda','dynamodb'].map(name=>iconPreset('logos:aws-'+name));
+  const zonePreset={kind:'zone',label:'Zone'};
+  const presetId=p=>[p.kind,p.shape,p.icon].join(':');
   const narrow = matchMedia('(max-width: 850px)');
   let desktopSourceVisible=!$('source-panel').hidden,desktopInspectorVisible=true;
   const state = () => api.state();
@@ -47,6 +58,7 @@ export function createEditingControls(api) {
     if(command==='undo'&&!state().history.past.length&&!state().pendingUndo)return 'There are no edits to undo';
     if(command==='redo'&&!state().history.future.length)return 'There are no edits to redo';
     if (command === 'align' && rootCount(target) < 2) return 'Select at least two separate nodes or zones';
+    if (command === 'match-size' && !matchable(target)) return 'Select at least two standalone nodes';
     if (command === 'distribute' && rootCount(target) < 3) return 'Select at least three separate nodes or zones';
     if (command === 'reset-route' && !n?.waypoints?.length) return 'This connection has no manual waypoints';
     if (command === 'reset-label' && !n?.labelPosition) return 'This label has automatic placement';
@@ -77,6 +89,76 @@ export function createEditingControls(api) {
     clipboard.push({command:target.point?'paste-here':'paste',label:target.point?'Paste here':'Paste',shortcut:modifier+'V',separated:!target.ids.length});
     const index=entries.findIndex(e=>['details','delete'].includes(e.command));entries.splice(index<0?entries.length:index,0,...clipboard);
     return entries;
+  }
+  function matchable(target){const {model}=state();return target.ids.length>=2&&target.ids.every(id=>model.nodes.some(n=>n.id===id&&!n.container));}
+  function desktopActions(target){
+    const row=(command,label,submenu=false,popup='menu')=>({command,label,submenu,popup});
+    switch(target.kind){
+      case 'node':return [row('shape','Shape',true),row('pick-node-icon','Icon',false,'dialog'),row('color','Colour',true,'dialog'),row('fit-label','Fit to label')];
+      case 'connection':return [row('style','Line',true),row('arrows','Arrows',true),row('route-tools','Route',true)];
+      case 'waypoint':return [row('route-tools','Route',true),row('remove-waypoint','Remove point')];
+      case 'zone':return [row('fit-zone','Fit to contents'),row('color','Colour',true,'dialog'),row('padding','Padding',true,'dialog')];
+      case 'multiple':return [row('align','Align',true),row('distribute','Distribute',true),...(matchable(target)?[row('match-size','Match size',true)]:[]),...(hasZones(target)?[row('fit-zone','Fit zones')]:[])];
+      default:return [];
+    }
+  }
+  function rememberPreset(preset){
+    recent=[preset,...recent.filter(p=>presetId(p)!==presetId(preset))].slice(0,6);
+    try{localStorage.setItem(recentKey,JSON.stringify(recent));}catch{/* private mode may block storage */}
+  }
+  function insertPalette(){
+    const anchor=anchorFor(insertButton),target={kind:'global',ids:[]};
+    if(open?.type==='insert'){dismiss();return;}if(!beforeAction())return;
+    show('insert',target,anchor,insertButton,'Insert into diagram');
+    const hint=document.createElement('p');hint.className='insert-hint';hint.textContent='Choose, then click the canvas. Or drag a tile straight onto it.';overlay.append(hint);
+    const choose=p=>{rememberPreset(p);dismiss(false);api.execute('insert-preset',target,p);};
+    const addSection=(heading,presets)=>{
+      const h=document.createElement('h3');h.textContent=heading;overlay.append(h);
+      const group=document.createElement('div');group.className='insert-tiles';group.setAttribute('role','group');group.setAttribute('aria-label',heading);
+      for(const preset of presets){
+        const b=button('',()=>choose(preset));
+        b.type='button';b.dataset.insertTile=presetId(preset);b.setAttribute('aria-label',preset.label);b.title='Insert '+preset.label;
+        const label=document.createElement('span');label.textContent=preset.label;
+        b.append(preset.icon?iconPreview(preset.icon,23):shapePreview(preset.kind==='zone'?'zone':preset.shape),label);
+        b.addEventListener('pointerdown',event=>api.startPaletteDrag(event,preset.kind,preset));group.append(b);
+      }overlay.append(group);
+    };
+    const browse=button('Search all icons…',()=>{dismiss(false);api.pickInsertIcon(insertButton,icon=>choose(iconPreset(icon)));},'btn-insert-icons');
+    browse.setAttribute('aria-haspopup','dialog');overlay.append(browse);
+    if(recent.length)addSection('Recent insertions',recent);
+    addSection('Shapes and zones',[...shapeNames.filter(([shape])=>shape!=='icon').map(([shape])=>shapePreset(shape)),zonePreset]);
+    addSection('AWS starters',awsPresets);
+    const iconTiles=[...recent.filter(x=>x.icon),...awsPresets],refs=iconTiles.map(x=>x.icon);if(refs.length){
+      const current=open;
+      ensureIconPacks(refs).then(()=>{
+        if(open!==current)return;for(const tile of overlay.querySelectorAll('[data-insert-tile]')){const preset=iconTiles.find(p=>tile.dataset.insertTile===presetId(p));if(preset)tile.firstElementChild?.replaceWith(iconPreview(preset.icon,23));}
+      }).catch(()=>{});
+    }
+    position();browse.focus({preventScroll:true});
+  }
+  function renderDesktop(target){
+    const n=targetItem(target),actions=desktopActions(target),key=JSON.stringify([target.kind,target.ids,n?.shape,n?.icon,actions.map(x=>x.command)]);
+    desktopContext.hidden=!actions.length;
+    if(key!==desktopKey){
+      desktopKey=key;desktopContext.replaceChildren();
+      actions.forEach((entry,i)=>{
+        const b=button('',()=>runDesktop(entry,currentTarget(),b),'desktop-'+entry.command);b.type='button';
+        b.dataset.desktopCommand=entry.command;if(i>0)b.classList.add('context-extra');
+        const label=document.createElement('span');label.textContent=entry.label;
+        if(entry.command==='shape')b.append(shapePreview(n.shape));b.append(label);
+        b.setAttribute('aria-label',entry.label);
+        if(entry.submenu||entry.command==='pick-node-icon'){b.setAttribute('aria-haspopup',entry.popup);b.setAttribute('aria-expanded','false');}
+        desktopContext.append(b);
+      });
+      const more=button('Selection ▾',()=>toggleMenu(more,()=>menu(currentTarget(),anchorFor(more),more,desktopActions(currentTarget()),'Selected object tools')),'desktop-selection-more');
+      more.type='button';more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');desktopContext.append(more);
+    }
+    for(const b of desktopContext.children)available(b,b.dataset.desktopCommand||'',target);
+    for(const id of ['btn-insert','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export'])$(id).disabled=Boolean(state().busy||state().gesture);
+  }
+  function runDesktop(entry,target,invoker){
+    if(rootMenu()?.invoker===invoker){if(open.type==='edit')beforeAction(true);else dismiss();return;}
+    activate(entry.command,target,anchorFor(invoker),invoker);
   }
   function barActions(target) {
     const n=targetItem(target);
@@ -137,7 +219,7 @@ export function createEditingControls(api) {
       if(entry.command==='set-shape')b.append(shapePreview(entry.value));
       const label=document.createElement('span');label.className='menu-label';label.textContent=entry.label;b.append(label);b.setAttribute('aria-label',entry.label);
       if(entry.shortcut){const shortcut=document.createElement('span');shortcut.className='menu-shortcut';shortcut.textContent=entry.shortcut;shortcut.setAttribute('aria-hidden','true');b.append(shortcut);}
-      if(entry.submenu){const chevron=document.createElement('span');chevron.className='menu-chevron';chevron.textContent='›';chevron.setAttribute('aria-hidden','true');b.append(chevron);b.setAttribute('aria-haspopup','menu');}
+      if(entry.submenu){const chevron=document.createElement('span');chevron.className='menu-chevron';chevron.textContent='›';chevron.setAttribute('aria-hidden','true');b.append(chevron);b.setAttribute('aria-haspopup',entry.popup||'menu');}
       b.dataset.command = entry.command; b.setAttribute('role', entry.selected ? 'menuitemradio' : 'menuitem');
       if (entry.selected !== undefined) { b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(entry.selected)); }
       if (entry.checked !== undefined) {b.setAttribute('role','menuitemcheckbox');b.setAttribute('aria-checked',String(entry.checked));}
@@ -150,6 +232,9 @@ export function createEditingControls(api) {
   }
   function shapePreview(shape){
     const svg=svgElement('svg',{class:'menu-shape-preview',viewBox:'0 0 32 24','aria-hidden':'true'});
+    if(shape==='zone'){
+      svg.append(svgElement('rect',{x:2,y:3,width:28,height:18,rx:2,'stroke-dasharray':'3 2'}));svg.append(svgElement('path',{d:'M2 8h28'}));return svg;
+    }
     const n={shape:['human','agent'].includes(shape)?'icon':shape,width:28,height:20,iconForm:'none',iconSize:18};
     const g=svgElement('g',{transform:'translate(2,2)'});for(const p of shapeParts(n))g.append(svgElement(p.tag,p.attrs));
     if(n.shape==='icon'){const icon=svgElement('g',{transform:'translate(5,0) scale(.8)',style:'color:currentColor'});icon.innerHTML=iconBody(shape==='agent'?'studio:agent':'studio:human');g.append(icon);}svg.append(g);return svg;
@@ -166,6 +251,14 @@ export function createEditingControls(api) {
     if (command === 'shape') return choices('set-shape', shapeNames, n.shape, target, anchor, invoker, 'Shape');
     if (command === 'style') return choices('set-style', [['normal', 'Normal'], ['dashed', 'Dashed'], ['thick', 'Thick']], n.style, target, anchor, invoker, 'Line style');
     if (command === 'arrows') return choices('set-arrows', [['forward', 'One arrow'], ['none', 'No arrows'], ['both', 'Two arrows']], n.direction, target, anchor, invoker, 'Arrows');
+    if (command === 'route-tools') return menu(target,anchor,invoker,[
+      ...(target.kind==='waypoint'?[{command:'remove-waypoint',label:'Remove waypoint'}]:[]),
+      {command:'waypoint',label:'Add waypoint'},{command:'attachments',label:'Edit attachments'},{command:'reset-label',label:'Reset label position'},{command:'reset-route',label:'Reset manual waypoints'}
+    ],'Connector route',parentMenu('route-tools'));
+    if (command === 'match-size' && value===undefined) return menu(target,anchor,invoker,[
+      {command:'apply-match-size',label:'Match width and height'}
+    ],'Match node size',parentMenu('match-size'));
+    if(command==='apply-match-size')command='match-size';
     if (command === 'align') return choices('arrange', alignNames, '', target, anchor, invoker, 'Align');
     if (command === 'distribute') return choices('arrange', [['distribute-x', 'Across'], ['distribute-y', 'Down']], '', target, anchor, invoker, 'Distribute');
     if (['label', 'padding', 'color', 'font'].includes(command)) return edit(command, target, anchor, invoker);
@@ -174,12 +267,12 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'PowerPoint – editable shapes'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
-    dismiss(false); api.execute(command, target, value);
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');
       $('btn-mobile-properties').setAttribute('aria-expanded','true');sizeBar();(narrow.matches ? $('btn-close-properties') : panel.querySelector('#property-label,.arrange-buttons button'))?.focus({preventScroll:true});
-    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'presentation'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'presentation','pick-node-icon'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
   }
   function themePicker(target,anchor,invoker){
     show('theme',target,anchor,invoker,'Diagram theme');
@@ -299,6 +392,7 @@ export function createEditingControls(api) {
   function render() {
     $('btn-theme').textContent=`Theme · ${diagramTheme(state().model).name}`;renderTheme();
     const target = currentTarget(), n = targetItem(target), actions = barActions(target), key = JSON.stringify([target.kind, target.ids, target.index, hasZones(target)]);
+    renderDesktop(target);
     const name = target.kind === 'multiple' ? `${target.ids.length} objects selected` : target.kind === 'canvas' ? 'Select an object to edit it' : target.kind === 'waypoint' ? `Waypoint ${target.index + 1} · ${(n?identityText(n):'Connection')}` : `${{node:'Node', connection:'Connection', zone:'Zone'}[target.kind]} · ${(n?identityText(n)||n.id:'')}`;
     $('selection-name').textContent = name; $('selection-name').title = name; $('selection-name').setAttribute('aria-label', name);
     $('selection-bar').hidden=target.kind==='canvas';
@@ -366,6 +460,18 @@ export function createEditingControls(api) {
       if(event.key==='ArrowDown'){event.preventDefault();event.stopPropagation();globalMenu(invoker);}
     });
   }
+  insertButton.addEventListener('click',insertPalette);
+  for(const [id,command] of [['btn-quick-find','find-diagram'],['btn-quick-trace','trace-flow'],['btn-quick-theme','theme'],['btn-quick-present','presentation'],['btn-quick-export','export']]){
+    const invoker=$(id);invoker.addEventListener('click',()=>runDesktop({command},{kind:'global',ids:[]},invoker));
+  }
+  $('btn-quick-more').addEventListener('click',event=>{
+    const invoker=event.currentTarget;
+    toggleMenu(invoker,()=>menu({kind:'global',ids:[]},anchorFor(invoker),invoker,[
+      {command:'find-diagram',label:'Find in diagram'},{command:'trace-flow',label:'Trace a flow'},{command:'theme',label:'Theme…'},{command:'presentation',label:'Presentation Mode'},
+      {command:'fit-diagram',label:'Fit diagram',separated:true},{command:'flow',label:'Flow direction',submenu:true},
+      {command:'auto-layout',label:'Auto layout'},{command:'source',label:'Mermaid source'}
+    ],'More diagram tools'));
+  });
   $('btn-theme').addEventListener('click',event=>activate('theme',{kind:'global',ids:[]},anchorFor(event.currentTarget),event.currentTarget));
   function closeProperties(){if(!beforeAction())return;api.closeProperties();$(narrow.matches?'btn-mobile-properties':'btn-toggle-right').focus({preventScroll:true});}
   $('btn-close-properties').addEventListener('click',closeProperties);
@@ -453,5 +559,5 @@ export function createEditingControls(api) {
     api.onPanelChange();render();position();sizeBar();
   });
   if(narrow.matches){$('source-panel').hidden=true;api.onPanelChange();}
-  return {render, beforeAction, position, viewChanged() {if (open?.type === 'menu') dismiss(false); else position();}, openAttachment(id, end) {api.select(id);attachments({kind:'connection', id, ids:[id], end}, {x:0,y:0}, null);}, editLabel(id) {edit('label', {kind:'node', id, ids:[id]}, {x:innerWidth / 2 - 140, y:innerHeight / 2 - 100}, null);}};
+  return {render, beforeAction, position,dismiss,rememberPreset, viewChanged() {if (open?.type === 'menu') dismiss(false); else position();}, openAttachment(id, end) {api.select(id);attachments({kind:'connection', id, ids:[id], end}, {x:0,y:0}, null);}, editLabel(id) {edit('label', {kind:'node', id, ids:[id]}, {x:innerWidth / 2 - 140, y:innerHeight / 2 - 100}, null);}};
 }

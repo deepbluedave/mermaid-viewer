@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {emptyModel,copy,nodeMetrics,resizeNode,diagramFontSize,validateModel,expandZones,shapes} from '../core.mjs?v=editor-five-1';
-import {resizeObject,resizeNodeTo,alignmentGuides} from '../editing.mjs?v=editor-five-1';
+import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from '../editing.mjs?v=editor-five-1';
 import {overlapsWithGap} from '../geometry.mjs?v=editor-five-1';
 const node=(id='A',x=100,y=100)=>({id,label:'Review application',shape:'rectangle',parentId:null,x,y,width:120,height:54});
 const model=()=>{const m=emptyModel();m.nodes=[node()];resizeNode(m.nodes[0]);return m;};
@@ -34,4 +34,18 @@ test('font, colors, manual size and edge context survive validation; legacy file
 });
 test('large font zone headers expand their title and child padding',()=>{
  const m=model();m.settings.fontSize=48;m.zones=[{id:'Z',label:'Very wide workshop zone title',x:80,y:60,width:160,height:100,parentId:null}];m.nodes[0].parentId='Z';expandZones(m);assert.ok(m.zones[0].width>600);assert.ok(m.nodes[0].y-m.zones[0].y>=78);
+});
+
+test('match size keeps node centres and unrelated nodes fixed',()=>{
+ const m=model();m.nodes.push(node('B',500,100),node('Fixed',900,100));resizeNodeTo(m,'B',180,100);
+ const centres=m.nodes.map(n=>[n.x+n.width/2,n.y+n.height/2]),fixed=copy(m.nodes[2]);
+ matchNodeSizes(m,new Set(['A','B']));
+ assert.deepEqual(m.nodes.slice(0,2).map(n=>[n.width,n.height]),[[180,100],[180,100]]);
+ assert.deepEqual(m.nodes.map(n=>[n.x+n.width/2,n.y+n.height/2]),centres);
+ assert.deepEqual(m.nodes[2],fixed);
+});
+test('match size refuses an overlap without changing the document',()=>{
+ const m=model();m.nodes.push(node('B',600,100),node('Fixed',100+m.nodes[0].width+24,m.nodes[0].y));resizeNode(m.nodes[2]);resizeNodeTo(m,'B',310,90);
+ const original=copy(m);assert.throws(()=>matchNodeSizes(m,new Set(['A','B'])),/more space/);
+ assert.deepEqual(m,original);
 });

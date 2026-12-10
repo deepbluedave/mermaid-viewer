@@ -9,7 +9,7 @@ import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './ico
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
 import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=editor-five-1';
-import {resizeObject,resizeNodeTo,alignmentGuides} from './editing.mjs?v=editor-five-1';
+import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
@@ -17,7 +17,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=presentation-1
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=panel-docks-1';
+import {createEditingControls} from './controls.mjs?v=desktop-toolbar-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
 import {newSessionId} from './files.mjs?v=editor-five-1';
@@ -40,7 +40,7 @@ let diagramRevision=0,revisionSnapshot='',webmcpRegistration=null;
 function currentRevision(){const state=copy(model);delete state.settings.view;const key=documentId+JSON.stringify(state);if(key!==revisionSnapshot){revisionSnapshot=key;diagramRevision++;}return diagramRevision;}
 let drawnView='';
 let connectSource=null,hoverId=null,dropTarget=null;
-let paletteStart=null,blockedPaletteClick=null;
+let paletteStart=null,blockedPaletteClick=null,insertionPreset=null;
 let activeWaypoint=null,waypointEdge=null;
 let activeLabel=null;
 const collapsedZones=new Set();
@@ -111,7 +111,8 @@ function paintTarget(id){
 $('btn-format-painter').addEventListener('click',event=>{if(event.detail<2)armPainter(event.shiftKey);});
 $('btn-format-painter').addEventListener('dblclick',event=>{event.preventDefault();armPainter(true);});
 
-const tracePanel=createTracePanel({panel:$('trace-panel'),world,read:()=>({model,selection,documentId}),returnFocus:()=>$('btn-view-menu').focus({preventScroll:true})});
+let traceInvoker=null;
+const tracePanel=createTracePanel({panel:$('trace-panel'),world,read:()=>({model,selection,documentId}),returnFocus:()=>(traceInvoker?.isConnected&&traceInvoker.getClientRects().length?traceInvoker:$('btn-view-menu')).focus({preventScroll:true})});
 function error(err) { $('error-message').textContent=err.message||String(err);$('error-banner').hidden=false;status('Action could not be completed.'); }
 function status(message) { $('status').textContent=message; }
 function loading(value,message='Updating diagram…') {busy=value;$('loading').hidden=!value;$('loading').textContent=message;document.querySelectorAll('button,select,input,textarea').forEach(b=>b.disabled=value);if(!value)updateControls();}
@@ -202,7 +203,7 @@ function mutate(message,fn,{inspect=true,axis=null,spacing=true}={}) {
   try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
   catch(e){model=before;selection=previousSelection;safeDraw();error(e);}
 }
-function setTool(value){if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
+function setTool(value){if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
 function select(id,extend=false){if(editingControls&&!editingControls.beforeAction())return;flushPropertyEdit();activeWaypoint=null;activeLabel=null;if(extend){selection.has(id)?selection.delete(id):selection.add(id);}else selection=new Set(id?[id]:[]);for(const selected of selection){let parent=object(model,selected)?.parentId;while(parent){collapsedZones.delete(parent);parent=object(model,parent)?.parentId;}}safeDraw({reroute:false});}
 function queuePropertyEdit(edit){if(pendingPropertyEdit&&(pendingPropertyEdit.id!==edit.id||(pendingPropertyEdit.field||'label')!==(edit.field||'label')))flushPropertyEdit();pendingPropertyEdit={...pendingPropertyEdit,...edit};}
 function flushFontSize(){
@@ -271,7 +272,7 @@ function executeControl(command,target,value){
   switch(command){
     case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
-    case 'find-diagram':openFind($('btn-view-menu'));break;
+    case 'find-diagram':openFind(target.invoker||$('btn-view-menu'));break;
     case 'recent':files.showRecent();break;
     case 'set-shape':mutate('Node shape updated.',()=>{chooseShape(object(model,id),value);resizeNode(object(model,id),diagramFontSize(model));});break;
     case 'set-style':mutate('Line style updated.',()=>object(model,id).style=value);break;
@@ -285,15 +286,25 @@ function executeControl(command,target,value){
     case 'reset-label':mutate('Automatic label placement restored.',()=>{delete object(model,id).labelPosition;activeLabel=null;});break;
     case 'fit-zone':mutate('Zones fitted to contents; children kept in place.',()=>fitZonesToContents(model,ids),{spacing:false});break;
     case 'arrange':arrangeSelection(value,ids);break;
+    case 'match-size':mutate('Selected nodes matched to the same size.',()=>matchNodeSizes(model,ids),{spacing:false});break;
+    case 'insert-preset':setTool(value.kind);insertionPreset=value;status('Click the canvas to place '+value.label+'. Escape cancels.');break;
+    case 'pick-node-icon':{
+      const token=documentId;
+      iconPicker.open({value:n?.icon,returnFocus:target.invoker,onChoose:icon=>{
+        if(token!==documentId||!model.nodes.includes(object(model,id)))return;
+        mutate('Icon updated.',()=>{const node=object(model,id);chooseShape(node,'icon');node.icon=icon;resizeNode(node,diagramFontSize(model));});
+      }});
+      break;
+    }
     case 'set-side':mutate('Attachment side updated.',()=>object(model,id)[target.end+'Side']=value||null);break;
     case 'order':mutate('Attachment order updated.',()=>reorderAttachment(model,router.groups,id,target.end,value));break;
     case 'reset-side-order':{const key=attachmentKey(id,target.end),g=[...router.groups.values()].find(g=>g.entries.some(e=>e.key===key));if(g)mutate('Automatic order restored for this side.',()=>resetAttachmentOrder(model,g.n.id,g.side));break;}
     case 'delete':mutate('Selection deleted.',()=>{deleteSelection(model,ids);selection=new Set([...selection].filter(id=>object(model,id)));activeWaypoint=null;activeLabel=null;});break;
     case 'node':if(target.point)addNode(target.point);else setTool('node');break;
     case 'zone':if(target.point)addZone(target.point);else setTool('zone');break;
-    case 'presentation':openPresentation();break;
+    case 'presentation':openPresentation(target.invoker);break;
     case 'fit-diagram':fit();break;
-    case 'trace-flow':tracePanel.open();break;
+    case 'trace-flow':traceInvoker=target.invoker;tracePanel.open();break;
     case 'tool':setTool(value);break;
     case 'details':renderProperties();break;
     case 'new':files.newDiagram();break;
@@ -539,18 +550,27 @@ function canvasPoint(event){const b=canvas.getBoundingClientRect();return{x:even
 function snap(value){return model.settings.grid?Math.round(value/20)*20:value;}
 function parentZoneAt(point){return containingParent(model,{x:point.x,y:point.y,width:0,height:0});}
 function placementParent(point,adoptNode){return adoptNode?containingParent(model,{...point,width:0,height:0},new Set(),items(model),{allowNodes:true}):parentZoneAt(point);}
-function addNode(point,{adoptNode=false}={}){mutate('Node added.',()=>{const parent=placementParent(point,adoptNode),node={id:nextId(model,'Node'),label:'New node',shape:'rectangle',parentId:null,x:point.x-60,y:point.y-27,width:120,height:54};resizeNode(node,diagramFontSize(model));node.x=snap(node.x);node.y=snap(node.y);model.nodes.push(node);dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});selection=new Set([node.id]);});setTool('select');}
+function insertionNode(point,preset){
+  const node={id:nextId(model,'Node'),label:preset?.kind==='node'?preset.label:'New node',shape:'rectangle',parentId:null,x:point.x-60,y:point.y-27,width:120,height:54};
+  if(preset?.kind==='node'){chooseShape(node,preset.shape);if(preset.icon)node.icon=preset.icon;}
+  resizeNode(node,diagramFontSize(model));return node;
+}
+function addNode(point,{adoptNode=false,preset=insertionPreset}={}){mutate('Node added.',()=>{const parent=placementParent(point,adoptNode),node=insertionNode(point,preset);node.x=snap(node.x);node.y=snap(node.y);model.nodes.push(node);dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});selection=new Set([node.id]);});setTool('select');}
 function addZone(point,{centred=false,adoptNode=false}={}){mutate('Zone added.',()=>{const parent=placementParent(point,adoptNode),zone={id:nextId(model,'Zone'),label:'New zone',parentId:null,x:snap(point.x-(centred?140:0)),y:snap(point.y-(centred?90:0)),width:280,height:180};model.zones.push(zone);dropSelection(model,new Set([zone.id]),undefined,new Map([[zone.id,parent]]),{expand:false});selection=new Set([zone.id]);});setTool('select');}
 function capture(event,data){gesture={...data,pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,start:diagramPoint(event),before:copy(model),selectionBefore:new Set(selection),waypointBefore:activeWaypoint,labelBefore:activeLabel,moved:false};viewport.setPointerCapture(event.pointerId);viewport.classList.add('gesturing');viewport.dataset.gesture=data.type;event.preventDefault();}
 function insertWaypoint(edge,point,index){if((edge.waypoints||[]).length>=MAX_WAYPOINTS)throw new Error(`A connection can have at most ${MAX_WAYPOINTS} waypoints.`);edge.waypoints||=[];edge.waypoints.splice(index,0,{x:snap(point.x),y:snap(point.y)});edge.routing='orthogonal';}
 function placementPoint(event){const b=canvas.getBoundingClientRect(),hit=document.elementFromPoint(event.clientX,event.clientY);return event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top&&event.clientY<=b.bottom&&!hit?.closest('.zoom-toolbar,.trace-panel,.file-notice');}
+function startPaletteDrag(event,placementTool,preset=null){
+  if(!busy&&!gesture&&event.isPrimary&&event.button===0)paletteStart={pointerId:event.pointerId,tool:placementTool,preset,x:event.clientX,y:event.clientY};
+}
 document.querySelectorAll('[data-tool="node"],[data-tool="zone"]').forEach(button=>{
-  button.addEventListener('pointerdown',event=>{if(!busy&&!gesture&&event.isPrimary&&event.button===0)paletteStart={pointerId:event.pointerId,tool:button.dataset.tool,x:event.clientX,y:event.clientY};});
+  button.addEventListener('pointerdown',event=>startPaletteDrag(event,button.dataset.tool));
 });
 document.addEventListener('pointermove',event=>{
   if(!paletteStart||paletteStart.pointerId!==event.pointerId||Math.hypot(event.clientX-paletteStart.x,event.clientY-paletteStart.y)<4)return;
   const start=paletteStart;paletteStart=null;if(busy||gesture)return;flushPropertyEdit();blockedPaletteClick=start.tool;
-  capture(event,{type:'place',placementTool:start.tool});gesture.clientX=start.x;gesture.clientY=start.y;moveGesture(event);
+  if(start.preset)editingControls.dismiss(false);
+  capture(event,{type:'place',placementTool:start.tool,preset:start.preset});gesture.clientX=start.x;gesture.clientY=start.y;moveGesture(event);
 });
 document.addEventListener('pointerup',()=>{paletteStart=null;setTimeout(()=>{blockedPaletteClick=null;},0);});
 document.addEventListener('pointercancel',()=>{paletteStart=null;blockedPaletteClick=null;});
@@ -611,7 +631,7 @@ function moveGesture(event){
   if(g.type==='place'){
     world.querySelector('.placement-preview')?.remove();
     world.querySelectorAll('.drop-target').forEach(n=>n.classList.remove('drop-target'));dropTarget=null;
-    if(placementPoint(event)){const zone=g.placementTool==='zone',preview={label:'New node',shape:'rectangle',x:point.x-60,y:point.y-27,width:120,height:54};if(!zone)resizeNode(preview,diagramFontSize(model));const width=zone?280:preview.width,height=zone?180:preview.height;dropTarget=placementParent(point,true);world.querySelectorAll('.diagram-zone,.diagram-node').forEach(n=>{if(n.dataset.objectId===dropTarget)n.classList.add('drop-target');});world.append(svgElement('rect',{class:'placement-preview editor-only',x:snap(point.x-width/2),y:snap(point.y-height/2),width,height,rx:zone?4:3}));}
+    if(placementPoint(event)){const zone=g.placementTool==='zone',preview=zone?null:insertionNode(point,g.preset);const width=zone?280:preview.width,height=zone?180:preview.height;dropTarget=placementParent(point,true);world.querySelectorAll('.diagram-zone,.diagram-node').forEach(n=>{if(n.dataset.objectId===dropTarget)n.classList.add('drop-target');});world.append(svgElement('rect',{class:'placement-preview editor-only',x:snap(point.x-width/2),y:snap(point.y-height/2),width,height,rx:zone?4:3}));}
     return;
   }
   if(g.type==='move'||g.type==='resize'){
@@ -643,7 +663,7 @@ function finishGesture(event){
   const g=gesture;
   if(g.type==='place'){
     const valid=placementPoint(event),point=diagramPoint(event);releaseCapture();world.querySelector('.placement-preview')?.remove();
-    if(valid){if(g.placementTool==='node')addNode(point,{adoptNode:true});else addZone(point,{centred:true,adoptNode:true});}
+    if(valid){if(g.preset)editingControls.rememberPreset(g.preset);if(g.placementTool==='node')addNode(point,{adoptNode:true,preset:g.preset});else addZone(point,{centred:true,adoptNode:true});}
     else{safeDraw({reroute:false});status('Placement cancelled: drop onto the canvas.');}
     return;
   }
@@ -744,11 +764,11 @@ for(const id of ['btn-hide-hierarchy','btn-hide-source']){
 }
 $('btn-toggle-right').addEventListener('click',panelAction(()=>setPropertiesOpen(true),()=> 'btn-close-properties'));
 syncPanelToggles();
-function openPresentation(){
+function openPresentation(invoker){
   if(!prepareFileAction()||files.dialogOpen()||findDialog.isOpen()||examplesDialog.open)return;
   try{
     const scene=createScene(model,routes,new Set(),{controls:false,idPrefix:'present-'});
-    presentView.show(scene,powerPointTitle(),$('btn-view-menu'));
+    presentView.show(scene,powerPointTitle(),invoker?.isConnected?invoker:$('btn-view-menu'));
   }catch(e){if(presentDialog.open)presentDialog.close();error(e);}
 }
 $('btn-source').addEventListener('click',()=>showPanel('source'));$('btn-hierarchy').addEventListener('click',()=>showPanel('hierarchy'));
@@ -843,7 +863,8 @@ document.addEventListener('copy',event=>{if(!canClipboard(event.target)||!select
 document.addEventListener('paste',event=>{if(!canClipboard(event.target)||!event.clipboardData)return;event.preventDefault();pasteText(event.clipboardData.getData('text/plain'));});
 editingControls=createEditingControls({
   state:()=>({model,selection,activeWaypoint,tool,gesture,busy,routes,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
-  execute:executeControl,select,diagramPoint,cancelGesture,beginPointer,
+  execute:executeControl,select,diagramPoint,cancelGesture,beginPointer,startPaletteDrag,
+  pickInsertIcon(returnFocus,onChoose){iconPicker.open({returnFocus,onChoose});},
   flushProperties:flushPropertyEdit,openProperties:()=>setPropertiesOpen(true),closeProperties:()=>setPropertiesOpen(false),onPanelChange:syncPanelToggles,
   activateWaypoint(id,index){select(id);activeWaypoint={edgeId:id,index};safeDraw({reroute:false});},
   activateLabel(id){select(id);activeLabel=id;safeDraw({reroute:false});},
