@@ -504,7 +504,21 @@
       "routing": "orthogonal",
       "sourceSide": "north",
       "targetSide": "west",
-      "borderWidth": 2.8
+      "borderWidth": 2.8,
+      "waypoints": [
+        {
+          "x": 448.5,
+          "y": 445
+        },
+        {
+          "x": 863,
+          "y": 445
+        },
+        {
+          "x": 863,
+          "y": 290
+        }
+      ]
     },
     {
       "id": "ApiRequest",

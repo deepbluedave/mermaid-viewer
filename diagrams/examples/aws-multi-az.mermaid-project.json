@@ -67,7 +67,7 @@
       "borderWidth": 1.5,
       "icon": "logos:aws-elb",
       "iconForm": "none",
-      "iconPosition": "bottom",
+      "iconPosition": "top",
       "iconSize": 48,
       "description": "The load balancer spans the three AZs and makes health-based routing decisions.",
       "notes": "The source says ELB. AWS implementation guidance recommends ALB or NLB; this web illustration shows HTTPS and assumes cross-zone load balancing where relevant. Do not infer identical ALB and NLB failure behaviour. https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_multiaz_region_system.html",
@@ -393,13 +393,13 @@
     {
       "id": "S3",
       "label": "**Amazon S3**\nS3 Standard storage",
-      "x": 1444,
+      "x": 1520,
       "y": 438,
-      "width": 290,
+      "width": 230,
       "height": 133,
       "shape": "icon",
       "manualSize": {
-        "width": 290,
+        "width": 230,
         "height": 133
       },
       "parentId": "Regional",
@@ -428,13 +428,13 @@
     {
       "id": "DynamoDB",
       "label": "**Amazon DynamoDB**\nKey-value data",
-      "x": 1444,
+      "x": 1520,
       "y": 670,
-      "width": 290,
+      "width": 230,
       "height": 133,
       "shape": "icon",
       "manualSize": {
-        "width": 290,
+        "width": 230,
         "height": 133
       },
       "parentId": "Regional",
@@ -699,6 +699,16 @@
       "sourceSide": "west",
       "targetSide": "north",
       "borderWidth": 3,
+      "waypoints": [
+        {
+          "x": 544,
+          "y": 448
+        },
+        {
+          "x": 339,
+          "y": 531
+        }
+      ],
       "notes": "With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones."
     },
     {
@@ -726,9 +736,19 @@
       "style": "normal",
       "direction": "forward",
       "routing": "orthogonal",
-      "sourceSide": "east",
+      "sourceSide": "south",
       "targetSide": "north",
       "borderWidth": 3,
+      "waypoints": [
+        {
+          "x": 707,
+          "y": 494
+        },
+        {
+          "x": 777,
+          "y": 554
+        }
+      ],
       "notes": "With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones."
     },
     {
@@ -787,8 +807,22 @@
       "direction": "forward",
       "routing": "orthogonal",
       "sourceSide": "south",
-      "targetSide": "north",
-      "borderWidth": 3.2
+      "targetSide": "west",
+      "borderWidth": 3.2,
+      "waypoints": [
+        {
+          "x": 707,
+          "y": 250
+        },
+        {
+          "x": 497,
+          "y": 250
+        },
+        {
+          "x": 497,
+          "y": 420
+        }
+      ]
     },
     {
       "id": "SQL",
@@ -842,6 +876,16 @@
       "sourceSide": "east",
       "targetSide": "west",
       "borderWidth": 2.4,
+      "waypoints": [
+        {
+          "x": 1470,
+          "y": 644
+        },
+        {
+          "x": 1470,
+          "y": 470
+        }
+      ],
       "notes": "Illustrative logical data access; does not assert which network path or API endpoint implementation is configured."
     },
     {
@@ -857,6 +901,16 @@
       "sourceSide": "east",
       "targetSide": "west",
       "borderWidth": 2.4,
+      "waypoints": [
+        {
+          "x": 1507,
+          "y": 660
+        },
+        {
+          "x": 1507,
+          "y": 702
+        }
+      ],
       "notes": "Illustrative logical data access; the other app targets can use the same Regional service."
     }
   ],

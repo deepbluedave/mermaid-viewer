@@ -50,6 +50,7 @@ function heading(m,id,label,x,y,w,h,parentId,notes=''){
  zone(m,'Regional','REGIONAL SERVICES  /  OUTSIDE VPC',1400,282,382,647,'#edf7f3',teal,'Region','AWS draws S3 and DynamoDB outside the VPC: they are managed Regional services. Endpoint and egress choices are not implied by this illustration.');
  icon(m,'ELB','**Elastic Load Balancing**\nAll three AZs',565,347,284,113,'logos:aws-elb','VPC',
  'The load balancer spans the three AZs and makes health-based routing decisions.',`The source says ELB. AWS implementation guidance recommends ALB or NLB; this web illustration shows HTTPS and assumes cross-zone load balancing where relevant. Do not infer identical ALB and NLB failure behaviour. ${REL}`,{Tier:'Ingress',Scope:'Three AZs'});
+ m.nodes.at(-1).iconPosition='top';
  heading(m,'Compute','**EC2 Auto Scaling group**\nOne group across all three AZs',986,338,335,82,'VPC',
  'Obtain enough healthy capacity from the surviving zones even before scale-out completes. The group is not a separate network hop.');
  for(const [k,x] of [['A',74],['B',510],['C',946]]){
@@ -60,7 +61,7 @@ function heading(m,id,label,x,y,w,h,parentId,notes=''){
     `Figure 9 distributes instances across the three AZs. Test surviving capacity and verify the customer path under an AZ loss. ${REL}`,{Tier:'Compute','Fault domain':'AZ '+k});
    icon(m,'NAT'+k,'**NAT**\nZonal egress',x+15,617,147,115,'logos:aws-vpc',az,'Outbound IPv4 egress for workloads in this AZ.',
     `Figure 9 shows a NAT gateway per AZ. This example uses the zonal model in that figure, not a Regional NAT gateway. Route each private subnet's default IPv4 egress to its local public NAT, if public egress is needed. The matching AWS NAT-specific mark is not bundled, so this uses the bundled VPC-family mark. ${NAT}`,{Tier:'Egress','Fault domain':'AZ '+k});
-   edge(m,'Route'+k,'ELB','EC2'+k,'',blue,k==='A'?'west':'east','north',{borderWidth:3,notes:'With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones.'});
+   edge(m,'Route'+k,'ELB','EC2'+k,'',blue,k==='A'?'west':k==='B'?'south':'east','north',{borderWidth:3,...(k==='A'?{waypoints:[{x:544,y:448},{x:339,y:531}]}:k==='B'?{waypoints:[{x:707,y:494},{x:777,y:554}]}:{}),notes:'With the chosen ELB behaviour, send traffic to healthy app targets across enabled zones.'});
    edge(m,'Egress'+k,'EC2'+k,'NAT'+k,'',grey,'west','east',{style:'dashed',notes:'Optional outbound path. Not the inbound user path.'});
  }
  icon(m,'Primary','**Amazon RDS**\nPrimary',244,751,190,110,'logos:aws-rds','AZA','The primary serves database traffic in normal operation.',
@@ -68,16 +69,16 @@ function heading(m,id,label,x,y,w,h,parentId,notes=''){
  icon(m,'Standby','**Amazon RDS**\nStandby',683,751,190,110,'logos:aws-rds','AZB','The standby can be promoted; it is not an application read target.',
   `This is a Multi-AZ DB instance with one standby, not a Multi-AZ DB cluster with readable standbys. RDS handles automatic failover when applicable. A client must reconnect after failover; do not claim uninterrupted connections. ${RDS}`,
   {Tier:'Data','Fault domain':'AZ B','Database role':'Standby'});
- icon(m,'S3','**Amazon S3**\nS3 Standard storage',1444,438,290,133,'logos:aws-s3','Regional','Regional S3 Standard storage outside the VPC boundary.',
+ icon(m,'S3','**Amazon S3**\nS3 Standard storage',1520,438,230,133,'logos:aws-s3','Regional','Regional S3 Standard storage outside the VPC boundary.',
   'The figure shows protection across AZs. This redraw specifies S3 Standard, not a One Zone class.',{Tier:'Data',Scope:'Regional'});
- icon(m,'DynamoDB','**Amazon DynamoDB**\nKey-value data',1444,670,290,133,'logos:aws-dynamodb','Regional','Regional managed table, replicated across AZs.',
+ icon(m,'DynamoDB','**Amazon DynamoDB**\nKey-value data',1520,670,230,133,'logos:aws-dynamodb','Regional','Regional managed table, replicated across AZs.',
   'This figure shows in-Region resilience only, not a global table or multi-Region writes.',{Tier:'Data',Scope:'Regional'});
  heading(m,'AZCNote','**Compute only in the reference**\nNo RDS standby in this AZ',968,765,342,78,'AZC','The source places the RDS standby in AZ B only.');
- edge(m,'Inbound','Users','ELB','HTTPS',blue,'south','north',{borderWidth:3.2});
+ edge(m,'Inbound','Users','ELB','HTTPS',blue,'south','west',{borderWidth:3.2,waypoints:[{x:707,y:250},{x:497,y:250},{x:497,y:420}]});
  edge(m,'SQL','EC2A','Primary','',teal,'east','north',{waypoints:[{x:450,y:741},{x:339,y:741}],notes:'Representative arrow; eligible app targets in B and C use the same RDS DB endpoint.'});
  edge(m,'ReplicaSync','Primary','Standby','Synchronous standby',indigo,'east','west',{style:'dashed'});
- edge(m,'Objects','EC2C','S3','Object API',teal,'east','west',{notes:'Illustrative logical data access; does not assert which network path or API endpoint implementation is configured.'});
- edge(m,'Records','EC2C','DynamoDB','Table API',teal,'east','west',{notes:'Illustrative logical data access; the other app targets can use the same Regional service.'});
+ edge(m,'Objects','EC2C','S3','Object API',teal,'east','west',{waypoints:[{x:1470,y:644},{x:1470,y:470}],notes:'Illustrative logical data access; does not assert which network path or API endpoint implementation is configured.'});
+ edge(m,'Records','EC2C','DynamoDB','Table API',teal,'east','west',{waypoints:[{x:1507,y:660},{x:1507,y:702}],notes:'Illustrative logical data access; the other app targets can use the same Regional service.'});
  zone(m,'Review','DESIGN REVIEW  /  ILLUSTRATIVE CHECKS, NOT ADDITIONAL INFRASTRUCTURE',26,993,1780,172,'#fff5e8',amber);
  review(m,'HealthyCapacity','**01 · Surviving capacity**\nCan two AZs meet demand?',50,1053,407,'Under an AZ impairment, verify traffic on healthy targets and the effective capacity and quotas before relying on scale-out.',amber);
  review(m,'Reconnect','**02 · Database failover**\nMeasure reconnect and retries',480,1053,420,'Observe endpoint changes, pooled connections and bounded retries in an approved resilience exercise.',amber);
@@ -109,7 +110,7 @@ function heading(m,id,label,x,y,w,h,parentId,notes=''){
   'Stores application records.','Match keys to access patterns; do not assume data model, multi-Region replication or backup policy from Figure 6.',{Scope:'Regional',Path:'API'});
  edge(m,'Login','Client','Cognito','Sign-in / token',indigo,'north','west',{direction:'both',borderWidth:2.8});
  edge(m,'WebRequest','Client','CloudFront','HTTPS',blue,'east','west',{borderWidth:3});
- edge(m,'Assets','CloudFront','S3','Static origin',teal,'north','west',{borderWidth:2.8});
+ edge(m,'Assets','CloudFront','S3','Static origin',teal,'north','west',{borderWidth:2.8,waypoints:[{x:448.5,y:445},{x:863,y:445},{x:863,y:290}]});
  edge(m,'ApiRequest','CloudFront','Gateway','REST + token',blue,'east','west',{borderWidth:3});
  edge(m,'Invoke','Gateway','Lambda','Invoke',blue,'east','west',{borderWidth:3});
  edge(m,'CRUD','Lambda','DynamoDB','Read / write',teal,'east','west',{borderWidth:3});

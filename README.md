@@ -266,7 +266,7 @@ In the editor, the arrows in the panel headers hide each panel independently. Us
 
 ### Find an example by category
 
-Open **Examples** and choose **Design patterns**, **AWS architectures**, or **Kanban workflows**. The AWS examples adapt named Well-Architected figures and link to the official sources; review notes distinguish observations from the reference design. The Kanban boards document a process and its handoffs; they are not live queues. Each example opens as an editable copy.
+Open **Examples** to see all three expandable categories and their counts at once: **Design patterns**, **AWS architectures**, and **Kanban workflows**. Expand a category to browse compact tiles, or use the filter to jump directly to it. The AWS examples adapt named Well-Architected figures and link to the official sources; review notes distinguish observations from the reference design. The Kanban boards document a process and its handoffs; they are not live queues. Each example opens as an editable copy.
 
 In WebMCP, use read-only `explore_designs({category:"aws-architecture"})` or
 `explore_designs({category:"kanban-workflows"})`. The existing `purpose` filter still works,

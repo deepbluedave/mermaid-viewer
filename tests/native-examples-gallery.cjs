@@ -19,10 +19,19 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
   assert.equal((await tool('explore_designs',{purpose:'process'})).examples[0].title,'Stormwatch');
   const choose=async name=>desktop.getByRole('button',{name:'Open example copy: '+name}).click();
   await desktop.getByRole('button',{name:'Examples',exact:true}).click();
+  const summaries=desktop.locator('.example-group>summary');
+  assert.equal(await summaries.count(),3);
+  assert.equal(await desktop.locator('.example-group[open]').count(),0);
+  assert.equal(await desktop.locator('#examples-dialog').evaluate(e=>e.scrollHeight>e.clientHeight+1),false);
+  await summaries.nth(1).focus();await desktop.keyboard.press('Enter');
+  assert.equal(await desktop.locator('.example-group[open]').count(),1);
+  assert.equal(await desktop.locator('.example-group[open] .example-card').count(),2);
+  assert.equal(await desktop.locator('.example-group[open] img').first().evaluate(e=>e.getBoundingClientRect().height),105);
+  await desktop.keyboard.press('Enter');assert.equal(await desktop.locator('.example-group[open]').count(),0);
   // Cards off the viewport load lazily; verify the images in each category as it is opened.
   for(const id of ['aws-architecture','kanban-workflows','design-patterns']){
    await desktop.locator('#example-category').selectOption(id);
-   const shown=desktop.locator('#example-cards section:visible');
+   const shown=desktop.locator('#example-cards .example-group:visible');
    const discovered=await tool('explore_designs',{category:id});
    assert.deepEqual(await shown.locator('h4').allTextContents(),discovered.examples.map(e=>e.title));
    for(const img of await shown.locator('img').all()){
@@ -63,6 +72,11 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
   const narrow=await b.newPage({viewport:{width:375,height:780},hasTouch:true});
   await narrow.goto(base+'/viewer.html');await narrow.getByRole('button',{name:'Examples',exact:true}).tap();
   const bounds=await narrow.locator('#examples-dialog').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=376);
+  assert.equal(await narrow.locator('.example-group[open]').count(),0);
+  assert.equal(await narrow.locator('#examples-dialog').evaluate(e=>e.scrollHeight>e.clientHeight+1),false);
+  for(const el of await narrow.locator('.example-group>summary').all()){
+   const b=await el.boundingBox();assert.ok(b.y>=bounds.y&&b.y+b.height<=bounds.y+bounds.height);
+  }
   await narrow.locator('#example-category').selectOption('kanban-workflows');
   assert.equal(await narrow.locator('.example-group:visible .example-card').count(),2);
   await narrow.locator('#example-category').selectOption('design-patterns');
