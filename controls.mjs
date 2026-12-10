@@ -174,7 +174,7 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx',label:'PowerPoint (.pptx)'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'PowerPoint – editable shapes'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, target, value);
     if (command === 'details') {
       const panel = document.querySelector('.properties-panel'); panel.hidden=false;panel.classList.add('is-open');document.body.classList.remove('inspector-hidden');

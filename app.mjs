@@ -15,7 +15,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=parallel-label
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=slide-export-1';
+import {createEditingControls} from './controls.mjs?v=editable-slide-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
 import {newSessionId} from './files.mjs?v=editor-five-1';
@@ -301,7 +301,7 @@ function executeControl(command,target,value){
     case 'paste':case 'paste-here':pasteSelection(target.point);break;
     case 'undo':undo();break;
     case 'redo':undo(true);break;
-    case 'export-svg':case 'export-png':case 'export-pptx':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':{flushPropertyEdit();const panel=document.querySelector('.properties-panel');if(matchMedia('(max-width:850px)').matches){panel.hidden=false;panel.classList.toggle('is-open');}else panel.hidden=!panel.hidden;updateControls();break;}
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -671,17 +671,25 @@ async function loadExample(name){if(!name)return;try{const response=await fetch(
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function saveProject(){return files.save();}
 
+function powerPointTitle(){
+    const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').replace(/[<>:"/\\|?*]/g,'-').trim();
+    return !name||name==='Untitled'?'Diagram':name;
+}
 async function exportDiagram(){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();try{
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
   const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
+  if(type==='pptx-editable'){
+    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=editable-1');
+    download(editableDiagramPptx(svg),powerPointTitle()+'-editable.pptx');
+    status('PowerPoint exported as editable shapes.');return;
+  }
   if(type==='svg'){download(blob,'diagram.svg');status('SVG exported with the current arrangement.');return;}
   const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();const output=document.createElement('canvas'),factor=Math.min(2,16000/Math.max(svg.width,svg.height));output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);const context=output.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,output.width,output.height);context.drawImage(image,0,0,output.width,output.height);const png=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!png)throw new Error('PNG generation failed.');
   if(type==='pptx'){
-    const {diagramPptx}=await import('./pptx-export.mjs?v=slide-export-1');
-    const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').replace(/[<>:"/\\|?*]/g,'-').trim();
-    const title=!name||name==='Untitled'?'Diagram':name;
+    const {diagramPptx}=await import('./pptx-export.mjs?v=editable-1');
+    const title=powerPointTitle();
     // Set a font explicitly for Office SVG renderers that do not resolve system-ui.
     const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
     for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}

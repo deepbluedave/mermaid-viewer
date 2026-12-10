@@ -100,7 +100,10 @@ Project save/open, Undo/Redo, Auto layout, and source changes with matching edge
 
 ## Export a PowerPoint slide
 
-Choose **File → Export → PowerPoint (.pptx)** to fit the current diagram on one 16:9 slide. It keeps the diagram's aspect ratio, leaves margins, and ignores the editor zoom and selection. The slide contains one vector picture with a PNG fallback; use Diagram Studio to edit individual nodes and connections.
+Both PowerPoint entries under **File → Export** fit the diagram on one 16:9 slide with margins, regardless of the editor zoom or selection.
+
+- **PowerPoint – editable shapes** exports native shapes, grouped node parts, text boxes and editable freeform connection paths. Edit the labels and colors in PowerPoint. Paths are not attached to the nodes for automatic rerouting; complex curves and icons may be simplified.
+- **PowerPoint – exact picture** embeds one vector picture with a PNG fallback. Choose this to preserve the exact appearance.
 
 ## Edit a selection together
 

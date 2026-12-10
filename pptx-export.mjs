@@ -8,7 +8,7 @@ const MIME='application/vnd.openxmlformats-officedocument.presentationml.present
 const XML='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 const EMU=914400,SW=12192000,SH=6858000;
 const enc=new TextEncoder();
-const esc=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+export const xmlEscape=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffe\uffff]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 export function fitSlide(width,height,margin=.4){
   if(![width,height].every(x=>Number.isFinite(x)&&x>0)||!Number.isFinite(margin)||margin<0||margin*2*EMU>=SH)throw new Error('Invalid diagram or slide size.');
   const m=margin*EMU,scale=Math.min((SW-2*m)/width,(SH-2*m)/height);
@@ -53,9 +53,13 @@ const contentTypes=`${XML}<Types xmlns="http://schemas.openxmlformats.org/packag
 
 export function diagramPptx({text,width,height},fallback,{name='Diagram'}={}){
   if(!(fallback instanceof Uint8Array)||fallback.length<8||fallback[0]!==137||fallback[1]!==80||fallback[2]!==78||fallback[3]!==71)throw new Error('PowerPoint export needs a PNG preview.');
-  const {x,y,cx,cy}=fitSlide(width,height),title=esc(name);
+  const {x,y,cx,cy}=fitSlide(width,height),title=xmlEscape(name);
   // Office renders the SVG extension when supported, otherwise the normal PNG blip.
   const pic=`<p:pic><p:nvPicPr><p:cNvPr id="2" name="${title}" descr="Diagram exported from Diagram Studio"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="rId2"><a:extLst><a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}"><asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId3"/></a:ext></a:extLst></a:blip><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`;
+  return packPresentation(pic,[['image','../media/diagram.png'],['image','../media/diagram.svg']],[['ppt/media/diagram.png',fallback],['ppt/media/diagram.svg',text]]);
+}
+
+export function packPresentation(shapes,mediaRels=[],mediaParts=[]){
   return zip([
     ['[Content_Types].xml',contentTypes],
     ['_rels/.rels',rels(['officeDocument','ppt/presentation.xml'])],
@@ -66,8 +70,8 @@ export function diagramPptx({text,width,height},fallback,{name='Diagram'}={}){
     ['ppt/slideLayouts/slideLayout1.xml',`${XML}<p:sldLayout ${root} type="blank" preserve="1">${slideData('')}${mapping}</p:sldLayout>`],
     ['ppt/slideLayouts/_rels/slideLayout1.xml.rels',rels(['slideMaster','../slideMasters/slideMaster1.xml'])],
     ['ppt/theme/theme1.xml',theme],
-    ['ppt/slides/slide1.xml',`${XML}<p:sld ${root}>${slideData(pic)}${mapping}</p:sld>`],
-    ['ppt/slides/_rels/slide1.xml.rels',rels(['slideLayout','../slideLayouts/slideLayout1.xml'],['image','../media/diagram.png'],['image','../media/diagram.svg'])],
-    ['ppt/media/diagram.png',fallback],['ppt/media/diagram.svg',text]
+    ['ppt/slides/slide1.xml',`${XML}<p:sld ${root}>${slideData(shapes)}${mapping}</p:sld>`],
+    ['ppt/slides/_rels/slide1.xml.rels',rels(['slideLayout','../slideLayouts/slideLayout1.xml'],...mediaRels)],
+    ...mediaParts
   ]);
 }
