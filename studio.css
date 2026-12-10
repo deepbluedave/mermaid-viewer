@@ -543,3 +543,18 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .split-step-form input,.split-step-form select{width:100%;min-width:0;background:#0b1628;color:#e7f0fa;border:1px solid #58738d;border-radius:6px;padding:7px}
 .split-step-form fieldset{margin:0;padding:7px;border:1px solid #32465b;border-radius:6px}
 .split-step-form small{overflow-wrap:anywhere}
+
+/* Diagram documents are peers of the workspace, not a canvas overlay. */
+.diagram-tabs{display:flex;flex:0 0 38px;align-items:center;gap:5px;padding:3px 12px 0;background:#101a2b;border-bottom:1px solid #2a3b52}
+#diagram-tab-list{display:flex;gap:4px;align-self:stretch;min-width:0;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#536a87 transparent}
+.diagram-tab-item{display:flex;min-width:104px;max-width:248px;flex:0 0 auto;align-items:center;border:1px solid #2c3d54;border-bottom:0;border-radius:7px 7px 0 0;background:#111e31;color:#aabdd3}
+.diagram-tab-item[data-current=true]{background:#20344d;border-color:#53708d;box-shadow:inset 0 2px #38bdf8;color:#f1f7fd}
+.diagram-tab,.diagram-tab-close,.diagram-tab-add,.diagram-tab-open{border:0;background:transparent;color:inherit;min-height:27px}
+.diagram-tab{display:flex;align-items:center;gap:7px;min-width:0;flex:1;text-align:left;padding:4px 9px;font-size:12px;line-height:1.3}
+.diagram-tab-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.diagram-tab-dot:not([hidden]){display:block;flex:none;width:7px;height:7px;background:#fbbf24;border-radius:50%}
+.diagram-tab-close{margin:0 4px;padding:0 5px;font-size:17px;line-height:1;color:#b4c6da}
+.diagram-tab-add,.diagram-tab-open{width:28px;padding:0;flex:none;font-size:20px}
+.diagram-tab-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
+.diagram-tabs button:focus-visible{outline-offset:-2px}
+@media(max-width:850px){.source-panel{top:154px}.diagram-tabs{padding-left:8px;padding-right:8px}}

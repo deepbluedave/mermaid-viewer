@@ -48,3 +48,13 @@ test('document badges distinguish a gallery copy, Git and a writable local proje
   assert.equal(describeDocument({...info,connected:true},{kind:'git'}).source,'Local project');
   assert.equal(describeDocument(info,{kind:'git'},true).state,'Source draft pending');
 });
+
+test('workspace recovery enumerates earlier diagram slots without offering still-open slots',()=>{
+  const map=new Map(),storage={setItem:(k,v)=>map.set(k,v),getItem:k=>map.get(k),removeItem:k=>map.delete(k),get length(){return map.size;},key:i=>[...map.keys()][i]};
+  const root=createRecoveryStore(storage,'window'),current=createRecoveryStore(storage,'window.current'),previous=createRecoveryStore(storage,'window.previous'),other=createRecoveryStore(storage,'different');
+  current.write({content:'still open'});previous.write({content:'needs recovery'});other.write({content:'unrelated window'});
+  const recovered=root.find({ownOnly:true,exclude:['window.current']});
+  assert.equal(recovered.content,'needs recovery');assert.equal(root.owns(recovered,{scope:'window'}),true);root.remove(recovered);
+  assert.equal(root.find({ownOnly:true,exclude:['window.current']}),null);
+  assert.equal(current.find({ownOnly:true}).content,'still open');assert.equal(other.find({ownOnly:true}).content,'unrelated window');
+});

@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="route-audit.css?v=architecture-1">
   <title>Mermaid Diagram Studio</title>
   <link rel="stylesheet" href="compare.css?v=architecture-compare-1">
-  <link rel="stylesheet" href="studio.css?v=architecture-workbench-1">
+  <link rel="stylesheet" href="studio.css?v=diagram-tabs-1">
   <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
 </head>
 <body>
@@ -71,7 +71,12 @@
     <div class="tool-group font-tools"><label for="font-size">Text</label><input disabled id="font-size" type="number" min="10" max="48" step="1" value="13" aria-label="Diagram font size"><span>px</span></div>
     <button disabled id="btn-theme" class="theme-tools" aria-haspopup="dialog" aria-expanded="false">Theme · Clean</button>
   </div>
-  <main>
+  <div class="diagram-tabs" role="group" aria-label="Open diagrams">
+    <div id="diagram-tab-list" role="tablist" aria-label="Diagram tabs"></div>
+    <button disabled type="button" class="diagram-tab-add" id="btn-new-tab" title="New diagram tab" aria-label="New diagram tab">+</button>
+    <button disabled type="button" class="diagram-tab-open" id="btn-open-tab" title="Open file in a diagram tab" aria-label="Open file in a diagram tab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11V5h6l2 3h10v3m-18 0h19l-4 9H2l1-9Z"/></svg></button>
+  </div>
+  <main id="diagram-tab-panel" role="tabpanel">
     <aside id="source-panel" class="source-panel">
       <div id="hierarchy-content">
         <div class="panel-heading"><h2>Hierarchy</h2><span id="hierarchy-count"></span><button disabled id="btn-hide-hierarchy" class="panel-arrow" type="button" aria-controls="source-panel" aria-expanded="true" aria-label="Hide Hierarchy" title="Hide Hierarchy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button></div>
@@ -187,6 +192,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=architecture-workbench-1"></script>
+  <script type="module" src="./app.mjs?v=diagram-tabs-1"></script>
 </body>
 </html>

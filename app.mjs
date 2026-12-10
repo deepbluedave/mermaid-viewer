@@ -24,7 +24,7 @@ import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-labe
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=desktop-workflow-1';
+import {createProjectFiles} from './file-ui.mjs?v=diagram-tabs-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -49,7 +49,7 @@ let connectSource=null,hoverId=null,dropTarget=null,connectedPreview=null;
 let paletteStart=null,blockedPaletteClick=null,insertionPreset=null;
 let activeWaypoint=null,waypointEdge=null;
 let activeLabel=null;
-const collapsedZones=new Set();
+let collapsedZones=new Set();
 let inspectedId=null;
 let findPreviewRouter=null;
 function clearFindPreview(){
@@ -85,7 +85,7 @@ function openFind(invoker){
 }
 
 let panelsSuspended=false,hierarchyNeedsRefresh=false;
-const history=new History();
+let history=new History();
 let painter=null;
 function painterSource(){const id=selection.size===1?[...selection][0]:null;return model.nodes.find(node=>node.id===id);}
 function cancelPainter(){painter=null;}
@@ -833,7 +833,6 @@ function deleteSelected(){if(activeWaypoint&&selection.has(activeWaypoint.edgeId
 function undo(redo=false){if(reviewWorkspace||busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
 async function runAsync(message,fn,{forceSource=false,signal}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));if(signal?.aborted)throw new Error('GitHub import cancelled; no edits applied.');router.route(model);commit(before,message,{forceSource});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
 async function applySource(){flushPropertyEdit();const draft=editor.value;if(!draft.trim()){error(new Error('Enter a Mermaid flowchart, or choose New for an empty diagram.'));return;}let fresh=false;const applied=await runAsync('Source applied.',async()=>{const parsed=await importMermaid(draft,{layout:model.settings.layout}),ids=new Set(items(model).map(n=>n.id));fresh=!items(parsed).some(n=>ids.has(n.id));model=mergeSource(model,parsed);selection=new Set([...selection].filter(id=>object(model,id)));},{forceSource:true});if(applied&&fresh)fit();}
-function newDiagram(){if(busy||(editingControls&&!editingControls.beforeAction()))return;if(gesture)cancelGesture();flushPropertyEdit();const before=copy(model);model=emptyModel();selection.clear();activeWaypoint=null;activeLabel=null;waypointEdge=null;collapsedZones.clear();connectSource=null;hoverId=null;tool='select';commit(before,'New diagram. Add nodes and zones, or paste Mermaid.',{forceSource:true});syncSource(true);$('error-banner').hidden=true;viewport.focus();}
 async function loadExample(name){if(!name)return;try{const response=await fetch(`./diagrams/${name}.mmd`);if(!response.ok)throw new Error('The local example could not be loaded.');await files.load(new File([await response.text()],name+'.mmd',{type:'text/plain'}));}catch(e){error(e);}finally{$('example').value='';}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function saveProject(){return files.save();}
@@ -925,21 +924,23 @@ function setReviewWorkspace(enabled,{focus=true}={}){
     if(panelMedia.matches||busy||gesture||!editingControls?.beforeAction())return;
     flushPropertyEdit();cancelPainter();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool='select';
     reviewWorkspace={view:{...model.settings.view}};
-    document.documentElement.dataset.workspace='review';
   }else{
     if(gesture)cancelGesture();
     model.settings.view=reviewWorkspace.view;
     reviewWorkspace=null;
-    delete document.documentElement.dataset.workspace;
   }
+  syncReviewTabState(enabled);
+  safeDraw({reroute:false});
+  if(enabled)fit();
+  status(enabled?'Review workspace. Editing paused.':'Editing workspace restored.');
+  if(focus)$('btn-review-workspace').focus({preventScroll:true});
+}
+function syncReviewTabState(enabled){
+  if(enabled)document.documentElement.dataset.workspace='review';else delete document.documentElement.dataset.workspace;
   const button=$('btn-review-workspace');
   canvas.setAttribute('aria-label',enabled?'Diagram for review':'Editable diagram');
   button.textContent=enabled?'Back to Edit':'Review';
   button.title=enabled?'Restore the editing workspace':'Review the diagram without editing it';
-  safeDraw({reroute:false});
-  if(enabled)fit();
-  status(enabled?'Review workspace. Editing paused.':'Editing workspace restored.');
-  if(focus)button.focus({preventScroll:true});
 }
 $('btn-review-workspace').addEventListener('click',()=>setReviewWorkspace(!reviewWorkspace));
 panelMedia.addEventListener('change',()=>{if(panelMedia.matches&&reviewWorkspace)setReviewWorkspace(false,{focus:false});});
@@ -971,6 +972,7 @@ document.addEventListener('keydown',event=>{
   }
   if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();openFind();return;}
   const editing=textEditing(event.target);const mod=event.metaKey||event.ctrlKey;
+  if(event.target.closest?.('.diagram-tabs')&&!mod)return;
   if(reviewWorkspace){
     if(mod&&['s','v','z','y'].includes(event.key.toLowerCase()))event.preventDefault();
     if(event.target===viewport&&!mod){
@@ -1014,7 +1016,22 @@ files=createProjectFiles({
   sourceDraft:()=>sourceDirty?editor.value:null,
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
   prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,
-  clear:newDiagram,
+  reviewing:()=>Boolean(reviewWorkspace),
+  isPristine:()=>!reviewWorkspace&&!items(model).length&&!model.edges.length&&!history.past.length&&!history.future.length,
+  capture:()=>({model,selection,history,tool,collapsedZones,viewMode:reviewWorkspace,documentId,draft:sourceDirty?editor.value:null,lastPaste,pasteCount}),
+  activate(state,{clearError=true}={}){
+    tracePanel.close(false);routeAudit.close(false);cancelPainter();
+    connectSource=hoverId=dropTarget=activeWaypoint=waypointEdge=activeLabel=connectedPreview=splitPreview=insertionPreset=paletteStart=blockedPaletteClick=inspectedId=null;
+    spaceHeld=false;sourceDirty=false;routeAuditCache=null;drawnView='';
+    model=state?.model||emptyModel();selection=state?.selection||new Set();history=state?.history||new History();collapsedZones=state?.collapsedZones||new Set();tool=state?.tool||'select';
+    if(tool==='waypoint')tool='select';
+    reviewWorkspace=state?.viewMode||null;
+    if(reviewWorkspace&&panelMedia.matches){model.settings.view=reviewWorkspace.view;reviewWorkspace=null;}
+    documentId=state?.documentId||newSessionId();lastPaste=state?.lastPaste||'';pasteCount=state?.pasteCount||0;
+    syncReviewTabState(Boolean(reviewWorkspace));syncSource(true);
+    if(typeof state?.draft==='string'){editor.value=state.draft;sourceDirty=true;syncSource();}
+    if(clearError)$('error-banner').hidden=true;safeDraw();
+  },
   newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();routeAudit.close(false);},
   async load(text,project,{preserveLayout=false,signal}={}){
     const opened=await runAsync('File opened.',async()=>{

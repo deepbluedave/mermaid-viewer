@@ -68,10 +68,11 @@ export function createRecoveryStore(storage,tabId){
   return{
     write(record){storage.setItem(key,JSON.stringify({version:1,...record,time:Date.now()}));},
     clear(){storage.removeItem(key);},
-    owns(record){return (record.key||key)===key;},
-    find({ownOnly=false}={}){
-      const records=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(!k?.startsWith(PREFIX)||ownOnly&&k!==key)continue;try{const value=JSON.parse(storage.getItem(k));if(value?.version===1&&typeof value.content==='string')records.push({...value,key:k});}catch{/* Ignore a corrupt entry without breaking the editor. */}}
-      return records.sort((a,b)=>Number(b.key===key)-Number(a.key===key)||b.time-a.time)[0]||null;
+    owns(record,{scope}={}){return (record.key||key)===key||Boolean(scope&&record.key?.startsWith(PREFIX+scope+'.'));},
+    find({ownOnly=false,scope=tabId,exclude=[]}={}){
+      const hidden=new Set(exclude.map(id=>PREFIX+id)),own=k=>k===PREFIX+scope||k.startsWith(PREFIX+scope+'.');
+      const records=[];for(let i=0;i<storage.length;i++){const k=storage.key(i);if(!k?.startsWith(PREFIX)||hidden.has(k)||ownOnly&&!own(k))continue;try{const value=JSON.parse(storage.getItem(k));if(value?.version===1&&typeof value.content==='string')records.push({...value,key:k});}catch{/* Ignore a corrupt entry without breaking the editor. */}}
+      return records.sort((a,b)=>Number(own(b.key))-Number(own(a.key))||b.time-a.time)[0]||null;
     },
     remove(record){storage.removeItem(record.key||key);}
   };
