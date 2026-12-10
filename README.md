@@ -104,6 +104,8 @@ Use **Diagram → Theme**. Choose Clean, Blueprint, Botanical, or Paper. Each ca
 
 Themes set defaults. Each object's background and text color can be overridden independently in **Color** or **Properties**. **Theme** means the color follows the defaults; **Custom** means the object has an override. **Reset to theme** clears only that color. Changing a fill does not create a text override. Automatic text adjusts for readable contrast; explicit text colors remain your choice.
 
+To recolor the whole diagram, tick **Replace custom colors in this diagram**, then choose a theme card. This clears custom colors on nodes, zones and connections (including connection label colors), even when you choose the current theme. Normal theme selection keeps custom colors, and Undo restores them.
+
 A theme change is one Undo step. It changes no positions, sizes, routes, waypoints or label placements. Project JSON stores the optional `settings.theme` ID and explicit object color overrides. Older projects use Clean. Applying source preserves the theme and matching-ID overrides. New diagrams and newly opened Mermaid files start with Clean. SVG and PNG exports retain the theme; Mermaid source contains the structure.
 
 ## Source, saving, and exports

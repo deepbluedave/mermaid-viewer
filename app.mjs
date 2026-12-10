@@ -15,7 +15,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=parallel-label
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=editor-five-1';
+import {createEditingControls} from './controls.mjs?v=theme-override-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
 import {newSessionId} from './files.mjs?v=editor-five-1';
@@ -305,7 +305,17 @@ function executeControl(command,target,value){
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':{flushPropertyEdit();const panel=document.querySelector('.properties-panel');if(matchMedia('(max-width:850px)').matches){panel.hidden=false;panel.classList.toggle('is-open');}else panel.hidden=!panel.hidden;updateControls();break;}
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
-    case 'set-theme':if(themes.some(t=>t.id===value)&&value!==diagramTheme(model).id)changeAppearance(`${themes.find(t=>t.id===value).name} theme applied. Custom colors retained.`,()=>model.settings.theme=value);break;
+    case 'set-theme':case 'replace-theme-colors':{
+      const theme=themes.find(t=>t.id===value);if(!theme)break;
+      const replace=command==='replace-theme-colors';
+      const colors=replace?[...items(model),...model.edges].flatMap(object=>
+        ['backgroundColor','borderColor','color','fontColor','labelBackgroundColor'].filter(key=>object[key]!==undefined).map(key=>[object.id,key])):[];
+      if(theme.id===diagramTheme(model).id&&!colors.length)break;
+      changeAppearance(`${theme.name} theme applied. ${replace?'Custom colors replaced. Undo restores them.':'Custom colors retained.'}`,()=>{
+        model.settings.theme=theme.id;
+        for(const [id,key] of colors)delete object(model,id)[key];
+      });break;
+    }
     case 'reset-color':if(['backgroundColor','fontColor'].includes(value))changeAppearance('Theme color restored.',()=>delete object(model,id)[value]);break;
     case 'set-layout':mutate('Layout preference set. Use Auto layout to rearrange.',()=>model.settings.layout=value);break;
     case 'auto-layout':$('btn-layout').click();break;

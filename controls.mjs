@@ -183,10 +183,13 @@ export function createEditingControls(api) {
   }
   function themePicker(target,anchor,invoker){
     show('theme',target,anchor,invoker,'Diagram theme');
-    const hint=document.createElement('p');hint.className='small-note';hint.textContent='Set default colors. Custom colors stay in place.';overlay.append(hint);
+    const hint=document.createElement('p');hint.className='small-note';hint.textContent='Choose a theme. Custom colors stay unless you choose to replace them.';overlay.append(hint);
+    const mode=document.createElement('label');mode.className='theme-replace-option';
+    const replace=document.createElement('input');replace.type='checkbox';replace.id='theme-replace-colors';
+    mode.append(replace,document.createTextNode('Replace custom colors in this diagram'));overlay.append(mode);
     const cards=document.createElement('div');cards.className='theme-cards';cards.setAttribute('role','group');cards.setAttribute('aria-label','Themes');
     for(const theme of themes){
-      const card=button('',()=>api.execute('set-theme',target,theme.id));card.className='theme-card';card.dataset.theme=theme.id;card.setAttribute('aria-label',`${theme.name} · ${theme.description}`);
+      const card=button('',()=>{const overwrite=replace.checked;api.execute(overwrite?'replace-theme-colors':'set-theme',target,theme.id);if(overwrite)replace.checked=false;});card.className='theme-card';card.dataset.theme=theme.id;card.setAttribute('aria-label',`${theme.name} · ${theme.description}`);
       const preview=svgElement('svg',{viewBox:'0 0 220 86','aria-hidden':'true','font-family':'system-ui, sans-serif','font-weight':400});
       preview.append(svgElement('rect',{width:220,height:86,fill:'#f8fafc',rx:5}));
       for(let i=0;i<3;i++){
