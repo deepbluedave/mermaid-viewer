@@ -64,6 +64,9 @@ function shapeTextCandidates(node,fontSize,requestedWidth) {
   const candidates=new Map();for(const width of widths){const lines=wrapObjectText(node,Math.max(fontSize,width),fontSize);candidates.set(lines.join('\n'),{lines,textW:Math.max(0,...lines.map(line=>measure(line))),textH:lines.length*Math.ceil(fontSize*1.35)});}
   return[...candidates.values()];
 }
+// Icon nodes do not have a full-width visible body. Keep a small safety
+// inset around the glyph and caption rather than the rectangle's 120-unit floor.
+const iconContentWidth=(node,textW)=>Math.max((node.iconSize||48)+8,textW+32);
 export function nodeMetrics(node,fontSize=13) {
   if(node.container){const width=Math.max(minimumTitleWidth(node,fontSize),node.width,node.manualSize?.width||0),height=Math.max(100,node.height,node.manualSize?.height||0),n={...node,width,height};if(node.shape==='circle')n.width=n.height=Math.max(width,height);return{...containerTitleMetrics(n,fontSize),width:n.width,height:n.height};}
   const manual=node.manualSize,lineHeight=Math.ceil(fontSize*1.35);
@@ -76,7 +79,7 @@ export function nodeMetrics(node,fontSize=13) {
     const fits=candidates.filter(c=>c.growth<=1+1e-7),narrow=node.shape==='diamond'?candidates.filter(c=>c.width<=w+1e-7):[],options=narrow.length?narrow:candidates,best=(fits.length?fits.sort((a,b)=>a.lines.length-b.lines.length||a.growth-b.growth):options.sort((a,b)=>a.growth-b.growth||a.lines.length-b.lines.length))[0];return{lines:best.lines,lineHeight,width:best.width,height:best.height};
   }
   const lines=node.textFormat==='markdown'?wrapObjectText(node,manual?Math.max(48,manual.width-32):fontSize*14,fontSize):manual?wrapText(displayText(node),Math.max(48,manual.width-32),fontSize):labelLines(displayText(node)),textW=Math.max(0,...lines.map(l=>objectTextWidth(node,l,fontSize))),textH=lines.length*lineHeight;
-  if(node.shape==='icon'){const size=node.iconSize||48;return{lines,lineHeight,width:Math.max(120,textW+32,size+24,manual?.width||0),height:Math.max(size+24+textH,manual?.height||0)};}
+  if(node.shape==='icon'){const size=node.iconSize||48;return{lines,lineHeight,width:Math.max(iconContentWidth(node,textW),manual?.width||0),height:Math.max(size+24+textH,manual?.height||0)};}
   const w=Math.max(120,textW+32),h=Math.max(54,textH+28);let width=w,height=h;
   if(node.shape==='circle')width=height=Math.hypot(w,h)+12;
   else if(node.shape==='diamond'){width=w*2;height=h*2;}
@@ -149,7 +152,7 @@ export function ensureLabelFit(model){
   for(const node of model.nodes){
     const metrics=nodeMetrics(node,diagramFontSize(model));
     const textW=Math.max(0,...metrics.lines.map(line=>textWidth(line,diagramFontSize(model)))),textH=metrics.lines.length*metrics.lineHeight;
-    const fits=node.container?textW+32<=node.width*(1-2*insetRatio(node))+1e-7:node.shape==='circle'?Math.hypot(textW+24,textH+24)+8<=Math.min(node.width,node.height)+1e-7:node.shape==='diamond'?(textW+24)/node.width+(textH+20)/node.height<=.94+1e-7:textW+32<=node.width+1e-7&&textH+28+(node.shape==='cylinder'?16:0)<=node.height+1e-7;
+    const fits=node.container?textW+32<=node.width*(1-2*insetRatio(node))+1e-7:node.shape==='circle'?Math.hypot(textW+24,textH+24)+8<=Math.min(node.width,node.height)+1e-7:node.shape==='diamond'?(textW+24)/node.width+(textH+20)/node.height<=.94+1e-7:(node.shape==='icon'?iconContentWidth(node,textW):textW+32)<=node.width+1e-7&&textH+28+(node.shape==='cylinder'?16:0)<=node.height+1e-7;
     if(fits)continue;
     const width=Math.max(node.width,metrics.width),height=Math.max(node.height,metrics.height),diameter=Math.max(width,height);
     const nextWidth=node.shape==='circle'?diameter:width,nextHeight=node.shape==='circle'?diameter:height;

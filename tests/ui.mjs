@@ -357,6 +357,21 @@ await test('toolbar order and paired file controls preserve menu parents and sho
  await polishFixture();const tools=[...doc.querySelectorAll('.wide-tools [data-tool]')].map(b=>b.dataset.tool);assert(tools.join(',')==='select,pan,node,zone,connect','requested tool order');assert($('btn-open').closest('.file-toolbar')===$('btn-save').closest('.file-toolbar'),'Open and Save paired');click('btn-project-menu');menuCommand('export');const parent=$('editing-overlay'),child=$('editing-flyout');assert(!parent.hidden&&parent.querySelector('[data-command=open]')&&child.querySelector('[data-command=export-svg]'),'Export flies out beside File');const p=parent.getBoundingClientRect(),c=child.getBoundingClientRect();assert(c.left>=p.right||c.right<=p.left,'desktop flyout beside parent');key('Escape');assert(!parent.hidden&&!$('editing-flyout')&&doc.activeElement.dataset.command==='export','Escape closes just flyout');key('Escape');
  hitNode('A');click('btn-selection-more');menuCommand('shape');assert(!$('editing-overlay').hidden&&$('editing-flyout'),'Shape preserves object menu');const previews=[...doc.querySelectorAll('#editing-flyout .menu-shape-preview')];assert(previews.length===13&&previews.every(p=>p.getAttribute('aria-hidden')==='true'),'all decorative shape previews');chooseMenu('set-shape','Database cylinder');assert((await saved()).nodes[0].shape==='cylinder','preview choice changes shape');assert($('editing-overlay').hidden&&!$('editing-flyout'),'choice closes both panels');click('btn-undo');assert((await saved()).nodes[0].shape==='rectangle','one Undo restores shape');
 });
+await test('Fit to label lets existing AWS icons sit closer without changing saved layout until requested',async()=>{
+ await newForTest();const m=await saved();
+ m.nodes=[{...rect('A',100,100),shape:'icon',icon:'logos:aws-ec2',iconForm:'none',label:'EC2',height:90},{...rect('B',340,100),shape:'icon',icon:'logos:aws-ec2',iconForm:'none',label:'EC2',height:90}];
+ await openFixture(m);let before=await saved();assert(before.nodes.every(n=>n.width===120),'existing geometry retained');
+ for(const id of ['A','B']){
+   const n=doc.querySelector('.diagram-node[data-object-id="'+id+'"] .node-hit'),b=n.getBoundingClientRect();
+   pointer('pointerdown',b.x+b.width/2,b.y+b.height/2,n);pointer('pointerup',b.x+b.width/2,b.y+b.height/2,viewport);
+   click('btn-fit-label');
+ }
+ const after=await saved();assert(after.nodes.every(n=>n.width<80),'both icons fit their visible content');
+ for(let i=0;i<28;i++)key('ArrowLeft');
+ const packed=await saved(),[a,b]=packed.nodes;assert(Math.abs(b.x-a.x-a.width-24)<.01,'keyboard movement retains collision clearance');
+ await newForTest();await openFixture(packed);assert((await saved()).nodes.every((n,i)=>n.x===packed.nodes[i].x&&n.width===packed.nodes[i].width),'reopen preserves the compact positions');
+});
+
 out.dataset.complete='true';out.dataset.passed=String(results.every(r=>r.pass));out.textContent=JSON.stringify({passed:results.filter(r=>r.pass).length,total:results.length,results},null,2);
 
 // Leave no unsaved harness recovery record after this test run.

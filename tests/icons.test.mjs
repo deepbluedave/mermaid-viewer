@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {iconPacks,loadIconPack,ensureIconPacks,iconData,iconBody,iconCatalog,searchIcons,mermaidIconPacks,needsIconPack} from '../icons.mjs?v=editor-five-1';
-import {emptyModel,validateModel,toMermaid} from '../core.mjs?v=editor-five-1';
+import {emptyModel,validateModel,toMermaid,ensureLabelFit,resizeNode,moveSelection,NODE_GAP,nodeMetrics} from '../core.mjs?v=editor-five-1';
 
 const root=new URL('../',import.meta.url),calls=[];
 globalThis.fetch=async url=>{assert.equal(url.protocol,'file:');assert(url.pathname.startsWith(new URL('vendor/icons/',root).pathname));calls.push(url.pathname);return new Response(await readFile(url),{headers:{'Content-Type':'application/json'}});};
@@ -23,3 +23,25 @@ test('search spans packs, uses multiple words and aliases, and filters a single 
 test('pagination reaches every icon and initial browsing offers useful icons across all packs',async()=>{const catalog=await iconCatalog(),first=searchIcons(catalog,'','',0,96),second=searchIcons(catalog,'','',96,96);assert.equal(first.total,catalog.reduce((sum,p)=>sum+p.names.length,0));for(const pack of iconPacks)assert(first.items.some(i=>i.reference.startsWith(pack.prefix+':')));assert(!first.items.some(a=>second.items.some(b=>a.reference===b.reference)));assert.equal(searchIcons(catalog,'','logos',0,5000).items.length,catalog.find(p=>p.prefix==='logos').count);});
 test('Mermaid uses the same seven local packs and loaders',async()=>{const registrations=mermaidIconPacks();assert.equal(registrations.length,7);assert(registrations.find(p=>p.name==='studio').icons);for(const entry of registrations.filter(p=>p.loader))assert.equal((await entry.loader()).prefix,entry.name);});
 test('standard numeric icon names save, export and retain portable fallbacks',()=>{const model=emptyModel();model.nodes.push({id:'Brand',shape:'icon',icon:'logos:500px',label:'Brand',x:0,y:0,width:150,height:100,parentId:null});validateModel(model);const native=toMermaid(model),portable=toMermaid(model,{portable:true});assert(native.includes('icon: "logos:500px"'));assert(!portable.includes('@{'));assert(portable.includes('Brand["Brand"]'));assert(portable.includes('"icon":"logos:500px"'));});
+
+const iconNode=(id,label,x=0,extra={})=>({id,label,x,y:0,width:120,height:90,parentId:null,shape:'icon',icon:'logos:aws-ec2',...extra});
+test('AWS glyph nodes close the invisible horizontal gap without changing rectangle clearance',()=>{
+ const model=emptyModel(),a=iconNode('A','EC2'),b=iconNode('B','S3',300);
+ model.nodes=[a,b];resizeNode(a);resizeNode(b);
+ assert.equal(a.width,56);assert.equal(b.width,56);
+ moveSelection(model,new Set(['B']),-230,0,{spacing:true});
+ assert.ok(Math.abs(b.x-a.x-a.width-NODE_GAP)<.001);
+ assert.ok(Math.abs((b.x+b.width/2-24)-(a.x+a.width/2+24)-32)<.001);
+ const rect={...a,shape:'rectangle'};assert.equal(nodeMetrics(rect).width,120);
+});
+test('compact icons respect captions, large glyphs and saved geometry',()=>{
+ const model=emptyModel(),short=iconNode('A','EC2'),long=iconNode('B','Elastic Load Balancer'),large=iconNode('C','S3',400,{iconSize:104}),legacy=iconNode('D','EC2',600),manual=iconNode('E','S3',820,{manualSize:{width:160,height:110}});
+ model.nodes=[short,long,large,legacy,manual];
+ for(const n of [short,long,large,manual])resizeNode(n);
+ assert.ok(long.width>short.width);assert.equal(large.width,112);
+ assert.equal(manual.width,160);
+ const saved=structuredClone(model);
+ ensureLabelFit(model);assert.deepEqual(model,saved,'reopen keeps compact and deliberately wide nodes');
+ legacy.iconSize=148;ensureLabelFit(model);
+ assert.equal(legacy.width,156);assert.equal(legacy.height,190);
+});
