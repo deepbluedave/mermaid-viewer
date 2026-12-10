@@ -1,7 +1,8 @@
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=editor-five-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=editor-five-1';
+import {registerWebMCP} from './webmcp.mjs?v=gallery-1';
+import {createExampleGallery} from './examples-ui.mjs?v=gallery-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=editor-five-1';
@@ -15,7 +16,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=parallel-label
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=editable-slide-1';
+import {createEditingControls} from './controls.mjs?v=gallery-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=compact-save-3';
 import {newSessionId} from './files.mjs?v=editor-five-1';
@@ -292,6 +293,7 @@ function executeControl(command,target,value){
     case 'new':files.newDiagram();break;
     case 'open':files.open();break;
     case 'open-github':files.showGitHub();break;
+    case 'examples':showExamples($('btn-examples'));break;
     case 'save':saveProject();break;
     case 'save-as':files.save(true);break;
     case 'download-copy':files.downloadCopy();break;
@@ -717,7 +719,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel'))return;
+  if(examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel'))return;
   if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();openFind();return;}
   const editing=textEditing(event.target);const mod=event.metaKey||event.ctrlKey;
   if(mod&&event.key.toLowerCase()==='s'){event.preventDefault();saveProject();return;}
@@ -744,6 +746,10 @@ new ResizeObserver(()=>updateView()).observe(viewport);
 let propertyTextWidth=0;
 new ResizeObserver(()=>{const width=properties.getBoundingClientRect().width;if(width!==propertyTextWidth){propertyTextWidth=width;fitPropertyText();}}).observe(properties);
 
+const examplesDialog=$('examples-dialog');
+const exampleGallery=createExampleGallery({dialog:examplesDialog,openCopy:async file=>{if(await files.load(file,null,{remote:true}))fit();}});
+function showExamples(invoker){if(!files.dialogOpen()&&prepareFileAction())exampleGallery.show(invoker);}
+$('btn-examples').addEventListener('click',event=>showExamples(event.currentTarget));
 function prepareFileAction(){if(busy||gesture||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();try{validateModel(model);return true;}catch(e){error(e);return false;}}
 files=createProjectFiles({
   snapshot:()=>controlEdit?.before||gesture?.before||model,
@@ -762,7 +768,7 @@ files=createProjectFiles({
   }
 });
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !textEditing(target)&&!busy&&!gesture&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -800,7 +806,7 @@ editingControls=createEditingControls({
 function agentState(){
  const f=files.state();return{model,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
- blocked:findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){

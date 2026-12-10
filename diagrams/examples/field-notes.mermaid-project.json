@@ -1,0 +1,273 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**FIELD NOTES BOUNDARY**\nWhere private data can travel",
+      "x": 24,
+      "y": 22,
+      "width": 1290,
+      "height": 91,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#153149",
+      "fontColor": "#ffffff",
+      "borderColor": "#153149",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Notebook",
+      "label": "**Research notebook**\nInterview notes",
+      "x": 62,
+      "y": 266,
+      "width": 222,
+      "height": 92,
+      "shape": "document",
+      "parentId": "Private",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#23618a",
+      "borderWidth": 1.5,
+      "notes": "The example uses fictional research. Keep identifying information inside this boundary.",
+      "attributes": [
+        {
+          "name": "Handling",
+          "value": "Restricted"
+        },
+        {
+          "name": "Owner",
+          "value": "Field team"
+        }
+      ]
+    },
+    {
+      "id": "Check",
+      "label": "**Safe to share?**\nReview identifiers",
+      "x": 503,
+      "y": 232,
+      "width": 295,
+      "height": 156,
+      "shape": "diamond",
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#fff0df",
+      "fontColor": "#153149",
+      "borderColor": "#a14e35",
+      "borderWidth": 1.5,
+      "notes": "Look for direct identifiers and identifying combinations. A reviewer makes the decision.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Privacy reviewer"
+        },
+        {
+          "name": "Handling",
+          "value": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "Hold",
+      "label": "**Back for revision**\nRemove identifying detail",
+      "x": 504,
+      "y": 474,
+      "width": 295,
+      "height": 85,
+      "shape": "document",
+      "parentId": "Review",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#a14e35",
+      "borderWidth": 1.5,
+      "notes": "A hold is not a release. Keep the originals protected.",
+      "attributes": [
+        {
+          "name": "Handling",
+          "value": "Restricted"
+        }
+      ]
+    },
+    {
+      "id": "Abstract",
+      "label": "**Public summary**\nShare aggregate findings",
+      "x": 980,
+      "y": 266,
+      "width": 261,
+      "height": 92,
+      "shape": "document",
+      "parentId": "Public",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#19745e",
+      "borderWidth": 1.5,
+      "notes": "This summary is cleared to leave the restricted area. The raw record stays in its approved location.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Research editor"
+        },
+        {
+          "name": "Handling",
+          "value": "Public"
+        }
+      ]
+    },
+    {
+      "id": "Audit",
+      "label": "**Record the decision**\nWho reviewed it and when",
+      "x": 980,
+      "y": 474,
+      "width": 261,
+      "height": 85,
+      "shape": "cylinder",
+      "parentId": "Public",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#23618a",
+      "borderWidth": 1.5,
+      "notes": "Keep only the audit fields approved for this record.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Research editor"
+        },
+        {
+          "name": "Handling",
+          "value": "Internal"
+        }
+      ]
+    },
+    {
+      "id": "Lesson",
+      "label": "**Design rule**\nZones show who can see what.",
+      "x": 24,
+      "y": 632,
+      "width": 1290,
+      "height": 106,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#153149",
+      "fontColor": "#ffffff",
+      "borderColor": "#153149",
+      "borderWidth": 1.5
+    }
+  ],
+  "zones": [
+    {
+      "id": "Private",
+      "label": "01  /  PRIVATE RECORD",
+      "x": 24,
+      "y": 145,
+      "width": 345,
+      "height": 453,
+      "parentId": null,
+      "backgroundColor": "#eaf1f9",
+      "borderColor": "#23618a",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Review",
+      "label": "02  /  REVIEW BEFORE SHARING",
+      "x": 405,
+      "y": 145,
+      "width": 486,
+      "height": 453,
+      "parentId": null,
+      "backgroundColor": "#fff2e5",
+      "borderColor": "#a14e35",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Public",
+      "label": "03  /  APPROVED RELEASE",
+      "x": 927,
+      "y": 145,
+      "width": 387,
+      "height": 453,
+      "parentId": null,
+      "backgroundColor": "#e7f4eb",
+      "borderColor": "#19745e",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    }
+  ],
+  "edges": [
+    {
+      "id": "Request",
+      "source": "Notebook",
+      "target": "Check",
+      "label": "Request review",
+      "color": "#23618a",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 2.4
+    },
+    {
+      "id": "Allowed",
+      "source": "Check",
+      "target": "Abstract",
+      "label": "Approved",
+      "color": "#19745e",
+      "labelBackgroundColor": "#ffffff",
+      "style": "thick",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "borderWidth": 3.2
+    },
+    {
+      "id": "Return",
+      "source": "Check",
+      "target": "Hold",
+      "label": "Hold",
+      "color": "#a14e35",
+      "labelBackgroundColor": "#ffffff",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "borderWidth": 2.4
+    },
+    {
+      "id": "Log",
+      "source": "Abstract",
+      "target": "Audit",
+      "label": "Log the review",
+      "color": "#23618a",
+      "labelBackgroundColor": "#ffffff",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "borderWidth": 2.4
+    }
+  ],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 20,
+      "y": 20,
+      "scale": 0.7
+    },
+    "theme": "paper"
+  }
+}

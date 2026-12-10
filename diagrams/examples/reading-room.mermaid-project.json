@@ -1,0 +1,325 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**THE READING ROOM**\nCompare three access plans",
+      "x": 24,
+      "y": 22,
+      "width": 1290,
+      "height": 91,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#153149",
+      "fontColor": "#ffffff",
+      "borderColor": "#153149",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "AppointmentCard0",
+      "label": "**Staffed visits**\nOne booking at a time",
+      "x": 46,
+      "y": 201,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Appointment",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#55718f",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Appointment"
+        },
+        {
+          "name": "Criterion",
+          "value": "Offer"
+        }
+      ]
+    },
+    {
+      "id": "AppointmentCard1",
+      "label": "**Good fit if**\nRequests are infrequent",
+      "x": 46,
+      "y": 319,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Appointment",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#55718f",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Appointment"
+        },
+        {
+          "name": "Criterion",
+          "value": "Fit"
+        }
+      ]
+    },
+    {
+      "id": "AppointmentCard2",
+      "label": "**Trade-off**\nSlow access at busy times",
+      "x": 46,
+      "y": 437,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Appointment",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#55718f",
+      "borderWidth": 1.5,
+      "notes": "Discuss this trade-off before deciding. These options are fictional.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Appointment"
+        },
+        {
+          "name": "Criterion",
+          "value": "Trade-off"
+        }
+      ]
+    },
+    {
+      "id": "OpenHoursCard0",
+      "label": "**Weekly drop-in**\nShared supervision",
+      "x": 487,
+      "y": 201,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "OpenHours",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#aa6525",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "OpenHours"
+        },
+        {
+          "name": "Criterion",
+          "value": "Offer"
+        }
+      ]
+    },
+    {
+      "id": "OpenHoursCard1",
+      "label": "**Good fit if**\nVolunteers can staff it",
+      "x": 487,
+      "y": 319,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "OpenHours",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#aa6525",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "OpenHours"
+        },
+        {
+          "name": "Criterion",
+          "value": "Fit"
+        }
+      ]
+    },
+    {
+      "id": "OpenHoursCard2",
+      "label": "**Trade-off**\nTrips may be wasted",
+      "x": 487,
+      "y": 437,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "OpenHours",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#aa6525",
+      "borderWidth": 1.5,
+      "notes": "Discuss this trade-off before deciding. These options are fictional.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "OpenHours"
+        },
+        {
+          "name": "Criterion",
+          "value": "Trade-off"
+        }
+      ]
+    },
+    {
+      "id": "OnlineCard0",
+      "label": "**Browse before visiting**\nDigitise the catalogue",
+      "x": 928,
+      "y": 201,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Online",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#21745f",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Online"
+        },
+        {
+          "name": "Criterion",
+          "value": "Offer"
+        }
+      ]
+    },
+    {
+      "id": "OnlineCard1",
+      "label": "**Good fit if**\nVisitors travel from afar",
+      "x": 928,
+      "y": 319,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Online",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#21745f",
+      "borderWidth": 1.5,
+      "notes": "Give each option the same criterion and visual weight.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Online"
+        },
+        {
+          "name": "Criterion",
+          "value": "Fit"
+        }
+      ]
+    },
+    {
+      "id": "OnlineCard2",
+      "label": "**Trade-off**\nSome material stays offline",
+      "x": 928,
+      "y": 437,
+      "width": 364,
+      "height": 74,
+      "shape": "rounded",
+      "parentId": "Online",
+      "textFormat": "markdown",
+      "backgroundColor": "#ffffff",
+      "fontColor": "#153149",
+      "borderColor": "#21745f",
+      "borderWidth": 1.5,
+      "notes": "Discuss this trade-off before deciding. These options are fictional.",
+      "attributes": [
+        {
+          "name": "Option",
+          "value": "Online"
+        },
+        {
+          "name": "Criterion",
+          "value": "Trade-off"
+        }
+      ]
+    },
+    {
+      "id": "Choice",
+      "label": "**Suggested pilot**\nPublish the index first.\nKeep staffed visits.",
+      "x": 24,
+      "y": 578,
+      "width": 1290,
+      "height": 108,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#153149",
+      "fontColor": "#ffffff",
+      "borderColor": "#153149",
+      "borderWidth": 1.5,
+      "notes": "This is an illustrative recommendation, not a claim that the archive has chosen it."
+    }
+  ],
+  "zones": [
+    {
+      "id": "Appointment",
+      "label": "01  /  APPOINTMENTS",
+      "x": 24,
+      "y": 145,
+      "width": 408,
+      "height": 397,
+      "parentId": null,
+      "backgroundColor": "#edf1f8",
+      "borderColor": "#55718f",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "OpenHours",
+      "label": "02  /  OPEN HOURS",
+      "x": 465,
+      "y": 145,
+      "width": 408,
+      "height": 397,
+      "parentId": null,
+      "backgroundColor": "#fff2de",
+      "borderColor": "#aa6525",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    },
+    {
+      "id": "Online",
+      "label": "03  /  DIGITAL INDEX",
+      "x": 906,
+      "y": 145,
+      "width": 408,
+      "height": 397,
+      "parentId": null,
+      "backgroundColor": "#e4f5ed",
+      "borderColor": "#21745f",
+      "borderWidth": 1.5,
+      "borderStyle": "solid"
+    }
+  ],
+  "edges": [],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 20,
+      "y": 20,
+      "scale": 0.7
+    },
+    "theme": "botanical"
+  }
+}

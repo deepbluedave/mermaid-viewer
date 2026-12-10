@@ -1,0 +1,586 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**S T O R M W A T C H**\nFrom sensor to responder",
+      "x": 24,
+      "y": 22,
+      "width": 1697,
+      "height": 108,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#122f48",
+      "fontColor": "#ffffff",
+      "borderColor": "#122f48",
+      "borderWidth": 1.6,
+      "description": "Illustrative design for a fictional community flood-warning network.",
+      "notes": "Read left to right. Teal = verified incident, amber dashes = retry, blue = telemetry or audit. This is a fictional demonstration, not an operational warning design.",
+      "attributes": [
+        {
+          "name": "Type",
+          "value": "Diagram Studio feature showcase"
+        },
+        {
+          "name": "Audience",
+          "value": "Volunteer flood response team"
+        }
+      ]
+    },
+    {
+      "id": "Mast",
+      "label": "**Hilltop mast**\nRainfall + river level",
+      "x": 68,
+      "y": 288,
+      "width": 190,
+      "height": 127,
+      "shape": "icon",
+      "parentId": "Field",
+      "textFormat": "markdown",
+      "backgroundColor": "#f7fcff",
+      "fontColor": "#17304a",
+      "borderColor": "#23678b",
+      "borderWidth": 1.6,
+      "icon": "studio:cloud",
+      "iconSize": 48,
+      "iconForm": "rounded",
+      "iconPosition": "top",
+      "description": "Samples rainfall and river height before transmitting over a low-power radio link.",
+      "notes": "A distinct battery status feed allows a low-power station to be serviced without treating it as a water-level alert.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Field team"
+        },
+        {
+          "name": "Telemetry",
+          "value": "Rainfall and river height"
+        },
+        {
+          "name": "Power",
+          "value": "Solar and backup battery"
+        }
+      ]
+    },
+    {
+      "id": "Logger",
+      "label": "**Local buffer**\nHolds unsent samples",
+      "x": 68,
+      "y": 520,
+      "width": 190,
+      "height": 76,
+      "shape": "cylinder",
+      "parentId": "Field",
+      "textFormat": "markdown",
+      "backgroundColor": "#f7fcff",
+      "fontColor": "#17304a",
+      "borderColor": "#23678b",
+      "borderWidth": 1.6,
+      "notes": "Queued samples keep their original timestamps. Replay does not turn a historical sample into a current alert.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Field team"
+        },
+        {
+          "name": "Mode",
+          "value": "Store and forward"
+        }
+      ]
+    },
+    {
+      "id": "Relay",
+      "label": "**Radio relay**\nStation packets",
+      "x": 433,
+      "y": 288,
+      "width": 195,
+      "height": 127,
+      "shape": "icon",
+      "parentId": "Control",
+      "textFormat": "markdown",
+      "backgroundColor": "#f7fcff",
+      "fontColor": "#17304a",
+      "borderColor": "#23678b",
+      "borderWidth": 1.6,
+      "icon": "studio:server",
+      "iconSize": 48,
+      "iconForm": "rounded",
+      "iconPosition": "top",
+      "description": "Separates weather readings from the battery health messages.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Duty engineer"
+        },
+        {
+          "name": "Protocol",
+          "value": "Low-power radio"
+        },
+        {
+          "name": "Path",
+          "value": "Telemetry"
+        }
+      ]
+    },
+    {
+      "id": "Gate",
+      "label": "**Signal verified?**\nFresh + corroborated",
+      "x": 752,
+      "y": 270,
+      "width": 261,
+      "height": 161,
+      "shape": "diamond",
+      "parentId": "Control",
+      "textFormat": "markdown",
+      "backgroundColor": "#e1f7ed",
+      "fontColor": "#17304a",
+      "borderColor": "#177762",
+      "borderWidth": 1.6,
+      "description": "Checks whether a fresh sample is consistent with the other station readings.",
+      "notes": "The verified path is the only one that can create an incident. A weak signal goes to manual review.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Duty engineer"
+        },
+        {
+          "name": "Decision",
+          "value": "Freshness and corroboration"
+        },
+        {
+          "name": "OnFailure",
+          "value": "Manual review, then retry"
+        }
+      ]
+    },
+    {
+      "id": "Review",
+      "label": "**Manual review**\nHold unconfirmed data",
+      "x": 749,
+      "y": 534,
+      "width": 245,
+      "height": 81,
+      "shape": "document",
+      "parentId": "Control",
+      "textFormat": "markdown",
+      "backgroundColor": "#fff3dd",
+      "fontColor": "#623818",
+      "borderColor": "#a45120",
+      "borderWidth": 1.6,
+      "description": "An operator examines inconsistent or incomplete readings before requesting another sample.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Duty engineer"
+        },
+        {
+          "name": "Path",
+          "value": "Retry"
+        },
+        {
+          "name": "Rule",
+          "value": "Do not publish an unverified alert"
+        }
+      ]
+    },
+    {
+      "id": "Dispatch",
+      "label": "**Flood desk**\nCreate the incident",
+      "x": 1266,
+      "y": 305,
+      "width": 153,
+      "height": 87,
+      "shape": "rounded",
+      "parentId": "Response",
+      "textFormat": "markdown",
+      "backgroundColor": "#effaf4",
+      "fontColor": "#17304a",
+      "borderColor": "#177762",
+      "borderWidth": 1.6,
+      "notes": "The flood desk records a verified reading and contacts the volunteer team.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Flood desk"
+        },
+        {
+          "name": "Path",
+          "value": "Verified alert"
+        }
+      ]
+    },
+    {
+      "id": "Volunteer",
+      "label": "**Riverside team**\nAcknowledge + check",
+      "x": 1520,
+      "y": 288,
+      "width": 174,
+      "height": 127,
+      "shape": "icon",
+      "parentId": "Response",
+      "textFormat": "markdown",
+      "backgroundColor": "#effaf4",
+      "fontColor": "#17304a",
+      "borderColor": "#177762",
+      "borderWidth": 1.6,
+      "icon": "studio:human",
+      "iconSize": 48,
+      "iconForm": "rounded",
+      "iconPosition": "top",
+      "description": "Volunteer responders acknowledge the incident and make an on-site assessment.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Riverside team"
+        },
+        {
+          "name": "Path",
+          "value": "Verified alert"
+        },
+        {
+          "name": "Action",
+          "value": "Acknowledge and inspect"
+        }
+      ]
+    },
+    {
+      "id": "Archive",
+      "label": "**Observation archive**\nIncident + acknowledgement",
+      "x": 1300,
+      "y": 525,
+      "width": 368,
+      "height": 78,
+      "shape": "cylinder",
+      "parentId": "Ops",
+      "textFormat": "markdown",
+      "backgroundColor": "#f7fcff",
+      "fontColor": "#17304a",
+      "borderColor": "#23678b",
+      "borderWidth": 1.6,
+      "description": "Stores readings and the response trail together so an incident can be reviewed later.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Flood desk"
+        },
+        {
+          "name": "Path",
+          "value": "Audit record"
+        }
+      ]
+    },
+    {
+      "id": "LegendA",
+      "label": "**TELEMETRY**   ·   Blue",
+      "x": 24,
+      "y": 687,
+      "width": 551,
+      "height": 54,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#e6f2f8",
+      "fontColor": "#23678b",
+      "borderColor": "#adc9d9",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "LegendB",
+      "label": "**HOLD + RETRY**   ·   Amber",
+      "x": 597,
+      "y": 687,
+      "width": 551,
+      "height": 54,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#fff3dd",
+      "fontColor": "#81471e",
+      "borderColor": "#dfbb90",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "LegendC",
+      "label": "**VERIFIED RESPONSE**   ·   Teal",
+      "x": 1170,
+      "y": 687,
+      "width": 551,
+      "height": 54,
+      "shape": "rounded",
+      "parentId": null,
+      "textFormat": "markdown",
+      "backgroundColor": "#e1f7ed",
+      "fontColor": "#126452",
+      "borderColor": "#a9d1bd",
+      "borderWidth": 1.6
+    }
+  ],
+  "zones": [
+    {
+      "id": "Field",
+      "label": "01  /  CAPTURE",
+      "x": 24,
+      "y": 166,
+      "width": 340,
+      "height": 495,
+      "parentId": null,
+      "backgroundColor": "#e6f2f8",
+      "borderColor": "#779eb6",
+      "borderStyle": "solid",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Control",
+      "label": "02  /  VERIFY",
+      "x": 400,
+      "y": 166,
+      "width": 654,
+      "height": 495,
+      "parentId": null,
+      "backgroundColor": "#e8f3f2",
+      "borderColor": "#79aaa6",
+      "borderStyle": "solid",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Response",
+      "label": "03  /  RESPOND",
+      "x": 1247,
+      "y": 166,
+      "width": 474,
+      "height": 495,
+      "parentId": null,
+      "backgroundColor": "#e6f3ec",
+      "borderColor": "#83a995",
+      "borderStyle": "solid",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Ops",
+      "label": "Operator detail",
+      "x": 1273,
+      "y": 460,
+      "width": 422,
+      "height": 173,
+      "parentId": "Response",
+      "backgroundColor": "#f3f7f3",
+      "borderColor": "#a2b9ae",
+      "borderStyle": "solid",
+      "borderWidth": 1.5
+    }
+  ],
+  "edges": [
+    {
+      "id": "Readings",
+      "source": "Mast",
+      "target": "Relay",
+      "label": "Readings",
+      "color": "#23678b",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2.4,
+      "waypoints": [
+        {
+          "x": 272,
+          "y": 430
+        },
+        {
+          "x": 394,
+          "y": 430
+        }
+      ]
+    },
+    {
+      "id": "Battery",
+      "source": "Mast",
+      "target": "Relay",
+      "label": "Battery status",
+      "color": "#23678b",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 1.9,
+      "waypoints": [
+        {
+          "x": 272,
+          "y": 345
+        },
+        {
+          "x": 394,
+          "y": 345
+        }
+      ]
+    },
+    {
+      "id": "Check",
+      "source": "Relay",
+      "target": "Gate",
+      "label": "Validate",
+      "color": "#23678b",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2.4,
+      "labelPosition": {
+        "fraction": 0.8,
+        "offsetAlong": 0,
+        "offsetNormal": -21
+      }
+    },
+    {
+      "id": "Verified",
+      "source": "Gate",
+      "target": "Dispatch",
+      "label": "Verified",
+      "color": "#177762",
+      "style": "thick",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 3.3,
+      "labelPosition": {
+        "fraction": 0.52,
+        "offsetAlong": 0,
+        "offsetNormal": -24
+      }
+    },
+    {
+      "id": "Task",
+      "source": "Dispatch",
+      "target": "Volunteer",
+      "label": "Alert",
+      "color": "#177762",
+      "style": "thick",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 3.3
+    },
+    {
+      "id": "Hold",
+      "source": "Gate",
+      "target": "Review",
+      "label": "Uncertain",
+      "color": "#a45120",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2.4
+    },
+    {
+      "id": "Retry",
+      "source": "Review",
+      "target": "Relay",
+      "label": "Retry sample",
+      "color": "#a45120",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "south",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2.4,
+      "waypoints": [
+        {
+          "x": 553,
+          "y": 573
+        }
+      ]
+    },
+    {
+      "id": "Buffer",
+      "source": "Mast",
+      "target": "Logger",
+      "label": "Buffer locally",
+      "color": "#23678b",
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2.4
+    },
+    {
+      "id": "Incident",
+      "source": "Dispatch",
+      "target": "Archive",
+      "label": "Log incident",
+      "color": "#23678b",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2,
+      "waypoints": [
+        {
+          "x": 1342,
+          "y": 510
+        }
+      ]
+    },
+    {
+      "id": "Ack",
+      "source": "Volunteer",
+      "target": "Archive",
+      "label": "Acknowledged",
+      "color": "#177762",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "fontColor": "#17304a",
+      "labelBackgroundColor": "#ffffff",
+      "borderWidth": 2,
+      "waypoints": [
+        {
+          "x": 1605,
+          "y": 510
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 24,
+      "y": 24,
+      "scale": 0.72
+    },
+    "theme": "blueprint"
+  }
+}

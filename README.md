@@ -105,6 +105,18 @@ Both PowerPoint entries under **File → Export** fit the diagram on one 16:9 sl
 - **PowerPoint – editable shapes** exports native shapes, grouped node parts, text boxes and editable freeform connection paths. Edit the labels and colors in PowerPoint. Paths are not attached to the nodes for automatic rerouting; complex curves and icons may be simplified.
 - **PowerPoint – exact picture** embeds one vector picture with a PNG fallback. Choose this to preserve the exact appearance.
 
+## Example designs for people and agents
+
+Click **Examples** in the header or use **File → Examples…**. The gallery explains how each layout supports a task. **Open example copy** opens a detached editable project and checks for unsaved work first. The bundled originals stay unchanged.
+
+| Purpose | Example | What to try |
+| --- | --- | --- |
+| Walk a process | [Stormwatch preview](diagrams/examples/stormwatch.svg) | Trace the verified path, then fold away operator detail. |
+| Explain a risk | [The Field Notes Boundary preview](diagrams/examples/field-notes.svg) | Find restricted records by attribute; export an editable slide. |
+| Compare options | [The Reading Room preview](diagrams/examples/reading-room.svg) | Reuse a card style or edit several cards at once. |
+
+In an agent-enabled WebMCP browser, call `explore_designs` before drafting. Omit `purpose` to see all examples, or pass `process`, `risk`, or `compare`. The tool returns visual previews, editable projects, design rationale, and exercises without changing the active diagram. No model or API key is needed to serve the catalogue.
+
 ## Edit a selection together
 
 Shift-select objects to see the settings they share in **Properties**. Nodes and zones can show their own descriptions together, and selected connections can share arrow and line styles. Common colors and line width can be changed across a selection; **Mixed** means the selected objects currently differ. Edits affect only the selected objects, one Undo step at a time.
@@ -225,7 +237,7 @@ real endpoints, expanded dimensions, positions and nested collapse settings. Sel
 a hidden item in Hierarchy expands its ancestors. Expand a group before adjusting a
 hidden node’s attachment order. JSON and clipboard copies retain all hidden content.
 
-On browsers that expose WebMCP, the editor registers five tools automatically:
+On browsers that expose WebMCP, the editor registers its tools automatically. Start with **explore_designs** for layout ideas and previews, or **get_diagram** for the current file:
 `get_diagram`, `edit_diagram`, `apply_mermaid`, `arrange_diagram`, `export_diagram`.
 An agent reads the current revision before editing. Batches commit as one Undo step;
 stale, invalid, cancelled and conflicting requests leave the project intact. Tools

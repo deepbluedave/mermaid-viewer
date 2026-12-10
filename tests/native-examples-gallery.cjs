@@ -1,0 +1,45 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
+(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--no-sandbox','--enable-features=WebMCPTesting','--enable-blink-features=WebMCP,WebMCPTesting']});
+ try{
+  const desktop=await b.newPage({viewport:{width:1400,height:900}});
+  const errors=[];desktop.on('pageerror',e=>errors.push(e.message));
+  await desktop.goto(base+'/viewer.html');
+  const tool=async(name,args={})=>desktop.evaluate(async({name,args})=>{const ctx=document.modelContext;
+   if(!ctx?.getTools)throw Error('Native WebMCP is unavailable');
+   const one=(await ctx.getTools()).find(t=>t.name===name);
+   if(!one)throw Error(name+' not registered');return JSON.parse(await ctx.executeTool(one,args));
+  },{name,args});
+  await desktop.waitForFunction(async()=>Boolean((await document.modelContext?.getTools?.())?.some(t=>t.name==='explore_designs')));
+  const fresh=await tool('get_diagram'),catalogue=await tool('explore_designs');
+  assert.equal(catalogue.examples.length,3);
+  assert.deepEqual(await tool('get_diagram'),fresh,'discovering the guide leaves the editor unchanged');
+  assert.equal((await tool('explore_designs',{purpose:'process'})).examples[0].title,'Stormwatch');
+  const choose=async name=>desktop.getByRole('button',{name:'Open example copy: '+name}).click();
+  await desktop.getByRole('button',{name:'Examples',exact:true}).click();
+  await desktop.waitForFunction(()=>[...document.querySelectorAll('#example-cards img')].every(el=>el.complete&&el.naturalWidth>0));
+  const labels=await desktop.locator('#example-cards h3').allTextContents();
+  assert.deepEqual(labels,catalogue.examples.map(e=>e.title));
+  await choose('Stormwatch');await desktop.locator('.diagram-node[data-object-id=Mast]').waitFor();
+  const first=await tool('get_diagram');
+  assert.equal(first.file.connected,false);assert(first.model.nodes.some(n=>n.id==='Mast'&&n.attributes.length>0));
+  await tool('edit_diagram',{expectedRevision:first.revision,operations:[{action:'update',id:'Mast',properties:{notes:'Keep this unsaved note'}}]});
+  const dirty=await tool('get_diagram');assert.equal(dirty.file.dirty,true);
+  await desktop.getByRole('button',{name:'Examples',exact:true}).click();
+  assert.equal((await tool('explore_designs')).examples.length,3,'read-only discovery works even when the gallery is open');
+  await choose('The Reading Room');await desktop.locator('#file-dialog').getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.deepEqual((await tool('get_diagram')).model,dirty.model,'cancel protects unsaved source');
+  await desktop.getByRole('button',{name:'Examples',exact:true}).click();await choose('The Reading Room');
+  await desktop.locator('#file-dialog').getByRole('button',{name:'Discard changes',exact:true}).click();
+  await desktop.locator('.diagram-node[data-object-id=Choice]').waitFor();assert.equal((await tool('get_diagram')).file.connected,false);
+  assert.deepEqual(errors,[]);
+  const narrow=await b.newPage({viewport:{width:375,height:780},hasTouch:true});
+  await narrow.goto(base+'/viewer.html');await narrow.getByRole('button',{name:'Examples',exact:true}).tap();
+  const bounds=await narrow.locator('#examples-dialog').boundingBox();assert(bounds.x>=0&&bounds.x+bounds.width<=376);
+  await narrow.getByRole('button',{name:'Open example copy: The Field Notes Boundary'}).tap();
+  await narrow.locator('.diagram-node[data-object-id=Notebook]').waitFor();
+  console.log('PASS: native WebMCP catalogue, desktop/mobile opens, previews and unsaved-change guard');
+ }finally{await b.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
