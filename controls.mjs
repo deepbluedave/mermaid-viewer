@@ -55,6 +55,7 @@ export function createEditingControls(api) {
   function reason(command, target) {
     if (state().busy || state().gesture) return 'Wait for the current operation to finish';
     const n = targetItem(target);
+    if(command==='insert-step'&&(state().review||!n||!state().model.edges.includes(n)||n.source===n.target))return 'Select a connector between two different objects';
     if(command==='copy'&&!target.ids.length)return 'Select diagram objects to copy';
     if(command==='undo'&&!state().history.past.length&&!state().pendingUndo)return 'There are no edits to undo';
     if(command==='redo'&&!state().history.future.length)return 'There are no edits to redo';
@@ -76,8 +77,8 @@ export function createEditingControls(api) {
     const n = targetItem(target), row = (command, label) => ({command, label,submenu:['shape','style','arrows','align','distribute'].includes(command)});
     switch (target.kind) {
       case 'node': return [row('label', 'Edit label'), row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect from here'), row('fit-label', 'Fit to label'), {command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.container?[row('collapse',n.collapsed?'Expand container':'Collapse container')]:[]), row('container', n?.container ? 'Disable container' : 'Enable container'), row('details', 'Details'), row('delete', 'Delete node')];
-      case 'connection': return [row('label', 'Edit label'), row('style', 'Line style'), row('arrows', 'Arrows'), row('waypoint', target.point ? 'Add waypoint here' : 'Add waypoint'), row('attachments', 'Attachments'), row('reset-label', 'Reset label position'), row('reset-route', 'Reset route'), row('details', 'Details'), row('delete', 'Delete connection')];
-      case 'label': return [row('label', 'Edit label'), row('reset-label', 'Reset label position'), row('connection-actions', 'Connection actions')];
+      case 'connection': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('style', 'Line style'), row('arrows', 'Arrows'), row('waypoint', target.point ? 'Add waypoint here' : 'Add waypoint'), row('attachments', 'Attachments'), row('reset-label', 'Reset label position'), row('reset-route', 'Reset route'), row('details', 'Details'), row('delete', 'Delete connection')];
+      case 'label': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('reset-label', 'Reset label position'), row('connection-actions', 'Connection actions')];
       case 'waypoint': return [row('remove-waypoint', 'Remove waypoint'), row('connection-actions', 'Connection actions')];
       case 'zone': return [row('label', 'Edit label'),{command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, row('collapse',n?.collapsed?'Expand zone':'Collapse zone'),row('fit-zone', 'Fit to contents'), row('padding', 'Padding'), row('color', 'Color'), row('details', 'Details'), row('delete', 'Delete zone')];
       case 'multiple': return [row('align', 'Align'), row('distribute', 'Distribute'), ...(hasZones(target) ? [row('fit-zone', 'Fit selected zones')] : []), row('details', 'Details'), row('delete', 'Delete selection')];
@@ -198,9 +199,12 @@ export function createEditingControls(api) {
     const selectKind=(...kinds)=>({kinds});
     const entries=[
       row('find-diagram','Find in diagram','Review','search locate object node connection',{safe:true}),
+      row('compare-diagram','What changed? Compare diagrams','Review','diff baseline changes revision git',{safe:true}),
       row('trace-flow','Trace a flow','Review','path dependency follow route upstream downstream',{safe:true}),
+      row('route-audit','Check route readability','Review','connector warnings border inspect zone issues',{safe:true}),
       row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
       row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
+      row('preview-pptx','Preview PowerPoint slide','Export','pptx slide legibility preflight selection traced flow editable shapes',{safe:true}),
       row('export-pptx-editable','Export editable PowerPoint','Export','pptx slide native shapes office',{safe:true}),
       row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
       row('export-svg','Export SVG','Export','vector image',{safe:true}),
@@ -219,6 +223,7 @@ export function createEditingControls(api) {
       row('align','Align selection','Selection','line up arrange objects',selectKind('multiple')),
       row('distribute','Distribute selection','Selection','space evenly arrange objects',selectKind('multiple')),
       row('match-size','Match size','Selection','node width height same equal',{...selectKind('multiple'),value:true}),
+      row('insert-step','Insert step into connector','Selection','split add between nodes connection',selectKind('connection','waypoint','label')),
       row('route-tools','Edit connector route','Selection','waypoint connection path attachments',selectKind('connection','waypoint'))
     ];
     function why(entry,t) {
@@ -267,7 +272,7 @@ export function createEditingControls(api) {
       more.type='button';more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');desktopContext.append(more);
     }
     for(const b of desktopContext.children)available(b,b.dataset.desktopCommand||'',target);
-    for(const id of ['btn-insert','btn-review-workspace','btn-review-fit','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export','btn-command-palette'])$(id).disabled=Boolean(state().busy||state().gesture);
+    for(const id of ['btn-insert','btn-review-workspace','btn-review-fit','btn-review-compare','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export','btn-command-palette'])$(id).disabled=Boolean(state().busy||state().gesture);
   }
   function runDesktop(entry,target,invoker){
     if(rootMenu()?.invoker===invoker){if(open.type==='edit')beforeAction(true);else dismiss();return;}
@@ -364,9 +369,10 @@ export function createEditingControls(api) {
     if (command === 'shape') return choices('set-shape', shapeNames, n.shape, target, anchor, invoker, 'Shape');
     if (command === 'style') return choices('set-style', [['normal', 'Normal'], ['dashed', 'Dashed'], ['thick', 'Thick']], n.style, target, anchor, invoker, 'Line style');
     if (command === 'arrows') return choices('set-arrows', [['forward', 'One arrow'], ['none', 'No arrows'], ['both', 'Two arrows']], n.direction, target, anchor, invoker, 'Arrows');
+    if (command === 'insert-step')return splitStep(target,anchor,invoker);
     if (command === 'route-tools') return menu(target,anchor,invoker,[
       ...(target.kind==='waypoint'?[{command:'remove-waypoint',label:'Remove waypoint'}]:[]),
-      {command:'waypoint',label:'Add waypoint'},{command:'attachments',label:'Edit attachments'},{command:'reset-label',label:'Reset label position'},{command:'reset-route',label:'Reset manual waypoints'}
+      {command:'insert-step',label:'Insert step…'},{command:'waypoint',label:'Add waypoint'},{command:'attachments',label:'Edit attachments'},{command:'reset-label',label:'Reset label position'},{command:'reset-route',label:'Reset manual waypoints'}
     ],'Connector route',parentMenu('route-tools'));
     if (command === 'match-size' && value===undefined) return menu(target,anchor,invoker,[
       {command:'apply-match-size',label:'Match width and height'}
@@ -380,12 +386,49 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');
       $('btn-mobile-properties').setAttribute('aria-expanded','true');sizeBar();(narrow.matches ? $('btn-close-properties') : panel.querySelector('#property-label,.arrange-buttons button'))?.focus({preventScroll:true});
-    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'presentation','pick-node-icon'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'route-audit', 'compare-diagram', 'presentation','preview-pptx','pick-node-icon'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+  }
+  function splitStep(target,anchor,invoker){
+    const edge=targetItem(target);if(!edge||state().review)return;
+    const name=id=>identityText(object(state().model,id))||id;
+    show('split-step',target,anchor,invoker,'Insert step into connector');
+    open.onClose=()=>api.previewSplit(null);
+    const source=name(edge.source),targetName=name(edge.target),form=document.createElement('form');form.className='split-step-form';
+    const scaffold=document.createElement('p');scaffold.className='small-note';scaffold.textContent=source+'  →  New step  →  '+targetName;
+    const field=document.createElement('label');field.textContent='Step name';
+    const input=document.createElement('input');input.value='New step';input.name='name';input.maxLength=120;input.required=true;field.append(input);form.append(scaffold,field);
+    const options=document.createElement('fieldset'),legend=document.createElement('legend');legend.textContent=edge.label||edge.notes||edge.description?'Keep the original label and notes on':'Keep the original connector context on';
+    options.append(legend);const side=document.createElement('select');side.name='labelSide';side.setAttribute('aria-label',legend.textContent);
+    side.append(new Option('Before the step: '+source,'before'),new Option('After the step: '+targetName,'after'));options.append(side);
+    if(edge.label){const original=document.createElement('small');original.className='small-note';original.textContent='Original label: '+edge.label;options.append(original);}
+    if(edge.label||edge.notes||edge.description)form.append(options);
+    const info=document.createElement('p');info.className='small-note';info.setAttribute('role','status');form.append(info);
+    const actions=document.createElement('div');actions.className='popover-actions';
+    const accept=document.createElement('button');accept.type='submit';accept.className='primary';accept.textContent='Insert step';
+    const cancel=button('Cancel',()=>dismiss());cancel.type='button';actions.append(cancel,accept);form.append(actions);
+    overlay.append(form);
+    let plan=null;
+    function preview(){
+      try{
+        const label=input.value.trim();if(!label)throw new Error('Name the new step to preview it.');
+        plan=api.planSplit(edge.id,target.point,label);api.previewSplit(plan);
+        scaffold.textContent=source+'  →  '+label+'  →  '+targetName;
+        info.textContent=plan.offset?'Preview uses nearby clear space. Existing objects will not move.':'Preview only. The line style and outer attachment sides are retained.';
+      }catch(error){plan=null;api.previewSplit(null);info.textContent=error.message;}
+      accept.disabled=!plan;
+      position();
+    }
+    input.addEventListener('input',preview);
+    form.addEventListener('submit',event=>{
+      event.preventDefault();if(!plan)return;
+      const confirmed=plan,keep=side.value;dismiss(false);api.applySplit(confirmed,keep);
+    });
+    preview();input.focus({preventScroll:true});input.select();
   }
   function themePicker(target,anchor,invoker){
     show('theme',target,anchor,invoker,'Diagram theme');
@@ -558,7 +601,7 @@ export function createEditingControls(api) {
   const globals={
     'btn-project-menu':()=>[{command:'new',label:'New diagram'},{command:'open',label:'Open…'},{command:'open-github',label:'Open from GitHub…'},{command:'examples',label:'Examples…'},{command:'recent',label:'Recent files…'},{command:'save',label:'Save project',shortcut:modifier+'S'},{command:'save-as',label:'Save as…'},{command:'download-copy',label:'Download a copy'},{command:'autosave',label:'Autosave',checked:state().files.autosave,separated:true},...(state().files.hasRecovery?[{command:'recovery',label:'Browser recovery…'}]:[]),{command:'export',label:'Export',submenu:true,separated:true}],
     'btn-edit-menu':()=>[{command:'undo',label:'Undo',shortcut:modifier+'Z'},{command:'redo',label:'Redo',shortcut:modifier+'Shift+Z'},{command:'copy',label:'Copy',shortcut:modifier+'C',separated:true},{command:'paste',label:'Paste',shortcut:modifier+'V'}],
-    'btn-view-menu':()=>[{command:'find-diagram',label:'Find in diagram…',shortcut:'Ctrl/⌘+Shift+F'},{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'presentation',label:'Presentation Mode',separated:true},{command:'fit-diagram',label:'Fit diagram'},{command:'trace-flow',label:'Trace a flow…'}],
+    'btn-view-menu':()=>[{command:'find-diagram',label:'Find in diagram…',shortcut:'Ctrl/⌘+Shift+F'},{command:'hierarchy',label:'Hierarchy',checked:!$('source-panel').hidden&&!$('hierarchy-content').hidden},{command:'source',label:'Mermaid source',checked:!$('source-panel').hidden&&!$('source-content').hidden},{command:'toggle-properties',label:'Properties',checked:!document.querySelector('.properties-panel').hidden&&(!narrow.matches||document.querySelector('.properties-panel').classList.contains('is-open'))},{command:'presentation',label:'Presentation Mode',separated:true},{command:'fit-diagram',label:'Fit diagram'},{command:'trace-flow',label:'Trace a flow…'},{command:'route-audit',label:'Check route readability'},{command:'compare-diagram',label:'What changed? Compare…'}],
     'btn-diagram-menu':()=>[{command:'theme',label:`Theme · ${diagramTheme(state().model).name}`},{command:'flow',label:'Flow direction',submenu:true,separated:true},{command:'layout',label:'Layout style',submenu:true},{command:'auto-layout',label:'Auto layout'},{command:'font',label:'Text size',separated:true}]
   };
   function rootMenu(){let panel=open;while(panel?.parentMenu)panel=panel.parentMenu;return panel;}
@@ -575,13 +618,13 @@ export function createEditingControls(api) {
   }
   insertButton.addEventListener('click',insertPalette);
   commandsButton.addEventListener('click',commandPalette);
-  for(const [id,command] of [['btn-quick-find','find-diagram'],['btn-review-fit','fit-diagram'],['btn-quick-trace','trace-flow'],['btn-quick-theme','theme'],['btn-quick-present','presentation'],['btn-quick-export','export']]){
+  for(const [id,command] of [['btn-quick-find','find-diagram'],['btn-review-fit','fit-diagram'],['btn-review-compare','compare-diagram'],['btn-quick-trace','trace-flow'],['btn-quick-theme','theme'],['btn-quick-present','presentation'],['btn-quick-export','export']]){
     const invoker=$(id);invoker.addEventListener('click',()=>runDesktop({command},{kind:'global',ids:[]},invoker));
   }
   $('btn-quick-more').addEventListener('click',event=>{
     const invoker=event.currentTarget;
     toggleMenu(invoker,()=>menu({kind:'global',ids:[]},anchorFor(invoker),invoker,[
-      {command:'find-diagram',label:'Find in diagram'},{command:'trace-flow',label:'Trace a flow'},{command:'theme',label:'Theme…'},{command:'presentation',label:'Presentation Mode'},
+      {command:'find-diagram',label:'Find in diagram'},{command:'trace-flow',label:'Trace a flow'},{command:'route-audit',label:'Check route readability'},{command:'compare-diagram',label:'What changed? Compare…'},{command:'theme',label:'Theme…'},{command:'presentation',label:'Presentation Mode'},
       {command:'fit-diagram',label:'Fit diagram',separated:true},{command:'flow',label:'Flow direction',submenu:true},
       {command:'auto-layout',label:'Auto layout'},{command:'source',label:'Mermaid source'}
     ],'More diagram tools'));
@@ -589,7 +632,7 @@ export function createEditingControls(api) {
   $('btn-theme').addEventListener('click',event=>activate('theme',{kind:'global',ids:[]},anchorFor(event.currentTarget),event.currentTarget));
   function closeProperties(){if(!beforeAction())return;api.closeProperties();$(narrow.matches?'btn-mobile-properties':'btn-toggle-right').focus({preventScroll:true});}
   $('btn-close-properties').addEventListener('click',closeProperties);
-  viewport.addEventListener('contextmenu', event => { if (state().review||event.target.closest('.zoom-toolbar')) return; event.preventDefault(); context(event); });
+  viewport.addEventListener('contextmenu', event => { if (state().review||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel')) return; event.preventDefault(); context(event); });
   document.addEventListener('pointerdown', event => {
     blockedClick = false;
     if (!open || inMenus(event.target)) return;

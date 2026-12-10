@@ -11,8 +11,13 @@ import {diagramTheme} from './themes.mjs?v=editor-five-1';
 const ns='http://www.w3.org/2000/svg';
 export const svgElement=(tag,attributes={},text=null)=>{const element=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))if(value!==null&&value!==undefined)element.setAttribute(key,String(value));if(text!==null)element.textContent=text;return element;};
 export const sceneStyle=`.diagram-zone>rect{fill:#eef2f6;fill-opacity:.8;stroke:var(--zone-border,#94a3b8);stroke-width:1;stroke-dasharray:3 3}.diagram-zone>.zone-header{fill:#e2e8f0;fill-opacity:.7;stroke:none}.zone-title>.zone-label-backing{fill:#e2e8f0;fill-opacity:.72;stroke:none}.zone-label{fill:#475569;font:12px system-ui,sans-serif}.diagram-node>.node-shape{fill:#fff;stroke:var(--diagram-ink,#64748b);stroke-width:1.3}.diagram-node text{fill:#1e293b;font:13px system-ui,sans-serif}.edge-line{fill:none;stroke:var(--diagram-ink,#64748b);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.edge-label rect{fill:var(--label-fill,#fff);stroke:var(--label-border,#e2e8f0);stroke-width:.7}.edge-label text{fill:var(--label-text,#475569);font:11px system-ui,sans-serif}.node-container-title text{font-family:system-ui,sans-serif}`;
-export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix=''}={}) {
+export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix='',exportIds=null}={}) {
   model=presentationModel(model);
+  if(exportIds){
+    const include=x=>exportIds.has(x.id);
+    const parents=x=>x.parentId&&!exportIds.has(x.parentId)?{...x,parentId:null}:x;
+    model={...model,nodes:model.nodes.filter(include).map(parents),zones:model.zones.filter(include).map(parents),edges:model.edges.filter(include)};
+  }
   const fontSize=diagramFontSize(model),headerHeight=zoneHeaderHeight(model);
   const theme=diagramTheme(model);
   const scene=svgElement('g',{id:idPrefix+'diagram-scene','data-theme':theme.id,style:`--diagram-ink:${theme.ink};--zone-border:${theme.zoneBorder};--label-border:${theme.labelBorder};--label-fill:${theme.node};--label-text:${theme.zoneText}`});
@@ -95,8 +100,8 @@ function appendQuickConnect(layer,n){
   layer.append(handle);
 }
 function appendResizeHandles(layer,n,scale=1){const size=8/scale;for(const [handle,x,y]of[['nw',0,0],['n',.5,0],['ne',1,0],['e',1,.5],['se',1,1],['s',.5,1],['sw',0,1],['w',0,.5]])layer.append(svgElement('rect',{class:'resize-handle',x:n.x+n.width*x-size/2,y:n.y+n.height*y-size/2,width:size,height:size,'vector-effect':'non-scaling-stroke','data-resize':n.id,'data-handle':handle,'aria-label':`Resize ${identityText(n)}: ${handle}`}));}
-export function exportSvg(model,routes) {
-  const scene=createScene(model,routes,new Set(),{controls:false});
+export function exportSvg(model,routes,exportIds=null) {
+  const scene=createScene(model,routes,new Set(),{controls:false,exportIds});
   const host=svgElement('svg',{xmlns:ns});host.classList.add('measurement-host');host.append(scene);document.body.append(host);
   const box=scene.getBBox();host.remove();
   const x=box.x-24,y=box.y-24,width=Math.max(100,box.width+48),height=Math.max(100,box.height+48);

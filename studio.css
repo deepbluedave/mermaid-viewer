@@ -529,3 +529,17 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 @media(min-width:1770px){
  html:not([data-workspace=review]) .topbar>.brand{flex-basis:211px;width:211px;min-width:211px}
 }
+
+/* Temporary connector split geometry is never part of a save or export. */
+.split-step-preview{pointer-events:none}
+.split-step-preview path{fill:none;stroke:#0070a6;stroke-width:2;stroke-dasharray:6 4;vector-effect:non-scaling-stroke}
+.split-step-preview rect{fill:#e0f2fe;stroke:#0070a6;stroke-width:2;vector-effect:non-scaling-stroke}
+.split-step-preview text{fill:#0c4a6e;font-size:13px;font-weight:700}
+.split-step-popover{width:min(390px,calc(100vw - 24px));padding:14px}
+.split-step-popover h2{margin:0 0 9px}
+.split-step-form{display:grid;gap:11px}
+.split-step-form p{margin:0}
+.split-step-form label,.split-step-form fieldset{display:grid;gap:5px;min-width:0}
+.split-step-form input,.split-step-form select{width:100%;min-width:0;background:#0b1628;color:#e7f0fa;border:1px solid #58738d;border-radius:6px;padding:7px}
+.split-step-form fieldset{margin:0;padding:7px;border:1px solid #32465b;border-radius:6px}
+.split-step-form small{overflow-wrap:anywhere}

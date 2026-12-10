@@ -4,9 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
-  <link rel="stylesheet" href="trace.css?v=editor-five-1">
+  <link rel="stylesheet" href="trace.css?v=architecture-review-1">
+  <link rel="stylesheet" href="route-audit.css?v=architecture-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="studio.css?v=desktop-workflow-1">
+  <link rel="stylesheet" href="compare.css?v=architecture-compare-1">
+  <link rel="stylesheet" href="studio.css?v=architecture-workbench-1">
+  <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
 </head>
 <body>
   <header class="topbar">
@@ -42,6 +45,7 @@
       <button disabled id="btn-quick-find" type="button" title="Find in diagram (Ctrl/Cmd+Shift+F)">Find</button>
       <button disabled id="btn-review-fit" type="button" title="Fit the whole diagram to the canvas">Fit diagram</button>
       <button disabled id="btn-quick-trace" class="review-extra" type="button" title="Trace a flow">Trace</button>
+      <button disabled id="btn-review-compare" type="button" aria-haspopup="dialog" title="Compare against a saved diagram">Compare</button>
       <button disabled id="btn-quick-theme" class="review-extra" type="button" title="Diagram theme" aria-haspopup="dialog" aria-expanded="false">Theme</button>
       <button disabled id="btn-quick-present" class="review-extra" type="button" title="Presentation Mode">Present</button>
       <button disabled id="btn-quick-more" type="button" title="More diagram tools" aria-haspopup="menu" aria-expanded="false">More ▾</button>
@@ -92,8 +96,20 @@
       <div id="file-notice" class="file-notice" role="status" aria-live="polite" hidden></div>
       <section id="trace-panel" class="trace-panel" aria-labelledby="trace-title" hidden>
         <div class="trace-heading"><h2 id="trace-title">Trace a flow</h2><button id="trace-close" type="button">Close trace</button></div>
-        <div class="trace-fields"><div><label for="trace-source">Source</label><select id="trace-source"><option value="">Choose an object…</option></select></div><div><label for="trace-target">Target</label><select id="trace-target"><option value="">Choose an object…</option></select></div></div>
+        <div class="trace-pick-row"><button id="trace-pick" type="button" aria-pressed="false">Pick on canvas</button><span>Or search for both endpoints.</span></div>
+        <p id="trace-pick-hint" role="status" hidden></p>
+        <div class="trace-fields">
+          <div><label for="trace-source">Source</label><input id="trace-source-search" type="search" aria-label="Search source" autocomplete="off" placeholder="Search source…" aria-controls="trace-source"><select id="trace-source"><option value="">Choose an object…</option></select></div>
+          <div><label for="trace-target">Target</label><input id="trace-target-search" type="search" aria-label="Search target" autocomplete="off" placeholder="Search target…" aria-controls="trace-target"><select id="trace-target"><option value="">Choose an object…</option></select></div>
+        </div>
         <p id="trace-summary" role="status">Choose a source and target to highlight their flow.</p>
+        <p id="trace-narrative" aria-live="polite" hidden></p>
+      </section>
+      <section id="route-audit-panel" class="route-audit-panel" aria-labelledby="route-audit-title" hidden>
+        <div class="route-audit-heading"><h2 id="route-audit-title">Check route readability</h2><button type="button">Close</button></div>
+        <p class="route-audit-summary" role="status"></p>
+        <p class="route-audit-detail">Checks visible routes near borders or through unrelated zones. Nothing moves. Ordinary line crossings aren’t flagged.</p>
+        <ul class="route-audit-list" aria-label="Possible route issues"></ul>
       </section>
       <div id="loading" role="status">Starting local engines…</div>
       <div class="zoom-toolbar"><button disabled id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span id="zoom-text">100%</span><button disabled id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button disabled id="btn-fit">Fit diagram</button><label class="grid-control"><input disabled id="snap-grid" type="checkbox"> Snap grid</label><label class="grid-control"><input disabled id="alignment-guides" type="checkbox" checked> Guides</label></div>
@@ -108,6 +124,17 @@
     <div id="right-panel-dock" class="panel-dock" hidden><button disabled id="btn-toggle-right" class="panel-arrow" type="button" aria-controls="properties-panel" aria-expanded="false" aria-label="Show Properties" title="Show Properties"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button></div>
   </main>
   <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-origin" hidden></span><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
+  <dialog id="pptx-preview" class="pptx-preview" aria-labelledby="pptx-preview-title">
+    <header><h2 id="pptx-preview-title">PowerPoint slide preview</h2><button id="pptx-close" type="button">Close</button></header>
+    <div class="pptx-controls"><label for="pptx-scope">Include</label><select id="pptx-scope">
+      <option value="all">Entire diagram</option>
+      <option value="selection">Selection</option>
+      <option value="trace">Traced flow</option>
+    </select><small>One widescreen slide · 13⅓ × 7½ in</small></div>
+    <div id="pptx-slide" class="pptx-slide"><img alt="Diagram placement on the widescreen slide" hidden></div>
+    <p id="pptx-stats"></p><p id="pptx-legibility" role="status"></p>
+    <footer><small>Preview shows the fit and artwork. Text sizes are measured from the editable export; Office rendering can differ.</small><button id="pptx-save" type="button" disabled>Download editable PowerPoint</button></footer>
+  </dialog>
   <dialog id="present-dialog" aria-labelledby="present-title">
     <header class="present-bar">
       <div class="present-heading"><h2 id="present-title">Presentation Mode</h2><p id="present-name"></p></div>
@@ -143,6 +170,23 @@
   <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
-  <script type="module" src="./app.mjs?v=desktop-workflow-1"></script>
+
+  <dialog class="compare-dialog" id="compare-dialog" aria-labelledby="compare-title">
+    <header><div><span class="cmp-kicker">Architecture review · Read only</span><h2 id="compare-title">What changed?</h2><p class="cmp-intro">Use a previous Studio project as the baseline. This never rewrites the working diagram.</p></div><button id="compare-close" type="button">Close</button></header>
+    <section class="cmp-setup" aria-label="Choose a baseline">
+      <div><label for="compare-file">Local Studio project (.json)</label><input id="compare-file" type="file" accept=".json,application/json"></div>
+      <form><label for="compare-github">Or paste a public GitHub file link</label><div class="cmp-link"><input id="compare-github" type="url" placeholder="https://github.com/owner/repo/blob/ref/path.json" required><button id="compare-fetch">Compare</button></div></form>
+    </section>
+    <p role="status" id="compare-message"></p>
+    <section id="compare-output" hidden>
+      <div class="cmp-summary"><div id="compare-summary"></div><p class="cmp-muted">Baseline: <strong id="compare-baseline-name"></strong></p></div>
+      <p class="cmp-muted" id="compare-caution"></p>
+      <div class="cmp-maps"><figure><figcaption class="cmp-map-title">Baseline</figcaption><div id="compare-map-before"></div></figure><figure><figcaption class="cmp-map-title">Current</figcaption><div id="compare-map-after"></div></figure></div>
+      <p class="cmp-muted cmp-key">Location maps, not full previews · Select a difference to highlight its location.</p>
+      <div id="compare-filters" role="group" aria-label="Filter differences"></div>
+      <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
+    </section>
+  </dialog>
+  <script type="module" src="./app.mjs?v=architecture-workbench-1"></script>
 </body>
 </html>

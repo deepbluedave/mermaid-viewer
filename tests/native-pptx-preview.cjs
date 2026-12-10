@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const {execFileSync}=require('node:child_process');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
+(async()=>{const b=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH,args:['--no-sandbox']});try{
+ const p=await b.newPage({viewport:{width:1363,height:936},acceptDownloads:true});p.setDefaultTimeout(8000);
+ const errors=[];p.on('pageerror',e=>errors.push(e.message));
+ const q=s=>p.locator(s),click=s=>q(s).click();
+ await p.goto(base+'/viewer.html');await q('#loading').waitFor({state:'hidden'});
+ await click('#btn-examples');await p.getByText('AWS architectures',{exact:true}).last().click();
+ await p.getByRole('button',{name:'Open example copy: AWS: Three-AZ web workload'}).click();
+ const ec2=q('.diagram-node[data-object-id="EC2B"]');await ec2.waitFor({state:'visible'});
+ await click('#btn-fit');
+ const open=async()=>{await click('#btn-quick-export');await click('[data-command="preview-pptx"]');await q('#pptx-save:enabled').waitFor();};
+ const scope=async x=>{await q('#pptx-scope').selectOption(x);await q('#pptx-save:enabled').waitFor();await p.waitForFunction(()=>{const i=document.querySelector('#pptx-slide img');return i.complete&&i.naturalWidth>0});};
+ const shot=async scope=>{if(process.env.PPTX_SCREENSHOT_DIR)await p.screenshot({path:process.env.PPTX_SCREENSHOT_DIR+'/pptx-'+scope+'.png'});};
+ async function save(scope='all'){
+  const [d]=await Promise.all([p.waitForEvent('download'),click('#pptx-save')]);
+  assert.match(d.suggestedFilename(),new RegExp(scope==='all'?'editable\\.pptx$':scope+'-editable\\.pptx$'));
+  return execFileSync('unzip',['-p',await d.path(),'ppt/slides/slide1.xml'],{encoding:'utf8'});
+ }
+ const font=x=>Math.min(...[...x.matchAll(/<a:rPr[^>]+ sz="(\d+)"/g)].map(m=>Number(m[1])))/100;
+ await open();assert.match(await q('#pptx-stats').innerText(),/7\.29 pt/);
+ assert.equal(await q('#pptx-legibility').getAttribute('data-state'),'warning');
+ assert.equal(await q('#pptx-scope option[value="trace"]').getAttribute('disabled'),'');
+ await click('#pptx-close');await ec2.click();await open();await scope('selection');
+ const selPt=parseFloat(await q('#pptx-stats').innerText());assert.ok(selPt>7.29);
+ await shot('selection');const selected=await save('selection');
+ assert.match(selected,/<p:sp>/);assert.match(selected,/Amazon EC2/);assert.doesNotMatch(selected,/Regional Services|NAT Zonal/);assert.equal(font(selected),selPt);
+ await click('#btn-review-workspace');await click('#btn-quick-trace');
+ await q('#trace-source').selectOption('Users');await q('#trace-target').selectOption('EC2B');
+ assert.match(await q('#trace-summary').innerText(),/2 connections/);
+ await open();await shot('entire');
+ await scope('trace');const tracePt=parseFloat(await q('#pptx-stats').innerText());assert.ok(tracePt>7.29);
+ await shot('trace');const traced=await save('trace');
+ for(const label of ['Users','Elastic Load Balancing','Amazon EC2'])assert.ok(traced.includes(label),label);
+ assert.doesNotMatch(traced,/Amazon S3|DynamoDB/);
+ assert.equal(font(traced),tracePt);
+ await open();const all=await save();
+ assert.equal(font(all),7.29);assert.match(all,/Amazon S3/);assert.match(all,/<p:sp>/);
+ assert.equal(await q('#counts').innerText(),'19 nodes · 11 edges · 7 zones');
+ assert.deepEqual(errors,[]);console.log('PASS exact font points, warnings, entire/selection/traced-flow native PPTX, unchanged AWS diagram');
+}finally{await b.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

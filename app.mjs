@@ -1,8 +1,13 @@
+import {auditRoutes} from './route-audit.mjs?v=architecture-1';
+import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
+import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
+import {createCompareDialog} from './compare-ui.mjs?v=architecture-compare-1';
+import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=architecture-workbench-1';
 import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=desktop-workflow-1';
+import {registerWebMCP} from './webmcp.mjs?v=architecture-workbench-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
@@ -13,23 +18,23 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=desktop-workflow-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=architecture-workbench-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=desktop-workflow-1';
+import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=desktop-workflow-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
-import {createTracePanel} from './trace-ui.mjs?v=editor-five-1';
+import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['fit-diagram','find-diagram','trace-flow','presentation','copy','export-svg','export-png','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -72,6 +77,7 @@ function previewFindResult(id,dialog){
   world.style.visibility='hidden';canvas.append(frame);
   return revealed!==model;
 }
+const compareDialog=createCompareDialog({dialog:$('compare-dialog'),getCurrent:()=>copy(model)});
 const findDialog=createFindDialog({getModel:()=>model,preview:previewFindResult,clearPreview:clearFindPreview,selectInEditor:selectAndReveal,isReview:()=>Boolean(reviewWorkspace)});
 function openFind(invoker){
   if(busy||gesture||files?.dialogOpen()||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return;
@@ -114,6 +120,23 @@ $('btn-format-painter').addEventListener('dblclick',event=>{event.preventDefault
 
 let traceInvoker=null;
 const tracePanel=createTracePanel({panel:$('trace-panel'),world,read:()=>({model,selection,documentId}),returnFocus:()=>(traceInvoker?.isConnected&&traceInvoker.getClientRects().length?traceInvoker:$('btn-view-menu')).focus({preventScroll:true})});
+let routeAuditCache=null;
+function getRouteAudit(){
+  if(routeAuditCache?.routes===routes&&routeAuditCache.revision===diagramRevision)return routeAuditCache.result;
+  const scene=world.querySelector('#diagram-scene');
+  const ids=kind=>new Set([...scene?.querySelectorAll('[data-kind="'+kind+'"][data-object-id]')??[]].map(x=>x.dataset.objectId));
+  const result=auditRoutes(model,routes,{visibleEdgeIds:ids('edge'),visibleZoneIds:ids('zone'),limit:100});
+  routeAuditCache={routes,revision:diagramRevision,result};return result;
+}
+const routeAudit=createRouteAuditPanel({host:$('route-audit-panel'),world,read:()=>({model,documentId,gesture,report:getRouteAudit()}),
+ fallbackFocus:()=>reviewWorkspace?$('btn-command-palette'):$('btn-view-menu'),
+ focusSegment([a,b]){
+   const v=model.settings.view,x=(a.x+b.x)/2,y=(a.y+b.y)/2,px=x*v.scale+v.x,py=y*v.scale+v.y;
+   const guard=Math.max(24,viewport.clientWidth-Math.min(355,viewport.clientWidth*.35));
+   if(px<24||px>guard||py<40||py>viewport.clientHeight-42){v.x=guard/2-x*v.scale;v.y=viewport.clientHeight/2-y*v.scale;updateView();}
+ }
+});
+
 function error(err) { $('error-message').textContent=err.message||String(err);$('error-banner').hidden=false;status('Action could not be completed.'); }
 function status(message) { $('status').textContent=message; }
 function loading(value,message='Updating diagram…') {busy=value;$('loading').hidden=!value;$('loading').textContent=message;document.querySelectorAll('button,select,input,textarea').forEach(b=>b.disabled=value);if(!value)updateControls();}
@@ -186,7 +209,7 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();tracePanel.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
@@ -200,12 +223,12 @@ function changeAppearance(message,fn){
   try{fn();validateModel(model);commit(before,message,{reroute:false});}
   catch(e){model=before;safeDraw({reroute:false});error(e);}
 }
-function mutate(message,fn,{inspect=true,axis=null,spacing=true}={}) {
+function mutate(message,fn,{inspect=true,axis=null,spacing=true,expandContainers=true}={}) {
   if(reviewWorkspace||busy||gesture)return;
   if(editingControls&&!editingControls.beforeAction())return;
   flushPropertyEdit();
   const before=copy(model),previousSelection=new Set(selection);
-  try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
+  try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}if(expandContainers)expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
   catch(e){model=before;selection=previousSelection;safeDraw();error(e);}
 }
 function setTool(value){if(reviewWorkspace)return;if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
@@ -278,6 +301,7 @@ function executeControl(command,target,value){
   switch(command){
     case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
+    case 'compare-diagram':if(!busy&&!gesture&&!presentDialog.open&&!findDialog.isOpen()&&!files.dialogOpen())compareDialog.open(target.invoker);break;
     case 'find-diagram':openFind(target.invoker||$('btn-view-menu'));break;
     case 'recent':files.showRecent();break;
     case 'set-shape':mutate('Node shape updated.',()=>{chooseShape(object(model,id),value);resizeNode(object(model,id),diagramFontSize(model));});break;
@@ -311,7 +335,8 @@ function executeControl(command,target,value){
     case 'zone':if(target.point)addZone(target.point);else setTool('zone');break;
     case 'presentation':openPresentation(target.invoker);break;
     case 'fit-diagram':fit();break;
-    case 'trace-flow':traceInvoker=target.invoker;tracePanel.open();break;
+    case 'route-audit':if(!$('trace-panel').hidden)tracePanel.close();routeAudit.open(target.invoker);break;
+    case 'trace-flow':routeAudit.close(false);traceInvoker=target.invoker;tracePanel.open();break;
     case 'tool':setTool(value);break;
     case 'details':renderProperties();break;
     case 'new':files.newDiagram();break;
@@ -327,6 +352,7 @@ function executeControl(command,target,value){
     case 'paste':case 'paste-here':pasteSelection(target.point);break;
     case 'undo':undo();break;
     case 'redo':undo(true);break;
+    case 'preview-pptx': openPptxPreview(); break;
     case 'export-svg':case 'export-png':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
@@ -566,7 +592,7 @@ function addNode(point,{adoptNode=false,preset=insertionPreset}={}){mutate('Node
 function addZone(point,{centred=false,adoptNode=false}={}){mutate('Zone added.',()=>{const parent=placementParent(point,adoptNode),zone={id:nextId(model,'Zone'),label:'New zone',parentId:null,x:snap(point.x-(centred?140:0)),y:snap(point.y-(centred?90:0)),width:280,height:180};model.zones.push(zone);dropSelection(model,new Set([zone.id]),undefined,new Map([[zone.id,parent]]),{expand:false});selection=new Set([zone.id]);});setTool('select');}
 function capture(event,data){gesture={...data,pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,start:diagramPoint(event),before:copy(model),selectionBefore:new Set(selection),waypointBefore:activeWaypoint,labelBefore:activeLabel,moved:false};viewport.setPointerCapture(event.pointerId);viewport.classList.add('gesturing');viewport.dataset.gesture=data.type;event.preventDefault();}
 function insertWaypoint(edge,point,index){if((edge.waypoints||[]).length>=MAX_WAYPOINTS)throw new Error(`A connection can have at most ${MAX_WAYPOINTS} waypoints.`);edge.waypoints||=[];edge.waypoints.splice(index,0,{x:snap(point.x),y:snap(point.y)});edge.routing='orthogonal';}
-function placementPoint(event){const b=canvas.getBoundingClientRect(),hit=document.elementFromPoint(event.clientX,event.clientY);return event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top&&event.clientY<=b.bottom&&!hit?.closest('.zoom-toolbar,.trace-panel,.file-notice');}
+function placementPoint(event){const b=canvas.getBoundingClientRect(),hit=document.elementFromPoint(event.clientX,event.clientY);return event.clientX>=b.left&&event.clientX<=b.right&&event.clientY>=b.top&&event.clientY<=b.bottom&&!hit?.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice');}
 function startPaletteDrag(event,placementTool,preset=null){
   if(!busy&&!gesture&&event.isPrimary&&event.button===0)paletteStart={pointerId:event.pointerId,tool:placementTool,preset,x:event.clientX,y:event.clientY};
 }
@@ -619,6 +645,26 @@ function renderConnectedPreview(){
   group.append(svgElement('path',{class:'connection-preview',d:`M${p.x},${p.y} L${point.x},${point.y}`}),svgElement('circle',{class:'connected-preview-marker',cx:point.x,cy:point.y,r}));
   world.append(group);
 }
+let splitPreview=null;
+function renderSplitPreview(){
+  world.querySelector('.split-step-preview')?.remove();
+  if(!splitPreview)return;
+  const {node,path,point,offset}=splitPreview,group=svgElement('g',{class:'split-step-preview editor-only','aria-hidden':'true'});
+  group.append(svgElement('path',{d:path.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' ')}));
+  if(offset)group.append(svgElement('path',{d:`M${point.x},${point.y} L${node.x+node.width/2},${node.y+node.height/2}`}));
+  group.append(svgElement('rect',{x:node.x,y:node.y,width:node.width,height:node.height,rx:6}));
+  const text=svgElement('text',{x:node.x+node.width/2,y:node.y+node.height/2,'text-anchor':'middle','dominant-baseline':'middle'});
+  const words=node.label.length>32?node.label.slice(0,29)+'…':node.label;
+  text.textContent=words;group.append(text);world.append(group);
+}
+function getSplitPlan(id,near,label){
+  if(reviewWorkspace||busy||gesture)throw new Error('Return to Edit before inserting a step.');
+  const visible=presentationModel(model),visibleIds=new Set(items(visible).map(n=>n.id));
+  const edge=model.edges.find(e=>e.id===id),path=routes.get(id);
+  if(!edge||!visibleIds.has(edge.source)||!visibleIds.has(edge.target))throw new Error('Expand the endpoint containers to insert a step.');
+  const node=insertionNode({x:0,y:0},{kind:'node',shape:'rounded',label});
+  return {...planConnectorSplit(model,id,path,node,{near,visibleIds}),path,revision:currentRevision(),edgeId:id};
+}
 function chooseConnectedNode(source,side,point,anchor){
   const sourceNode=model.nodes.find(n=>n.id===source);if(!sourceNode)return;
   const invoker=world.querySelector('[data-connect-create]');
@@ -649,13 +695,13 @@ function suggestedConnectionPoint(source,side){
   return {x:anchor.x+x,y:anchor.y+y};
 }
 function beginPointer(event){
-  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.file-notice'))return;
+  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice'))return;
   if(editingControls&&!editingControls.beforeAction())return;
   $('error-banner').hidden=true;
   const point=diagramPoint(event),target=event.target;
-  if(reviewWorkspace){
+  if(reviewWorkspace||tracePanel.picking()){
     const id=target.closest('[data-object-id]')?.dataset.objectId;
-    capture(event,{type:'pan',view:{...model.settings.view},reviewHit:id});viewport.focus({preventScroll:true});return;
+    capture(event,{type:'pan',view:{...model.settings.view},reviewHit:id,tracePick:tracePanel.picking()});viewport.focus({preventScroll:true});return;
   }
   if(painter&&!spaceHeld){
     event.preventDefault();
@@ -770,6 +816,7 @@ function finishGesture(event){
   if(g.type==='connect'&&!g.moved&&!g.edgeId){connectSource=g.source;selection=new Set([g.source]);}
   if(g.type==='move'&&g.moved){dropSelection(model,g.selected,items(g.before),g.dropParents);translateWaypoints(g.before,model);}
   releaseCapture();
+  if(g.tracePick&&g.type==='pan'){if(!g.moved)tracePanel.pickObject(g.reviewHit);return;}
   if(reviewWorkspace&&g.type==='pan'&&!g.moved){select(g.reviewHit??null);return;}
   if(g.type==='connect'&&g.edgeId&&!g.moved){safeDraw({reroute:false});editingControls?.openAttachment(g.edgeId,g.end);return;}
   if(g.type==='marquee'&&!g.moved&&g.zoneId)select(g.zoneId,true);
@@ -780,7 +827,7 @@ function cancelGesture(){if(!gesture)return;if(frame){cancelAnimationFrame(frame
 viewport.addEventListener('pointercancel',cancelGesture);viewport.addEventListener('lostpointercapture',()=>{if(gesture)cancelGesture();});window.addEventListener('blur',()=>{spaceHeld=false;paletteStart=null;cancelGesture();});
 viewport.addEventListener('dblclick',event=>{if(reviewWorkspace||busy||tool!=='select'||event.target.closest('[data-waypoint],[data-route-segment],[data-reconnect]'))return;const id=event.target.closest('[data-object-id]')?.dataset.objectId;if(id){select(id);editingControls?.editLabel(id);}});
 function zoomAt(scale,point={x:viewport.clientWidth/2,y:viewport.clientHeight/2}){const v=model.settings.view,next=Math.max(.02,Math.min(8,scale)),ratio=next/v.scale;v.x=point.x-(point.x-v.x)*ratio;v.y=point.y-(point.y-v.y)*ratio;v.scale=next;updateView();}
-viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar,.trace-panel,.file-notice'))return;event.preventDefault();if(gesture||busy)return;zoomAt(model.settings.view.scale*Math.exp(-event.deltaY*.0015),canvasPoint(event));},{passive:false});
+viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice'))return;event.preventDefault();if(gesture||busy)return;zoomAt(model.settings.view.scale*Math.exp(-event.deltaY*.0015),canvasPoint(event));},{passive:false});
 function fit(){if(!items(model).length)return;const scene=world.querySelector('#diagram-scene');if(!scene)return;const b=scene.getBBox(),padding=54;const scale=Math.max(.02,Math.min(1.25,(viewport.clientWidth-2*padding)/Math.max(1,b.width),(viewport.clientHeight-2*padding)/Math.max(1,b.height)));model.settings.view={x:(viewport.clientWidth-b.width*scale)/2-b.x*scale,y:(viewport.clientHeight-b.height*scale)/2-b.y*scale,scale};updateView();}
 function deleteSelected(){if(activeWaypoint&&selection.has(activeWaypoint.edgeId)){mutate('Waypoint removed.',()=>{object(model,activeWaypoint.edgeId)?.waypoints?.splice(activeWaypoint.index,1);activeWaypoint=null;});return;}mutate('Selection deleted.',()=>{deleteSelection(model,selection);selection.clear();});}
 function undo(redo=false){if(reviewWorkspace||busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
@@ -795,13 +842,29 @@ function powerPointTitle(){
     const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').replace(/[<>:"/\\|?*]/g,'-').trim();
     return !name||name==='Untitled'?'Diagram':name;
 }
+const pptxPreview=createPptxPreview({
+  dialog:$('pptx-preview'),read:()=>{
+    const exported=copy(model),trace=tracePanel.result();
+    return {model:exported,routes:new Map(routes),selected:new Set(selection),trace,title:powerPointTitle()};
+  },
+  renderDiagram:async({model:exported,routes},ids)=>{
+    await ensureIconPacks(modelIconReferences(exported));
+    return exportSvg(exported,routes,ids);
+  },
+  generate:async svg=>(await import('./pptx-shapes.mjs?v=slide-preview-1')).editableDiagramPptx(svg),
+  download,report:status,
+});
+function openPptxPreview(){
+  if(busy||gesture||presentDialog.open||examplesDialog.open||files.dialogOpen()||iconPicker.isOpen()||!editingControls.beforeAction())return;
+  flushPropertyEdit();pptxPreview.open($('btn-quick-export'));
+}
 async function exportDiagram(){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();try{
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
   const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='pptx-editable'){
-    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=editable-1');
+    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=slide-preview-1');
     download(editableDiagramPptx(svg),powerPointTitle()+'-editable.pptx');
     status('PowerPoint exported as editable shapes.');return;
   }
@@ -901,7 +964,11 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel'))return;
+  if(compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(tracePanel.picking()&&event.target.closest?.('#viewport')){
+    if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
+    if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}
+  }
   if((event.metaKey||event.ctrlKey)&&event.shiftKey&&event.key.toLowerCase()==='f'){event.preventDefault();openFind();return;}
   const editing=textEditing(event.target);const mod=event.metaKey||event.ctrlKey;
   if(reviewWorkspace){
@@ -948,7 +1015,7 @@ files=createProjectFiles({
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
   prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,
   clear:newDiagram,
-  newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();},
+  newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();routeAudit.close(false);},
   async load(text,project,{preserveLayout=false,signal}={}){
     const opened=await runAsync('File opened.',async()=>{
       if(project){model=validateModel(JSON.parse(text));if(!preserveLayout){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
@@ -959,7 +1026,7 @@ files=createProjectFiles({
   }
 });
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -989,6 +1056,15 @@ document.addEventListener('paste',event=>{if(reviewWorkspace||!canClipboard(even
 editingControls=createEditingControls({
   state:()=>({model,selection,activeWaypoint,tool,gesture,busy,review:Boolean(reviewWorkspace),routes,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
   execute:executeControl,select,diagramPoint,cancelGesture,beginPointer,startPaletteDrag,
+  planSplit:getSplitPlan,
+  previewSplit(plan){splitPreview=plan;renderSplitPreview();},
+  applySplit(plan,side){
+    if(reviewWorkspace||busy||gesture||currentRevision()!==plan.revision){error(new Error('The diagram changed. Open Insert step again.'));return;}
+    mutate('Step inserted. Both connections and the new node can be undone together.',()=>{
+      const result=applyConnectorSplit(model,plan.edgeId,plan,side);
+      selection=new Set([result.nodeId]);activeWaypoint=null;activeLabel=null;
+    },{spacing:false,expandContainers:false});viewport.focus({preventScroll:true});
+  },
   pickInsertIcon(returnFocus,onChoose,query){iconPicker.open({returnFocus,onChoose,query});},
   flushProperties:flushPropertyEdit,openProperties:()=>setPropertiesOpen(true),closeProperties:()=>setPropertiesOpen(false),onPanelChange:syncPanelToggles,
   activateWaypoint(id,index){select(id);activeWaypoint={edgeId:id,index};safeDraw({reroute:false});},
@@ -999,7 +1075,7 @@ function agentState(){
  const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
  reviewing:Boolean(reviewWorkspace),
- blocked:presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){
@@ -1014,7 +1090,7 @@ async function computeAgent(message,fn,{signal}={}){
 }
 async function enableWebMCP(){
  webmcpRegistration?.dispose();
- webmcpRegistration=await registerWebMCP({read:agentState,commit:commitAgent,importGitHub:files.importGitHub,
+ webmcpRegistration=await registerWebMCP({read:agentState,readRouteAudit:getRouteAudit,commit:commitAgent,importGitHub:files.importGitHub,
  applyMermaid:(source,options)=>computeAgent('Agent Mermaid source applied.',async previous=>{const incoming=await importMermaid(source,{layout:previous.settings.layout});return options.autoLayout?incoming:mergeSource(previous,incoming);},options),
  arrange:(action,ids,options)=>computeAgent('Agent arrangement applied.',async next=>{if(action==='auto-layout'){if(items(next).length)await layoutModel(next);}else{if(!Array.isArray(ids)||ids.some(id=>!items(next).some(n=>n.id===id)))throw new Error('Choose existing nodes or zones to arrange.');arrange(next,new Set(ids),action);}return next;},options),
  svg:async()=>{const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));return exportSvg(exported,exportRoutes).text;}

@@ -1,0 +1,6 @@
+.route-audit-panel{position:absolute;z-index:8;right:12px;top:44px;width:min(330px,calc(100% - 24px));max-height:calc(100% - 100px);overflow:auto;padding:12px;background:#101d30;color:#e2edf8;border:1px solid #486987;border-radius:10px;box-shadow:0 10px 24px #09182741;color-scheme:dark}
+.route-audit-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.route-audit-heading h2{margin:0;font-size:14px}.route-audit-heading button{min-height:28px;padding:4px 8px}
+.route-audit-panel p{margin:8px 0;font-size:12px;line-height:1.4;color:#bccee2}.route-audit-panel .route-audit-detail{font-size:11px;color:#aabbd0}
+.route-audit-list{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:5px}.route-audit-list button{display:block;white-space:normal;width:100%;text-align:left;line-height:1.35;padding:7px 9px}
+.route-audit-list strong,.route-audit-list span{display:block;overflow-wrap:anywhere}.route-audit-list span{font-size:11px;margin-top:2px;color:#c3d3e6}.route-audit-list [aria-pressed=true] span{color:#082f49}
+.route-audit-marker{pointer-events:none}.route-audit-marker path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}.route-audit-halo{stroke:#ffffff;stroke-width:8}.route-audit-stripe{stroke:#c2410c;stroke-width:4;stroke-dasharray:7 4}

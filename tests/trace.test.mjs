@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {traceFlow, traceVisibleObjects} from '../trace-flow.mjs?v=editor-five-1';
+import {traceFlow, traceVisibleObjects, traceWitness} from '../trace-flow.mjs?v=editor-five-1';
 import {createDiagramTools} from '../webmcp.mjs?v=editor-five-1';
 
 const object = id => ({id, label:id});
@@ -52,4 +52,13 @@ test('WebMCP trace returns stable results and is read-only',async()=>{
   await assert.rejects(tool.execute({sourceId:'entry',targetId:'db',apply:true}),/Unsupported/);
   await assert.rejects(tool.execute({sourceId:'entry',targetId:'db'},{signal:AbortSignal.abort()}),/cancelled/);
   assert.deepEqual(model,before);
+});
+
+test('the text witness follows arrow direction, uses stable shortest path, and excludes undirected lines',()=>{
+  const m=graph(),before=structuredClone(m);
+  assert.deepEqual(traceWitness(m,'entry','db'),['entry','backup','db']);
+  assert.deepEqual(traceWitness(m,'db','entry'),[]);
+  assert.deepEqual(traceWitness(m,'entry','sso'),['entry','sso']);
+  assert.deepEqual(traceWitness(m,'entry','entry'),[]);
+  assert.deepEqual(m,before);
 });

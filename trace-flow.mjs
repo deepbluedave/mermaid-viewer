@@ -55,3 +55,23 @@ export function traceVisibleObjects(model, nodeIds) {
   }
   return {projected, endpoints};
 }
+
+// A deterministic shortest witness is useful for narrating a trace. The full
+// trace still highlights every directed connection, including parallel paths.
+export function traceWitness(model, sourceId, targetId) {
+  const next = new Map([...model.nodes,...model.zones].map(({id})=>[id,[]]));
+  if (!next.has(sourceId) || !next.has(targetId) || sourceId===targetId) return [];
+  for (const edge of model.edges) {
+    if (edge.direction==='none') continue;
+    next.get(edge.source)?.push(edge.target);
+    if (edge.direction==='both') next.get(edge.target)?.push(edge.source);
+  }
+  const parent = new Map([[sourceId,null]]), queue = [sourceId];
+  for (let i=0;i<queue.length&&!parent.has(targetId);i++) for (const to of next.get(queue[i])||[]) {
+    if (parent.has(to)) continue;
+    parent.set(to,queue[i]); queue.push(to);
+  }
+  if (!parent.has(targetId)) return [];
+  const path=[];for(let id=targetId;id!==null;id=parent.get(id))path.push(id);
+  return path.reverse();
+}

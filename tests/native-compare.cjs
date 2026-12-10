@@ -1,0 +1,55 @@
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||process.env.PLAYWRIGHT_PATH||'playwright');
+const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
+ try {
+  const page=await browser.newPage({viewport:{width:1363,height:936}});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   window.compareTools={};Object.defineProperty(document,'modelContext',{value:{registerTool(tool){window.compareTools[tool.name]=tool;}}});
+  });
+  const baseline=JSON.parse(fs.readFileSync('diagrams/examples/aws-multi-az.mermaid-project.json', 'utf8'));
+  baseline.nodes.find(n=>n.id==='EC2B').notes='Legacy ownership path';
+  baseline.nodes.find(n=>n.id==='EC2A').x-=20;
+  const buf=Buffer.from(JSON.stringify(baseline));
+  const path='snapshots/old.json';
+  await page.route('https://api.github.com/repos/example/diagram/contents/'+path+'?ref=main',async route=>route.fulfill({json:{type:'file',size:buf.length,name:'old.json',path,encoding:'base64',sha:'1'.repeat(40),content:buf.toString('base64')}}));
+  const q=s=>page.locator(s),btn=name=>page.getByRole('button',{name,exact:true});
+  await page.goto(base+'/viewer.html');
+  await q('#loading').waitFor({state:'hidden'});
+  await btn('Examples').click();await page.getByText('AWS architectures',{exact:true}).last().click();
+  await btn('Open example copy: AWS: Three-AZ web workload').click();
+  await q('[data-object-id="EC2B"]').waitFor();
+  await page.waitForFunction(()=>window.compareTools.get_diagram);
+  const call=(name,input)=>page.evaluate(({name,input})=>window.compareTools[name].execute(input),{name,input});
+  const before=await call('get_diagram',{});
+  await btn('Review').click();await btn('Compare').click();
+  assert.equal(await q('#compare-file').evaluate(e=>document.activeElement===e),true);
+  await q('#compare-file').setInputFiles({name:'older-aws.json',mimeType:'application/json',buffer:buf});
+  await q('#compare-output').waitFor();
+  assert.match(await q('#compare-summary').innerText(),/1 changed · 1 layout only/);
+  await q('[data-filter="metadata"]').click();
+  assert.equal(await q('#compare-rows button').count(),1);
+  assert.match(await q('#compare-details').innerText(),/Legacy ownership path/);
+  assert.equal(await q('#compare-map-before [data-focus=true]').count(),1);
+  assert.equal(await q('#compare-map-after [data-focus=true]').count(),1);
+  const compared=await call('compare_diagram',{baselineJson:buf.toString()});
+  assert.deepEqual(compared.counts,{added:0,removed:0,changed:1,layoutOnly:1});
+  assert.equal(compared.revision,before.revision);
+  await q('#compare-github').fill('https://github.com/example/diagram/blob/main/'+path);
+  await q('#compare-fetch').click();
+  await page.waitForFunction(()=>document.querySelector('#compare-baseline-name').textContent.includes('snapshots/old.json'));
+  assert.equal(await q('#compare-output').isVisible(),true);
+  await page.setViewportSize({width:390,height:850});
+  const box=await q('#compare-dialog').boundingBox();assert(box.width<=390);
+  await page.setViewportSize({width:1363,height:936});
+  if(process.env.COMPARE_SCREENSHOT)await page.screenshot({path:process.env.COMPARE_SCREENSHOT});
+  await page.keyboard.press('Escape');await q('#compare-dialog').waitFor({state:'hidden'});
+  const after=await call('get_diagram',{});assert.deepEqual(after.model,before.model);
+  assert.equal(after.revision,before.revision);assert.deepEqual(after.selection,before.selection);
+  assert.deepEqual(errors,[]);
+  console.log('Comparison validated: AWS local and GitHub revisions, field and map filtering, WebMCP parity, no diagram edits.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1});

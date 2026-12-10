@@ -49,7 +49,10 @@ function runs(row){
   return row.children.length?[...row.children].map(t=>({value:t.textContent,bold:Number(t.getAttribute('font-weight'))>=600,italic:t.getAttribute('font-style')==='italic'})):[{value:row.textContent}];
 }
 
-export function editableDiagramPptx(svg){
+const fontHundredths=(css,scale)=>Math.max(100,rounded(parseFloat(css.fontSize)*scale/127));
+
+// Read styles in the same isolated document used by the exported shapes.
+function withSvgFrame(svg,fn){
   // Isolate export styles from the editor. The iframe is never shown or navigated.
   const frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.tabIndex=-1;
   Object.assign(frame.style,{position:'fixed',left:'-10000px',top:'-10000px',visibility:'hidden',width:Math.ceil(svg.width)+'px',height:Math.ceil(svg.height)+'px',border:'0'});
@@ -59,7 +62,22 @@ export function editableDiagramPptx(svg){
     const parsed=new DOMParser().parseFromString(svg.text,'image/svg+xml');
     const root=doc.importNode(parsed.documentElement,true);doc.body.style.margin='0';doc.body.append(root);
     if(root.localName!=='svg')throw new Error('The diagram export did not produce valid SVG.');
-    const fit=fitSlide(svg.width,svg.height),scale=fit.cx/svg.width,inverse=root.getScreenCTM().inverse();
+    return fn(root,win,fitSlide(svg.width,svg.height));
+  }finally{frame.remove();}
+}
+
+export function measureEditableSlide(svg){
+  return withSvgFrame(svg,(root,win,fit)=>{
+    const scale=fit.cx/svg.width;
+    const sizes=[...root.querySelectorAll('#diagram-scene text')].filter(el=>el.textContent.trim()).map(el=>win.getComputedStyle(el))
+      .filter(css=>css.display!=='none'&&css.opacity!=='0').map(css=>fontHundredths(css,scale)/100);
+    return {labelCount:sizes.length,minPt:sizes.length?Math.min(...sizes):null,maxPt:sizes.length?Math.max(...sizes):null,smallCount:sizes.filter(n=>n<18).length};
+  });
+}
+
+export function editableDiagramPptx(svg){
+  return withSvgFrame(svg,(root,win,fit)=>{
+    const scale=fit.cx/svg.width,inverse=root.getScreenCTM().inverse();
     const scene=root.querySelector('#diagram-scene');
     const convert=(el,x,y)=>{const p=new DOMPoint(x,y).matrixTransform(el.getScreenCTM()).matrixTransform(inverse);return {x:fit.x+rounded((p.x-root.viewBox.baseVal.x)*scale),y:fit.y+rounded((p.y-root.viewBox.baseVal.y)*scale)};};
     const box=(el,b)=>bounds([convert(el,b.x,b.y),convert(el,b.x+b.width,b.y+b.height)]);
@@ -83,7 +101,7 @@ export function editableDiagramPptx(svg){
       const path=sample(el,el.localName==='polygon');return path?[path]:[];
     };
     function textShape(el,r,name){
-      const css=win.getComputedStyle(el),[rgb]=rgba(css.fill),font=Math.max(100,rounded(parseFloat(css.fontSize)*scale/127));
+      const css=win.getComputedStyle(el),[rgb]=rgba(css.fill),font=fontHundredths(css,scale);
       const paragraphs=[...el.children].filter(c=>c.localName==='tspan');if(!paragraphs.length)paragraphs.push(el);
       const align=el.getAttribute('text-anchor')==='middle'?'ctr':el.getAttribute('text-anchor')==='end'?'r':'l';
       const lines=paragraphs.map(row=>`<a:p><a:pPr algn="${align}"><a:lnSpc><a:spcPct val="110000"/></a:lnSpc></a:pPr>${runs(row).map(({value,bold,italic})=>`<a:r><a:rPr lang="en-GB" sz="${font}" b="${bold?1:0}" i="${italic?1:0}">${solid(rgb||'111827')}<a:latin typeface="Arial"/></a:rPr><a:t xml:space="preserve">${esc(value)}</a:t></a:r>`).join('')}<a:endParaRPr lang="en-GB" sz="${font}"/></a:p>`).join('');
@@ -132,5 +150,5 @@ export function editableDiagramPptx(svg){
       }
     }
     return packPresentation(shapes.join(''));
-  }finally{frame.remove();}
+  });
 }

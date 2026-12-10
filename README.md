@@ -12,6 +12,13 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN, account, or internet connection is needed to run it. Use HTTP rather than opening the HTML directly: the browser loads local modules, WebAssembly, and example files. Stop the server with Ctrl+C.
 
+## Reviewing architecture changes
+
+- **Insert step here** (right-click a connector) previews a new step on or near that route. Choose which segment retains the label and associated notes. The existing outer attachment sides are retained; if the step cannot fit without moving surrounding objects, insertion is refused. One Undo restores the original connection.
+- In **Review → Trace**, use **Pick on canvas** or search by label, ID or zone. The canvas highlights all relevant routes; the summary reads out one directed route. **Check route readability** in Commands or View highlights long stretches that look like a zone border or cross an unrelated zone, without rerouting anything. It checks visible orthogonal routes and reports possible issues, not model errors.
+- **Export → Preview PowerPoint slide** reports text size in the actual editable slide and previews its fit. Choose the entire diagram, the selection, or an active traced flow. The preview shows layout and artwork; Office's exact text rendering can differ. Existing quick exports remain.
+- **Review → Compare** compares the working diagram against a local Studio JSON project or a public GitHub Studio JSON file at a branch, tag or commit. It uses stable IDs and separates layout-only changes from changes to the architecture, routes and metadata. It does not replace the working diagram. WebMCP exposes the same read-only comparison and route checks as `compare_diagram` and `check_route_readability`.
+
 ## GitHub Pages
 
 The [hosted editor](https://deepbluedave.github.io/mermaid-viewer/) uses GitHub Pages. In repository **Settings → Pages**, choose **Deploy from a branch**, **main**, and **/(root)**. The root `index.html` opens `viewer.html`; `.nojekyll` publishes the static files directly. No build workflow is required. Assets use relative URLs so the viewer also works beneath the `/mermaid-viewer/` project path.

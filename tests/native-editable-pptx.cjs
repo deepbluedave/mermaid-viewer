@@ -19,7 +19,7 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
    let i=0;while(b.readUInt32LE(i)===0x04034b50){const names=b.readUInt16LE(i+26),data=b.readUInt32LE(i+18),start=i+30+names+b.readUInt16LE(i+28);parts.set(b.subarray(i+30,i+30+names).toString(),b.subarray(start,start+data));i=start+data;}
    return parts;
   }
-  const parts=await download('PowerPoint – editable shapes'),slide=parts.get('ppt/slides/slide1.xml').toString();
+  const parts=await download('Editable PowerPoint'),slide=parts.get('ppt/slides/slide1.xml').toString();
   assert(![...parts.keys()].some(s=>s.startsWith('ppt/media/')));
   assert.match(slide,/<p:grpSp>/);assert.match(slide,/<a:custGeom>/);assert.match(slide,/<a:tailEnd type="triangle"/);
   for(const label of ['Weather mast','Verified?','Readings'])assert(slide.includes(label));
