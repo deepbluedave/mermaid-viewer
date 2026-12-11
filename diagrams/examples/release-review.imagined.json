@@ -1,0 +1,250 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Release review: evidence and decision",
+  "diagram": {
+    "zones": [
+      {
+        "id": "Preparation",
+        "label": "01  /  Prepare the change",
+        "x": 30,
+        "y": 26,
+        "width": 520,
+        "height": 320,
+        "backgroundColor": "#EBF3F8",
+        "borderColor": "#376C8D",
+        "fontColor": "#183047",
+        "description": "The repository initiates the workflow. The agent collects evidence but cannot approve or publish."
+      },
+      {
+        "id": "Decision",
+        "label": "02  /  Human decision",
+        "x": 644,
+        "y": 26,
+        "width": 566,
+        "height": 320,
+        "backgroundColor": "#F2F0F7",
+        "borderColor": "#63557F",
+        "fontColor": "#183047",
+        "description": "Approval and requests for changes are mutually exclusive. A person owns the decision."
+      }
+    ],
+    "nodes": [
+      {
+        "id": "Repo",
+        "label": "GitHub repository",
+        "x": 64,
+        "y": 94,
+        "width": 170,
+        "height": 76,
+        "parentId": "Preparation",
+        "backgroundColor": "#FFFFFF",
+        "borderColor": "#2E536E",
+        "fontColor": "#172D41",
+        "shape": "rounded",
+        "description": "The pull request contains the proposed changes and the exact commit to be reviewed.",
+        "labelIcon": "logos:github-icon"
+      },
+      {
+        "id": "Agent",
+        "label": "Gather evidence for review",
+        "x": 342,
+        "y": 94,
+        "width": 172,
+        "height": 76,
+        "parentId": "Preparation",
+        "backgroundColor": "#DBEEF8",
+        "borderColor": "#2E536E",
+        "fontColor": "#172D41",
+        "shape": "rounded",
+        "description": "The agent collects check results and links to the evidence. It does not make the release decision.",
+        "labelIcon": "studio:agent"
+      },
+      {
+        "id": "Reviewer",
+        "label": "Human release reviewer",
+        "x": 678,
+        "y": 94,
+        "width": 164,
+        "height": 76,
+        "parentId": "Decision",
+        "backgroundColor": "#E7E2F5",
+        "borderColor": "#63557F",
+        "fontColor": "#172D41",
+        "shape": "rounded",
+        "description": "The reviewer checks the findings against the change and makes the release decision.",
+        "labelIcon": "studio:human"
+      },
+      {
+        "id": "Gate",
+        "label": "Ready?",
+        "x": 890,
+        "y": 87,
+        "width": 112,
+        "height": 90,
+        "parentId": "Decision",
+        "backgroundColor": "#F9F3DE",
+        "borderColor": "#766132",
+        "fontColor": "#172D41",
+        "shape": "diamond",
+        "description": "Decision: have checks passed and is the evidence sufficient?"
+      },
+      {
+        "id": "Publish",
+        "label": "Publish release",
+        "x": 1062,
+        "y": 94,
+        "width": 122,
+        "height": 76,
+        "parentId": "Decision",
+        "backgroundColor": "#E2F2EA",
+        "borderColor": "#37735B",
+        "fontColor": "#172D41",
+        "shape": "rounded",
+        "description": "An authorised release step publishes the approved commit.",
+        "labelIcon": "lucide:upload-cloud"
+      },
+      {
+        "id": "Return",
+        "label": "Request changes before release",
+        "x": 848,
+        "y": 242,
+        "width": 196,
+        "height": 70,
+        "parentId": "Decision",
+        "backgroundColor": "#FAE9DB",
+        "borderColor": "#8A4F22",
+        "fontColor": "#172D41",
+        "shape": "rounded",
+        "description": "A change request goes back to the repository. Changes restart the review.",
+        "labelIcon": "lucide:message-square"
+      }
+    ],
+    "connections": [
+      {
+        "id": "Propose",
+        "source": "Repo",
+        "target": "Agent",
+        "sourceSide": "east",
+        "targetSide": "west",
+        "label": "Pull request",
+        "points": [
+          {
+            "x": 234,
+            "y": 132
+          },
+          {
+            "x": 342,
+            "y": 132
+          }
+        ],
+        "color": "#2E5870",
+        "style": "normal"
+      },
+      {
+        "id": "Handoff",
+        "source": "Agent",
+        "target": "Reviewer",
+        "sourceSide": "east",
+        "targetSide": "west",
+        "label": "Findings",
+        "points": [
+          {
+            "x": 514,
+            "y": 132
+          },
+          {
+            "x": 678,
+            "y": 132
+          }
+        ],
+        "color": "#2E5870",
+        "style": "normal"
+      },
+      {
+        "id": "Assess",
+        "source": "Reviewer",
+        "target": "Gate",
+        "sourceSide": "east",
+        "targetSide": "west",
+        "label": "",
+        "points": [
+          {
+            "x": 842,
+            "y": 132
+          },
+          {
+            "x": 890,
+            "y": 132
+          }
+        ],
+        "color": "#2E5870",
+        "style": "normal"
+      },
+      {
+        "id": "Approve",
+        "source": "Gate",
+        "target": "Publish",
+        "sourceSide": "east",
+        "targetSide": "west",
+        "label": "Yes",
+        "points": [
+          {
+            "x": 1002,
+            "y": 132
+          },
+          {
+            "x": 1062,
+            "y": 132
+          }
+        ],
+        "color": "#37735B",
+        "style": "normal"
+      },
+      {
+        "id": "Decline",
+        "source": "Gate",
+        "target": "Return",
+        "sourceSide": "south",
+        "targetSide": "north",
+        "label": "Not yet",
+        "points": [
+          {
+            "x": 946,
+            "y": 177
+          },
+          {
+            "x": 946,
+            "y": 242
+          }
+        ],
+        "color": "#8A4F22",
+        "style": "normal"
+      },
+      {
+        "id": "Feedback",
+        "source": "Return",
+        "target": "Repo",
+        "sourceSide": "west",
+        "targetSide": "south",
+        "label": "Revision notes",
+        "points": [
+          {
+            "x": 848,
+            "y": 277
+          },
+          {
+            "x": 149,
+            "y": 277
+          },
+          {
+            "x": 149,
+            "y": 170
+          }
+        ],
+        "color": "#8A4F22",
+        "style": "dashed"
+      }
+    ]
+  }
+}

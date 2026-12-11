@@ -39,3 +39,23 @@ test('the portable Drawing Skill includes pre-render checks and actual icon math
  assert.match(repoDrawingSkill(),/never delete a required branch/);
  assert.match(repoDrawingSkill(),/bend \(120, 652\)/);
 });
+
+test('design references link to rendered diagrams and matching editable sources',async()=>{
+ const html=await readFile(new URL('../agent.html',import.meta.url),'utf8');
+ const names=['release-review','aws-multi-az','kanban-invoice-exceptions'];
+ for(const name of names){
+   const path='diagrams/examples/'+name,project=path+(name==='release-review'?'.imagined.json':'.mermaid-project.json');
+   assert.ok(html.includes('./'+project));
+   assert.ok(html.includes('src="./'+path+'.svg"'));
+   assert.match(await readFile(new URL('../'+path+'.svg',import.meta.url),'utf8'),/<svg\b/);
+   const parsed=JSON.parse(await readFile(new URL('../'+project,import.meta.url),'utf8'));
+   assert.ok((parsed.diagram??parsed).nodes.length>3);
+ }
+ const data=JSON.parse(await readFile(new URL('../diagrams/examples/release-review.imagined.json',import.meta.url),'utf8'));
+ const {model}=openDrawingEnvelope(data);
+ const {auditRoutes}=await import('../route-audit.mjs');
+ const {nodeMetrics}=await import('../core.mjs');
+ const node=model.nodes.find(n=>n.id==='Agent');
+ assert.equal(node.labelIcon,'studio:agent');assert.ok(nodeMetrics(node).lines.length>1);
+ assert.deepEqual(auditRoutes(model,new Map(model.edges.map(e=>[e.id,e.authoredPath]))).findings,[]);
+});
