@@ -20,6 +20,8 @@ Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN
 
 For a revision of an Imagined Layout with exact paths, explicitly include the current geometry in the skill. IDs are replaced with anonymous aliases; labels and notes are separate opt-ins. Inspect the preview before sharing. Return the revision token and aliases unchanged. In the same browser tab, Studio can restore original IDs and private text using its local in-memory snapshot, then **Review → Compare** can compare layouts. If the snapshot is no longer available, the file still opens with the returned data. The snapshot is not written to disk or sent to the agent.
 
+For agents without an interactive browser, share the [standalone Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) and ask for an `.imagined.json` file.
+
 Repository agents can use [the Drawing Skill](.agents/skills/studio-imagined-drawing/SKILL.md), with the same worked example. Maintainers regenerate it with `npm run build:drawing-skill`; tests check it agrees with the in-app skill.
 
 ## Agent-authored layouts (WebMCP)

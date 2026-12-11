@@ -77,3 +77,26 @@ test('source coverage counts real descriptions and remains advisory',()=>{
  assert.match(describeSourceCoverage(model.nodes),/1\/3 node descriptions; 1\/3 node links; 2 missing descriptions/);
  assert.match(describeSourceCoverage(model.nodes),/does not open links or verify sources/);
 });
+
+test('headless validation works for editable files and rejects a malformed route',async()=>{
+ const {spawnSync}=await import('node:child_process');
+ const {mkdtemp,writeFile,rm}=await import('node:fs/promises');
+ const {tmpdir}=await import('node:os');
+ const {join}=await import('node:path');
+ const {fileURLToPath}=await import('node:url');
+ const dir=await mkdtemp(join(tmpdir(),'studio-drawing-'));
+ const cli=fileURLToPath(new URL('../tools/check-imagined-layout.mjs',import.meta.url));
+ const check=p=>spawnSync(process.execPath,[cli,p],{encoding:'utf8'});
+ try {
+   const path=join(dir,'sample.imagined.json'), sample=portableExample();
+   await writeFile(path,JSON.stringify(sample));
+   const valid=check(path);
+   assert.equal(valid.status,0,valid.stderr);
+   assert.match(valid.stdout,/3 nodes, 1 zones, 2 connections/);
+   sample.diagram.connections[1].points[1].x++;
+   await writeFile(path,JSON.stringify(sample));
+   const invalid=check(path);
+   assert.equal(invalid.status,1);
+   assert.match(invalid.stderr,/horizontal or vertical/);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
