@@ -1,3 +1,5 @@
+import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=3';
+import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=node-links-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -160,6 +162,7 @@ function updateView() {
 function pendingUndo(){return Boolean(pendingPropertyEdit?.before&&JSON.stringify(pendingPropertyEdit.before)!==JSON.stringify(model));}
 function updateControls() {
   if(files)dirty=files.state().dirty;
+  $('btn-imagine').disabled=busy;
   $('btn-undo').disabled=busy||!(history.past.length||pendingUndo());$('btn-redo').disabled=busy||!history.future.length;
   $('btn-delete').disabled=busy||!selection.size;$('btn-discard').disabled=busy||!sourceDirty;
   $('btn-delete').title=activeWaypoint?'Delete waypoint':'Delete selected objects';$('btn-delete').setAttribute('aria-label',$('btn-delete').title);
@@ -214,8 +217,8 @@ function draw({inspect=true,reroute=true}={}) {
   world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
-function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
-  if(releaseEditedAuthoredPaths(before,model))reroute=true;
+function commit(before,message,{forceSource=false,inspect=true,reroute=true,keepAuthored=false}={}) {
+  if(!keepAuthored&&releaseEditedAuthoredPaths(before,model))reroute=true;
   if(history.record(before,model)){dirty=true;syncSource(forceSource);status(message);}
   safeDraw({inspect,reroute});
 }
@@ -855,7 +858,7 @@ viewport.addEventListener('wheel',event=>{if(event.target.closest('.zoom-toolbar
 function fit(){if(!items(model).length)return;const scene=world.querySelector('#diagram-scene');if(!scene)return;const b=scene.getBBox(),padding=54;const scale=Math.max(.02,Math.min(1.25,(viewport.clientWidth-2*padding)/Math.max(1,b.width),(viewport.clientHeight-2*padding)/Math.max(1,b.height)));model.settings.view={x:(viewport.clientWidth-b.width*scale)/2-b.x*scale,y:(viewport.clientHeight-b.height*scale)/2-b.y*scale,scale};updateView();}
 function deleteSelected(){if(activeWaypoint&&selection.has(activeWaypoint.edgeId)){mutate('Waypoint removed.',()=>{object(model,activeWaypoint.edgeId)?.waypoints?.splice(activeWaypoint.index,1);activeWaypoint=null;});return;}mutate('Selection deleted.',()=>{deleteSelection(model,selection);selection.clear();});}
 function undo(redo=false){if(reviewWorkspace||busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();const view={...model.settings.view};const next=redo?history.redo(model):history.undo(model);if(!next)return;model=next;model.settings.view=view;activeWaypoint=null;activeLabel=null;selection=new Set([...selection].filter(id=>object(model,id)));dirty=true;syncSource();safeDraw();status(redo?'Edit redone.':'Edit undone.');}
-async function runAsync(message,fn,{forceSource=false,signal}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));if(signal?.aborted)throw new Error('GitHub import cancelled; no edits applied.');router.route(model);commit(before,message,{forceSource});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
+async function runAsync(message,fn,{forceSource=false,signal,keepAuthored=false}={}){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();const before=copy(model),oldSelection=new Set(selection);loading(true,message);try{await fn();validateModel(model);await ensureIconPacks(modelIconReferences(model));if(signal?.aborted)throw new Error('GitHub import cancelled; no edits applied.');router.route(model);commit(before,message,{forceSource,keepAuthored});if(forceSource)syncSource(true);$('error-banner').hidden=true;return true;}catch(e){model=before;selection=oldSelection;safeDraw();error(e);return false;}finally{loading(false);}}
 async function applySource(){flushPropertyEdit();const draft=editor.value;if(!draft.trim()){error(new Error('Enter a Mermaid flowchart, or choose New for an empty diagram.'));return;}let fresh=false;const applied=await runAsync('Source applied.',async()=>{const parsed=await importMermaid(draft,{layout:model.settings.layout}),ids=new Set(items(model).map(n=>n.id));fresh=!items(parsed).some(n=>ids.has(n.id));model=mergeSource(model,parsed);selection=new Set([...selection].filter(id=>object(model,id)));},{forceSource:true});if(applied&&fresh)fit();}
 async function loadExample(name){if(!name)return;try{const response=await fetch(`./diagrams/${name}.mmd`);if(!response.ok)throw new Error('The local example could not be loaded.');await files.load(new File([await response.text()],name+'.mmd',{type:'text/plain'}));}catch(e){error(e);}finally{$('example').value='';}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
@@ -1109,8 +1112,37 @@ files=createProjectFiles({
   }
 });
 const drawingSkill=createDrawingSkillUI({getModel:()=>model,rememberRevision:files.rememberRevision,openDrawing:files.openPortableText});
+const canReplaceImagined=()=>!reviewWorkspace&&!sourceDirty&&!files.state().connected;
+const imagineEntry=createImagineEntry({
+  model:()=>model,revision:currentRevision,remember:files.rememberRevision,canReplace:canReplaceImagined,
+  draw:text=>files.openPortableText(JSON.stringify(expandImagineShortcuts(parseDrawingJSON(text)))),
+  async replace(text,context){
+    if(!canReplaceImagined())throw new Error('This tab cannot be replaced here. Draw the revision in a new tab.');
+    if(!context||context.before!==currentRevision())throw new Error('The original changed. Show the current layout again before replacing.');
+    const data=expandImagineShortcuts(parseDrawingJSON(text));
+    if(data.revision!==context.token)throw new Error('Keep the exact revision token from the displayed current layout to replace this tab.');
+    const {model:next}=openDrawingEnvelope(data,token=>token===context.token?context.mapping:null);
+    // Keep the document’s preferences and camera. This operation changes its diagram, not its file identity.
+    next.settings={...model.settings,authoredLayout:true};
+    const carry={node:['container','containerSize','collapsed','collapsible','borderWidth','borderStyle','showDescription','iconSize','iconForm'],zone:['collapsed','collapsible','padding','borderWidth','borderStyle','showDescription'],edge:['textFormat','borderWidth','labelBackgroundColor','fontColor']};
+    for(const [type,list] of [['node',next.nodes],['zone',next.zones],['edge',next.edges]])for(const item of list){
+      const previous=object(model,item.id);
+      if(!previous||!(type==='node'?model.nodes:type==='zone'?model.zones:model.edges).includes(previous))continue;
+      for(const key of carry[type])if(previous[key]!==undefined)item[key]=copy(previous[key]);
+    }
+    pruneAttachmentOrders(next);
+    if(!await runAsync('Current diagram replaced. Undo restores the original.',async()=>{
+      model=next;selection.clear();activeWaypoint=activeLabel=null;
+    },{forceSource:true,keepAuthored:true}))throw new Error('Could not replace the diagram. The original was kept.');
+  },
+});
+function showImagine(invoker){
+  if(!drawingSkill.isOpen()&&!files.dialogOpen()&&!examplesDialog.open&&!pptxPreview.isOpen()&&!compareDialog.isOpen()&&prepareFileAction())imagineEntry.show(invoker);
+}
+$('btn-imagine').addEventListener('click',e=>showImagine(e.currentTarget));
+window.addEventListener('hashchange',()=>{if(location.hash==='#imagine')showImagine($('btn-imagine'));});
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !imagineEntry.isOpen()&&!drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -1159,7 +1191,7 @@ function agentState(){
  const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
  reviewing:Boolean(reviewWorkspace),
- blocked:drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:imagineEntry.isOpen()?'Close Imagine a diagram before editing.':drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){
@@ -1185,5 +1217,5 @@ async function enableWebMCP(){
 }
 window.addEventListener('pagehide',()=>webmcpRegistration?.dispose());
 window.addEventListener('pageshow',event=>{if(event.persisted&&router)enableWebMCP();});
-async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
+async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();if(location.hash==='#imagine')showImagine($('btn-imagine'));await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
 loading(true,'Starting local engines…');start();
