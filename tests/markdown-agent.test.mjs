@@ -18,14 +18,16 @@ test('the only browser-agent entry point redirects to the Markdown guide',async(
  assert.doesNotMatch(controls,/open-imagined/);
 });
 
-test('Markdown teaches composition separately and embeds a complete layout',async()=>{
+test('Markdown describes a coordinate medium and embeds a complete layout',async()=>{
  const md=await load('agent.md');
  assert.equal(md,browserFreeDrawingGuide());
  for(const guide of [md,repoDrawingSkill()]){
-   assert.match(guide,/Semantics.*Composition.*Spatial reasoning.*Verification/s);
-   assert.match(guide,/what should the reader notice first/i);
+   assert.match(guide,/Think on graph paper/);
+   assert.match(guide,/editable geometry, not an image/);
+   assert.match(guide,/Change what serves the request and leave the rest alone/i);
+   assert.match(guide,/use it as a final visual check, not as a layout loop/);
    assert.match(guide,/File → Open…/);
-   assert.match(guide,/never delete a required branch/);
+   assert.doesNotMatch(guide,/## Compose the story before placing boxes|Imagine a diagram → Icons/);
  }
  assert.doesNotMatch(md,/agent\.html|Open Imagined Layout|browser form/);
  const fence=String.fromCharCode(96).repeat(3);
@@ -62,6 +64,17 @@ test('every portable example is linked and imports without browser shortcuts',as
  const {auditRoutes}=await import('../route-audit.mjs');
  assert.ok(nodeMetrics(model.nodes.find(n=>n.id==='Agent')).lines.length>1);
  assert.deepEqual(auditRoutes(model,new Map(model.edges.map(e=>[e.id,e.authoredPath]))).findings,[]);
+});
+
+test('a local edit changes only the intended node and route endpoint',async()=>{
+ const file=await parse('diagrams/examples/agent-label-icons.imagined.json');
+ const before=openDrawingEnvelope(file).model;
+ file.diagram.nodes[1].x+=40;
+ file.diagram.connections[0].points.at(-1).x+=40;
+ const after=openDrawingEnvelope(file).model;
+ assert.deepEqual(after.nodes[0],before.nodes[0]);
+ assert.equal(after.nodes[1].x,before.nodes[1].x+40);
+ assert.deepEqual(after.edges[0].authoredPath,[before.edges[0].authoredPath[0],{...before.edges[0].authoredPath[1],x:before.edges[0].authoredPath[1].x+40}]);
 });
 
 test('standalone schema matches the importer and requires exact points',async()=>{
