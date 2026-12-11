@@ -317,3 +317,7 @@ and can be combined with `category`. Omit both for the whole catalogue.
 Give the agent the normal editor link and your drawing brief. **Imagine a diagram** shows a complete JSON example and a labelled **Diagram JSON** input. The agent can author one complete layout and select **Draw diagram** to open an editable draft. Link directly to `viewer.html#imagine` to open the panel on arrival. No account integration, clipboard permission or developer tools required.
 
 **Revise the current diagram** exposes an Imagined Layout on demand, with anonymous IDs and no real labels, notes or links unless selected. Keep the revision token and IDs for objects being revised. The result opens beside the original by default. For an eligible local Edit tab without a pending source draft, explicitly select **Replace current tab** to commit the revision as one Undo step.
+
+In **Imagine a diagram → Icons**, use the exact `pack:name` references shown beside common roles, or filter **Browse or search all icon packs**. Add `"shape":"icon"` and `"icon":"studio:agent"` (for example) to a node; no file uploads, extensions or WebMCP are needed. Choose the **Agent reviews a document** example for ready-to-draw icon JSON.
+
+For technical diagrams, choose **Technical metadata · identity gateway** for a worked example. Use `description` and `notes` for useful context and `attributes` on nodes for searchable facts such as `Access: Read only`. Existing labels, notes, attributes and links stay out of shared revision context unless explicitly selected.

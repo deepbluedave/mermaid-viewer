@@ -1,9 +1,28 @@
-import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=node-links-1';
+import {createImagineIconLibrary,imagineIconFields} from './imagine-icons.mjs?v=1';
+import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
 import {sidePoint,usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
-import {imaginedGuide} from './imagined-diagram.mjs?v=node-links-1';
+import {imaginedGuide} from './imagined-diagram.mjs?v=metadata-1';
 const $=id=>document.getElementById('imagine-'+id);
 
 export function imagineExample(id='intro'){
+  if(id==='icons'){
+    const file=imagineExample();
+    file.title='Agent reviews a document';
+    const [agent,doc]=file.diagram.nodes;
+    Object.assign(agent,{label:'Review agent',height:108,...imagineIconFields('studio:agent')});
+    Object.assign(doc,{label:'Case document',height:108,...imagineIconFields('lucide:file-text')});
+    for(const e of file.diagram.connections)delete e.points;
+    return file;
+  }
+  if(id==='technical'){
+    const file=imagineExample('clear_corridor');
+    const gateway=file.diagram.nodes.find(n=>n.id==='Gateway');
+    gateway.description='Validates the delegated identity before it can request account records.';
+    gateway.notes='Hypothetical design. Verify token lifetime and revocation with the identity team.';
+    gateway.attributes=[{name:'Access',value:'Read only'},{name:'Trust boundary',value:'Issuer'},{name:'Evidence status',value:'Illustrative'}];
+    file.diagram.connections.find(e=>e.id==='Read').notes='The issuer still enforces authorization for each request.';
+    return file;
+  }
   if(id!=='intro'){
     const {title,diagram}=imaginedGuide(id).examples[0];
     return {format:DRAWING_FORMAT,version:1,title,diagram};
@@ -56,8 +75,9 @@ export function expandImagineShortcuts(file){
 
 export function createImagineEntry(api){
   const dialog=$('dialog'),input=$('json'),res=$('status'),context=$('context'),msg=$('context-status'),replacement=$('replace');
+  const library=createImagineIconLibrary(dialog);
   let busy=false,revision=null,returnFocus=null;
-  const options=['labels','notes','links'];
+  const options=['labels','notes','links','attributes'];
   function clearContext(){
     revision=null; context.hidden=true; context.textContent='';$('copy').hidden=true; replacement.checked=false;$('replace-row').hidden=true;
     msg.textContent=''; $('draw').textContent='Draw diagram';
@@ -99,7 +119,7 @@ export function createImagineEntry(api){
   });
   $('close').addEventListener('click',()=>{if(!busy)dialog.close();});
   dialog.addEventListener('cancel',event=>{if(busy)event.preventDefault();});
-  dialog.addEventListener('close',()=>{clearContext();if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
+  dialog.addEventListener('close',()=>{library.reset();clearContext();if(returnFocus?.isConnected)returnFocus.focus({preventScroll:true});returnFocus=null;});
   return {isOpen:()=>dialog.open,show(invoker){
     if(dialog.open)return;
     clearContext();returnFocus=invoker;input.value='';input.removeAttribute('aria-invalid');res.textContent='';$('draw').textContent='Draw diagram';

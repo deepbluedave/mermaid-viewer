@@ -1,6 +1,7 @@
 import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
+import {MAX_ATTRIBUTES,MAX_ATTRIBUTE_NAME,MAX_ATTRIBUTE_VALUE} from './diagram-find.mjs?v=editor-five-1';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';
 
 const shapeNames=['rectangle','rounded','diamond','circle','cylinder','stadium','hexagon','document','cloud','person','icon'];
@@ -14,13 +15,14 @@ const hex={type:'string',pattern:'^#[0-9A-Fa-f]{6}$'};
 const style={backgroundColor:hex,borderColor:hex,fontColor:hex};
 const bounds={id:ident,label:str(),x:coord,y:coord,width:dim,height:dim,parentId:ident,description:str(1000),notes:str(2000),...style};
 const required=['id','label','x','y','width','height'];
+const attributes={type:'array',maxItems:MAX_ATTRIBUTES,items:obj({name:{...str(MAX_ATTRIBUTE_NAME),minLength:1},value:str(MAX_ATTRIBUTE_VALUE)},['name','value'])};
 export const imaginedDiagramSchema=obj({
  zones:{type:'array',maxItems:70,items:obj(bounds,required)},
- nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
+ nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,attributes,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
  connections:{type:'array',maxItems:200,items:obj({
    id:ident,source:ident,target:ident,label:str(180),sourceSide:{type:'string',enum:cardinal},targetSide:{type:'string',enum:cardinal},
    points:{type:'array',minItems:2,maxItems:MAX_AUTHORED_POINTS,items:obj({x:coord,y:coord},['x','y'])},
-   color:hex,direction:{type:'string',enum:['forward','both','none']},style:{type:'string',enum:['normal','dashed','thick']},notes:str(2000)
+   color:hex,direction:{type:'string',enum:['forward','both','none']},style:{type:'string',enum:['normal','dashed','thick']},description:str(1000),notes:str(2000)
  },['id','source','target','sourceSide','targetSide','points'])}
 },['nodes','zones','connections']);
 export const imaginedTitleSchema={...str(90),minLength:1};
@@ -76,7 +78,7 @@ const examples=[
 export function imaginedGuide(exampleId){
   if(exampleId!==undefined&&!examples.some(e=>e.id===exampleId))throw new Error('Choose an example ID returned by the guide.');
   return {version:1,coordinates:'Absolute canvas units, x right and y down. Supply entire polylines including attachment points, not routing hints.',
-    rules:['Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
+    rules:['Use short labels. Add a one-sentence description explaining the role of a key component, notes for evidence, assumptions or open questions, and searchable node attributes as {name,value} strings for facts confirmed by the brief or sources. Do not fill unknown fields by guessing.', 'Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
       'Use generous dimensions and leave space for labels and boundary captions; fit children inside parents.',
       'Keep the same identifiers and endpoints if revising an existing diagram. Studio validates structure, not the intended meaning.',
       'Read get_diagram for expectedRevision, then call submit_llm_imagined_diagram with a title and diagram. It opens a separate unsaved tab; the old tab stays untouched.',

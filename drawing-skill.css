@@ -25,3 +25,17 @@
 .imagine-options{display:flex;gap:.45rem .85rem;align-items:center;flex-wrap:wrap}
 .imagine-dialog [hidden]{display:none}
 @media(max-width:650px){.imagine-columns{grid-template-columns:1fr}.imagine-launch{font-size:11px;padding-inline:5px}}
+.imagine-icons{border-top:1px solid #3b5774;margin-top:.8rem;padding-top:.45rem}
+.imagine-icons details{margin-top:.55rem;padding:.25rem 0;border:0}
+.imagine-icon-suggestions,.imagine-icon-results{margin:.4rem 0;padding:0;list-style:none;display:grid;gap:5px}
+.imagine-icon-suggestions{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.imagine-icon-suggestions button,.imagine-icon-results button{width:100%;text-align:left;padding:5px 8px;line-height:1.4;white-space:normal}
+.imagine-icons code{color:#b5e5fb;font-size:11px;overflow-wrap:anywhere}
+.imagine-icon-filters{display:flex;flex-wrap:wrap;gap:8px;margin:.35rem 0}
+.imagine-icon-filters :is(input,select){min-height:30px;background:#0a1625;color:#edf6ff;border:1px solid #436281;border-radius:5px;padding:4px 6px}
+.imagine-icon-results{grid-template-columns:repeat(auto-fit,minmax(169px,1fr));max-height:218px;overflow:auto}
+.imagine-icon-results button{height:100%;display:flex;flex-wrap:wrap;column-gap:6px;align-items:center}
+.imagine-icon-results code{flex-basis:100%}
+.imagine-icon-results button[aria-pressed=true]{outline:2px solid #80c9ef;outline-offset:-2px}
+.imagine-icon-pagination{display:flex;flex-wrap:wrap;gap:6px}
+#imagine-icon-copy-status{margin-left:8px;font-size:12px}
