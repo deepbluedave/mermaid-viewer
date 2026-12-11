@@ -319,3 +319,5 @@ Give the agent the normal editor link and your drawing brief. **Imagine a diagra
 **Revise the current diagram** exposes an Imagined Layout on demand, with anonymous IDs and no real labels, notes or links unless selected. Keep the revision token and IDs for objects being revised. The result opens beside the original by default. For an eligible local Edit tab without a pending source draft, explicitly select **Replace current tab** to commit the revision as one Undo step.
 
 In **Imagine a diagram → Icons**, use the exact `pack:name` references shown beside common roles, or filter **Browse or search all icon packs**. Add `"shape":"icon"` and `"icon":"studio:agent"` (for example) to a node; no file uploads, extensions or WebMCP are needed. Choose the **Agent reviews a document** example for ready-to-draw icon JSON.
+
+For technical diagrams, choose **Technical metadata · identity gateway** for a worked example. Use `description` and `notes` for useful context and `attributes` on nodes for searchable facts such as `Access: Read only`. Existing labels, notes, attributes and links stay out of shared revision context unless explicitly selected.

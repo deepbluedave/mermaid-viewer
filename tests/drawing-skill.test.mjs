@@ -40,3 +40,30 @@ test('revision defaults do not share IDs, labels or private text; reimport resto
  assert.match(JSON.stringify(extended),/Secret agent name.*Private description.*Secret note/);
  assert.doesNotMatch(JSON.stringify(extended),/BudgetTeamInternal|Private attribute/);
 });
+test('technical metadata is editable, and hidden attributes survive revisions without sharing',()=>{
+ const sample=portableExample(), gateway=sample.diagram.nodes.find(n=>n.id==='Gateway');
+ const original=openDrawingEnvelope(sample).model;
+ const live=original.nodes.find(n=>n.id===gateway.id);
+ assert.equal(live.description,gateway.description);
+ assert.equal(live.notes,gateway.notes);
+ assert.deepEqual(live.attributes,gateway.attributes);
+ const {portable,mapping}=makeRevisionContext(original);
+ const alias=portable.diagram.nodes.find(n=>n.id==='Node2');
+ assert.equal(alias.attributes,undefined);
+ alias.attributes=[{name:'access',value:'Do not overwrite hidden data'},{name:'Protocol',value:'HTTPS'}];
+ const restored=openDrawingEnvelope(portable,t=>t===portable.revision?mapping:null).model.nodes.find(n=>n.id===gateway.id);
+ assert.ok(restored.attributes.some(a=>a.name==='Access'&&a.value==='Read only'));
+ assert.ok(restored.attributes.some(a=>a.name==='Protocol'&&a.value==='HTTPS'));
+ const shared=makeRevisionContext(original,{attributes:true});
+ const exposed=shared.portable.diagram.nodes.find(n=>n.id==='Node2');
+ assert.deepEqual(exposed.attributes,gateway.attributes);
+ assert.equal(exposed.description,undefined);
+ exposed.attributes=[{name:'Access',value:'Read and write'}];
+ const revised=openDrawingEnvelope(shared.portable,t=>t===shared.portable.revision?shared.mapping:null);
+ assert.deepEqual(revised.model.nodes.find(n=>n.id===gateway.id).attributes,exposed.attributes);
+});
+test('metadata arrays are validated rather than accepting arbitrary fields',()=>{
+ const file=portableExample();
+ file.diagram.nodes[0].attributes=[{name:'Owner',value:'Security'},{name:'owner',value:'Platform'}];
+ assert.throws(()=>openDrawingEnvelope(file),/unique/i);
+});

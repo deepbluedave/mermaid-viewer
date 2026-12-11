@@ -1,5 +1,5 @@
-import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=imagine-icons-1';
-import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=node-links-1';
+import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=metadata-1';
+import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=metadata-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -10,7 +10,7 @@ import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=node-links-1-collapse-option-1';
+import {registerWebMCP} from './webmcp.mjs?v=metadata-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
@@ -27,8 +27,8 @@ import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-labe
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=portable-skill-1-export-docs-1-jpeg-1-collapse-option-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=node-links-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=node-links-1';
+import {createProjectFiles} from './file-ui.mjs?v=metadata-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
