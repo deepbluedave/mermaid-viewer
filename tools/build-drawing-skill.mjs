@@ -1,4 +1,7 @@
 import {writeFile} from 'node:fs/promises';
-import {repoDrawingSkill} from '../drawing-skill.mjs';
-const location=new URL('../.agents/skills/studio-imagined-drawing/SKILL.md',import.meta.url);
-await writeFile(location,repoDrawingSkill());
+import {browserFreeDrawingGuide,repoDrawingSkill} from '../drawing-skill.mjs';
+
+await Promise.all([
+  writeFile(new URL('../.agents/skills/studio-imagined-drawing/SKILL.md',import.meta.url),repoDrawingSkill()),
+  writeFile(new URL('../agent.md',import.meta.url),browserFreeDrawingGuide())
+]);

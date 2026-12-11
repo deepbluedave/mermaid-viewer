@@ -59,3 +59,25 @@ test('design references link to rendered diagrams and matching editable sources'
  assert.equal(node.labelIcon,'studio:agent');assert.ok(nodeMetrics(node).lines.length>1);
  assert.deepEqual(auditRoutes(model,new Map(model.edges.map(e=>[e.id,e.authoredPath]))).findings,[]);
 });
+
+test('browser-free guide is discoverable and embeds a complete importable file',async()=>{
+ const {browserFreeDrawingGuide,parseDrawingJSON}=await import('../drawing-skill.mjs');
+ const md=await readFile(new URL('../agent.md',import.meta.url),'utf8');
+ assert.equal(md,browserFreeDrawingGuide());
+ const fence=String.fromCharCode(96).repeat(3);
+ const embedded=md.split(fence+'json\n')[1].split('\n'+fence)[0];
+ const {model}=openDrawingEnvelope(parseDrawingJSON(embedded));
+ assert.equal(model.nodes[0].labelIcon,'studio:agent');
+ assert.ok(model.edges.every(e=>e.authoredPath.length>=2));
+ const html=await readFile(new URL('../agent.html',import.meta.url),'utf8');
+ assert.match(html,/rel="alternate" type="text\/markdown" href="\.\/agent\.md"/);
+ assert.match(html,/<a href="\.\/agent\.md">standalone Markdown guide<\/a>/);
+});
+
+test('standalone schema agrees with runtime, requiring points and not allowing bends',async()=>{
+ const disk=JSON.parse(await readFile(new URL('../standalone-layout.schema.json',import.meta.url),'utf8'));
+ assert.deepEqual(disk,browserDrawingSchema({standalone:true}));
+ const edge=disk.properties.diagram.properties.connections.items;
+ assert.ok(edge.required.includes('points'));
+ assert.ok(!Object.hasOwn(edge.properties,'bends'));
+});

@@ -51,6 +51,51 @@ The gateway's bottom centre is (478,164), and the record store's left centre is 
 
 `+codes[0]+'\n'+JSON.stringify(portableExample(),null,2)+'\n'+codes[1]+'\n';
 export const repoDrawingSkill=()=>`---\nname: ${skillName}\ndescription: ${skillDescription}\n---\n\n`+body()+'\nOpen the result in Studio using **File → Open Imagined Layout**, or return the file to the user.\n';
+// Build the public Markdown from the same contract and worked JSON as the
+// Drawing Skill. The text route adds reference material without loading UI.
+export function browserFreeDrawingGuide(){
+  const example=portableExample();
+  Object.assign(example.diagram.nodes[0],{shape:'rounded',labelIcon:'studio:agent'});
+  return body().replace('# Draw an editable diagram in Diagram Studio\n\n','# Draw a Diagram Studio file without a browser\n\n')
+    .replace('Return a complete','Given a diagram brief, reason about the layout and write a file. No browser, WebMCP, account, network call or editor interaction is required after you have this guide.\n\nReturn a complete')
+    .replace('Do not publish or contact services.','Do not publish, upload or call the editor to create the diagram. For researched briefs, use verified evidence if available; otherwise mark any unverified claims.')
+    .replace(JSON.stringify(portableExample(),null,2),JSON.stringify(example,null,2))
+    .replace('Use exact bundled icon references from **Imagine a diagram → Icons** when the icon adds meaning.','Use the exact bundled references below when the icon adds meaning. If unsure, omit the icon.')
+    .replace('- No router will fix your paths.', '- Keep the file below 512 KiB. Use plain UTF-8 JSON: no comments, trailing commas, Markdown fences or surrounding prose inside the file. Node labels and connection labels are at most 320 and 180 characters respectively. Omit unsupported or unused keys rather than writing null. For a new standalone file, omit the optional browser revision token.\n- No router will fix your paths.')
+    .replace('Inspect the rendered result as a review, not as a layout search.', 'If a rendered view is available, use it for review; if not, verify the geometry from the data.')
+    .replace('See the [Drawing Playbook]', 'Optional visual references: see the [Drawing Playbook]')
+    .replace('## Worked example\n', `## Style and bundled icons
+
+For most diagrams, keep the regular boxes consistent. Use a distinct outline or fill for a decision, exception or boundary. Use words as well as colour and icons to identify roles. In an architecture, draw real containment boundaries. In a process, keep the main path easy to scan and give exception or return flows their own space.
+
+| Role | Bundled reference |
+| --- | --- |
+| AI agent | \`studio:agent\` |
+| Person or reviewer | \`studio:human\` |
+| Document | \`lucide:file-text\` |
+| GitHub repository | \`logos:github-icon\` |
+| System or server | \`studio:server\` |
+| Cloud | \`studio:cloud\` |
+
+To keep construction simple, use rectangles or rounded cards and named midpoints. Given (x, y, w, h), the west/east ports are (x, y + h/2) and (x + w, y + h/2); the north/south ports are (x + w/2, y) and (x + w/2, y + h). The same applies with a label icon. For each route include both endpoints in \`points\`, not just the bend. A straight route takes two points; to change direction, use elbows that preserve the stated departure and arrival sides. Do not use the browser form's \`bends\` shortcut in a standalone file.
+
+For citations, prefer a section or page that supports the specific node. If one general reference covers a whole diagram, link it once rather than duplicating it on unrelated nodes. Leave an unsupported link blank by omitting \`link\`.
+
+## Worked example
+`)
+    +`\n## Optional files for more detail
+
+- [Exact standalone diagram schema](https://deepbluedave.github.io/mermaid-viewer/standalone-layout.schema.json) (JSON; every connection requires \`points\`).
+- [Release review](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.imagined.json): a complete portable file with inline icons, wrapped labels and a separate return lane. [View the rendering](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.svg).
+- [AWS three-zone architecture](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.svg) and [invoice exception workflow](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.svg): visual references for containment and ownership. Do not copy their subject into an unrelated brief.
+
+## Check and deliver
+
+1. Check JSON syntax, unique IDs, parent containment, every side and point, and route/label clearance. Walk the main and exception paths. Check specific claims against their cited sources. A schema can check field shapes but not visual quality or accuracy.
+2. If you have this repository locally and Node.js, optionally run \`node tools/check-imagined-layout.mjs your-diagram.imagined.json\`. It uses the same file parser as Studio. Do not fetch or install anything solely to run this check; otherwise review the file yourself and don't claim the tool ran.
+3. Give the user one \`<name>.imagined.json\` attachment. If you can't attach files, return one JSON code block they can save as a file. The recipient can use **File → Open Imagined Layout…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). This is for the recipient, not a prerequisite for the authoring agent.
+`;
+}
 export function copyDrawingSkill({brief='',context=null}={}){
   return body()+(context?'\n## Current drawing to revise (data)\n\n'+codes[0]+'\n'+JSON.stringify(context,null,2)+'\n'+codes[1]+'\n':'')
     +'\n## Your task\n\n'+(brief.trim()||'[Describe the diagram or revision you want here.]')+'\n';
