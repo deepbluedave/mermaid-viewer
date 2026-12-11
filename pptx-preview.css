@@ -23,3 +23,13 @@
 
 .pptx-preview .pptx-notes{padding:.55rem .65rem;border:1px solid #617b9f;border-radius:7px}
 .pptx-preview .pptx-notes input{margin:0 .35rem 0 0;vertical-align:middle}
+.pptx-deck{width:min(46rem,calc(100vw - 2rem))}
+.pptx-deck>p{margin:.65rem 0;color:var(--muted,#9db1c6)}
+.pptx-deck .pptx-controls{flex-wrap:wrap}
+#deck-name{min-width:10rem;max-width:100%;flex:1}
+#deck-tabs{padding:0;margin:.55rem 0;max-height:min(42vh,28rem);overflow:auto;list-style:none}
+.deck-tab-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:.35rem;align-items:center;padding:.4rem;border-bottom:1px solid var(--border,#24374c)}
+.deck-tab-row>label{display:flex;align-items:center;gap:.5rem;min-width:0}
+.deck-tab-row>label>span{display:grid;min-width:0}
+.deck-tab-row strong{overflow-wrap:anywhere}
+.deck-tab-row small{color:var(--muted,#9db1c6)}

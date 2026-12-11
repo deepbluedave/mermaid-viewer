@@ -4,7 +4,8 @@ import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawin
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
-import {createPptxPreview} from './pptx-preview.mjs?v=speaker-notes-1';
+import {createPptxPreview} from './pptx-preview.mjs?v=tab-deck-1';
+import {createPptxDeck} from './pptx-deck-ui.mjs?v=tab-deck-1';
 import {createCompareDialog} from './compare-ui.mjs?v=imagined-1-collapse-option-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
@@ -26,9 +27,9 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=html-review-1'
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=speaker-notes-1';
+import {createEditingControls} from './controls.mjs?v=tab-deck-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=batch-open-1';
+import {createProjectFiles} from './file-ui.mjs?v=tab-deck-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
@@ -41,7 +42,7 @@ const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','pptx-deck','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -364,6 +365,7 @@ function executeControl(command,target,value){
     case 'undo':undo();break;
     case 'redo':undo(true);break;
     case 'preview-pptx': openPptxPreview(); break;
+    case 'pptx-deck': openPptxDeck(target.invoker); break;
     case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-html':case 'export-html-review':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
@@ -940,7 +942,7 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   if(type==='jpeg'){download(raster,title+'.jpg');status('High-quality JPEG exported with the current arrangement.');return;}
   download(raster,'diagram.png');status('PNG exported with the current arrangement.');
 }catch(e){error(e)}}
-async function rasterizeDiagram(svg,jpeg=false){
+async function rasterizeDiagram(svg,jpeg=false,pixelBudget=Infinity){
   const blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   try{
@@ -948,7 +950,7 @@ async function rasterizeDiagram(svg,jpeg=false){
     const output=document.createElement('canvas');
     // Render small diagrams at 3× for clean text. Bound the longest side and
     // total pixel count for large canvases, without changing their proportions.
-    const factor=jpeg?Math.min(3,8192/Math.max(svg.width,svg.height),Math.sqrt(24000000/(svg.width*svg.height))):Math.min(2,16000/Math.max(svg.width,svg.height));
+    const factor=jpeg?Math.min(3,8192/Math.max(svg.width,svg.height),Math.sqrt(24000000/(svg.width*svg.height))):Math.min(2,16000/Math.max(svg.width,svg.height),Math.sqrt(pixelBudget/(svg.width*svg.height)));
     output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);
     const context=output.getContext('2d');
     if(!context)throw new Error('Could not create an image canvas.');
@@ -962,16 +964,51 @@ async function rasterizeDiagram(svg,jpeg=false){
 }
 async function makePowerPoint(svg,{format,title,speakerNotes=null}){
   if(format==='editable'){
-    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=speaker-notes-1');
+    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=tab-deck-1');
     return editableDiagramPptx(svg,{speakerNotes});
   }
-  const {diagramPptx}=await import('./pptx-export.mjs?v=speaker-notes-1');
+  const {diagramPptx}=await import('./pptx-export.mjs?v=tab-deck-1');
   const raster=await rasterizeDiagram(svg);
-  // Set a font explicitly for Office SVG renderers that do not resolve system-ui.
+  return diagramPptx(officeVector(svg),new Uint8Array(await raster.arrayBuffer()),{name:title,speakerNotes});
+}
+function officeVector(svg){
+  // Office SVG renderers may not resolve the browser's system-ui font.
   const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
   for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}
-  const vector={...svg,text:new XMLSerializer().serializeToString(tree)};
-  return diagramPptx(vector,new Uint8Array(await raster.arrayBuffer()),{name:title,speakerNotes});
+  return {...svg,text:new XMLSerializer().serializeToString(tree)};
+}
+const pptxDeck=createPptxDeck({
+  dialog:$('pptx-deck'),read:()=>files.deckTabs(),download,report:status,
+  async generate(tabs,{format,notes},{active,progress}){
+    const {packDeck,pictureSlide}=await import('./pptx-export.mjs?v=tab-deck-1');
+    const {collectSpeakerNotes}=await import('./pptx-notes.mjs?v=tab-deck-1');
+    const editable=format==='editable'?(await import('./pptx-shapes.mjs?v=tab-deck-1')).editableSlide:null;
+    const slides=[];
+    for(const [i,{model:tab,title}] of tabs.entries()){
+      if(!active())return null;
+      progress(i+1);
+      // Let progress and Close paint before routing/export. Never switch tabs or touch the live router.
+      await new Promise(resolve=>setTimeout(resolve,0));
+      if(!active())return null;
+      try{
+        await ensureIconPacks(modelIconReferences(tab));
+        if(!active())return null;
+        const isolated=new DiagramRouter(AvoidLib.getInstance());
+        let svg;
+        try{svg=exportSvg(tab,isolated.route(tab));}finally{isolated.dispose();}
+        const speakerNotes=notes?collectSpeakerNotes(tab):null;
+        const slide=editable?editable(svg,{speakerNotes}):
+          pictureSlide(officeVector(svg),new Uint8Array(await (await rasterizeDiagram(svg,false,4000000)).arrayBuffer()),
+            {name:title,speakerNotes,slideNo:i+1});
+        slides.push({...slide,name:title});
+      }catch(e){throw new Error(`Slide ${i+1} (${title}) could not be exported: ${e.message||'Unknown error'}`);}
+    }
+    return active()?packDeck(slides):null;
+  }
+});
+function openPptxDeck(invoker){
+  if(files.dialogOpen()||examplesDialog.open||pptxPreview.isOpen()||compareDialog.isOpen()||!prepareFileAction())return;
+  try{pptxDeck.open(invoker||$('btn-quick-export'));}catch(e){error(e);}
 }
 editor.addEventListener('input',()=>{sourceDirty=true;syncSource();status('Source draft edited. Apply it when ready.');files.changed();});
 $('btn-apply').addEventListener('click',applySource);$('btn-discard').addEventListener('click',()=>{syncSource(true);files.changed();status('Source draft discarded.');});
@@ -1057,7 +1094,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(event.target.closest?.('[data-node-link]')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(event.target.closest?.('[data-node-link]')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||pptxDeck.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
   if(tracePanel.picking()&&event.target.closest?.('#viewport')){
     if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
     if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}
@@ -1161,12 +1198,12 @@ const imagineEntry=createImagineEntry({
   },
 });
 function showImagine(invoker){
-  if(!drawingSkill.isOpen()&&!files.dialogOpen()&&!examplesDialog.open&&!pptxPreview.isOpen()&&!compareDialog.isOpen()&&prepareFileAction())imagineEntry.show(invoker);
+  if(!drawingSkill.isOpen()&&!files.dialogOpen()&&!examplesDialog.open&&!pptxPreview.isOpen()&&!pptxDeck.isOpen()&&!compareDialog.isOpen()&&prepareFileAction())imagineEntry.show(invoker);
 }
 $('btn-imagine').addEventListener('click',e=>showImagine(e.currentTarget));
 window.addEventListener('hashchange',()=>{if(location.hash==='#imagine')showImagine($('btn-imagine'));});
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !imagineEntry.isOpen()&&!drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !imagineEntry.isOpen()&&!drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!pptxDeck.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -1215,7 +1252,7 @@ function agentState(){
  const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
  reviewing:Boolean(reviewWorkspace),
- blocked:imagineEntry.isOpen()?'Close Imagine a diagram before editing.':drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:imagineEntry.isOpen()?'Close Imagine a diagram before editing.':drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':pptxDeck.isOpen()?'Close the deck export first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){

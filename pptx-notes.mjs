@@ -17,11 +17,9 @@ export function collectSpeakerNotes(model,ids=null){
 }
 
 const MIME='application/vnd.openxmlformats-officedocument.presentationml.';
-export const notesContentTypes={
-  '/ppt/notesMasters/notesMaster1.xml':MIME+'notesMaster+xml',
-  '/ppt/notesSlides/notesSlide1.xml':MIME+'notesSlide+xml'
-};
-export function speakerNotesParts(entries,{XML,root,slideData,mapping,map,rels,escape}){
+export const notesMasterContentType=MIME+'notesMaster+xml';
+export const notesSlideContentType=MIME+'notesSlide+xml';
+export function speakerNotesParts(entries,{XML,root,slideData,mapping,map,rels,escape},slideNo=1,{includeMaster=true}={}){
   const links=new Map();
   const run=(value,{bold=false,link}={})=>`<a:r><a:rPr lang="en-GB" sz="${bold?1400:1200}"${bold?' b="1"':''}>${link?`<a:hlinkClick r:id="${link}"/>`:''}</a:rPr><a:t xml:space="preserve">${escape(value)}</a:t></a:r>`;
   const line=(runs,{bullet=false,indent=false}={})=>{
@@ -43,9 +41,9 @@ export function speakerNotesParts(entries,{XML,root,slideData,mapping,map,rels,e
   const placeholder=(id,name,type,idx,box,paragraphs)=>`<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="${type}" idx="${idx}"/></p:nvPr></p:nvSpPr><p:spPr>${box?`<a:xfrm><a:off x="${box[0]}" y="${box[1]}"/><a:ext cx="${box[2]}" cy="${box[3]}"/></a:xfrm>`:''}</p:spPr>${paragraphs===undefined?'':`<p:txBody><a:bodyPr/><a:lstStyle/>${paragraphs}</p:txBody>`}</p:sp>`;
   const ph=(img,notes,paragraphs)=>placeholder(2,'Slide Image Placeholder','sldImg',2,img)+placeholder(3,'Speaker Notes','body',3,notes,paragraphs);
   return [
-    ['ppt/notesMasters/notesMaster1.xml',`${XML}<p:notesMaster ${root}>${slideData(ph([381000,450000,6096000,3429000],[381000,4114800,6096000,4572000],'<a:p/>'))}${map}</p:notesMaster>`],
-    ['ppt/notesMasters/_rels/notesMaster1.xml.rels',rels(['theme','../theme/theme1.xml'])],
-    ['ppt/notesSlides/notesSlide1.xml',`${XML}<p:notes ${root}>${slideData(ph(null,null,body))}${mapping}</p:notes>`],
-    ['ppt/notesSlides/_rels/notesSlide1.xml.rels',rels(['notesMaster','../notesMasters/notesMaster1.xml'],['slide','../slides/slide1.xml'],...[...links.keys()].map(url=>['hyperlink',url,true]))]
+    ...(includeMaster?[['ppt/notesMasters/notesMaster1.xml',`${XML}<p:notesMaster ${root}>${slideData(ph([381000,450000,6096000,3429000],[381000,4114800,6096000,4572000],'<a:p/>'))}${map}</p:notesMaster>`],
+    ['ppt/notesMasters/_rels/notesMaster1.xml.rels',rels(['theme','../theme/theme1.xml'])]]:[]),
+    [`ppt/notesSlides/notesSlide${slideNo}.xml`,`${XML}<p:notes ${root}>${slideData(ph(null,null,body))}${mapping}</p:notes>`],
+    [`ppt/notesSlides/_rels/notesSlide${slideNo}.xml.rels`,rels(['notesMaster','../notesMasters/notesMaster1.xml'],['slide',`../slides/slide${slideNo}.xml`],...[...links.keys()].map(url=>['hyperlink',url,true]))]
   ];
 }

@@ -76,3 +76,32 @@ test('PowerPoint notes are real OPC notes parts with escaped bullets and validat
  assert.equal(parts.get('ppt/notesSlides/_rels/notesSlide1.xml.rels').match(/TargetMode="External"/g).length,1);
  assert.match(parts.get('ppt/notesSlides/_rels/notesSlide1.xml.rels'),/https:\/\/example\.com\/source\?a=1&amp;b=2/);
 });
+
+const {packDeck,pictureSlide,MAX_DECK_SLIDES}=await import('../pptx-export.mjs');
+test('deck packaging preserves order, per-slide image and notes ownership',async()=>{
+ const image=Uint8Array.of(137,80,78,71,0,0,0,0), svg=i=>({text:`<svg><!-- slide ${i} --></svg>`,width:1200,height:550});
+ const slides=[
+  {...pictureSlide(svg(1),image,{slideNo:1,speakerNotes:[{label:'First evidence',attributes:[],link:'https://example.com/first'}]}),name:'Matrix & notes'},
+  {...pictureSlide(svg(2),image,{slideNo:2}),name:'Plain picture'},
+  {shapes:'<p:sp/>',name:'Editable',speakerNotes:[{label:'Third evidence',attributes:[],link:'https://example.com/third'}]},
+ ];
+ const bytes=Buffer.from(await packDeck(slides).arrayBuffer()),parts=new Map();
+ for(let i=0;bytes.readUInt32LE(i)===0x04034b50;){
+   const n=bytes.readUInt16LE(i+26),start=i+30+n+bytes.readUInt16LE(i+28),end=start+bytes.readUInt32LE(i+18);
+   const key=bytes.subarray(i+30,i+30+n).toString();assert(!parts.has(key),key);
+   parts.set(key,bytes.subarray(start,end).toString());i=end;
+ }
+ assert.match(parts.get('ppt/presentation.xml'),/notesMasterId r:id="rId5".*sldId id="256" r:id="rId2".*sldId id="257" r:id="rId3".*sldId id="258" r:id="rId4"/);
+ assert.match(parts.get('ppt/slides/slide1.xml'),/name="Matrix &amp; notes"/);
+ assert.match(parts.get('ppt/slides/slide2.xml'),/name="Plain picture"/);
+ assert.match(parts.get('ppt/slides/slide3.xml'),/name="Editable"/);
+ assert.match(parts.get('ppt/slides/_rels/slide2.xml.rels'),/diagram-2\.svg/);
+ assert.match(parts.get('ppt/media/diagram-2.svg'),/slide 2/);
+ assert.match(parts.get('ppt/notesSlides/_rels/notesSlide1.xml.rels'),/slide1\.xml.*example\.com\/first/);
+ assert(!parts.has('ppt/notesSlides/notesSlide2.xml'));
+ assert.match(parts.get('ppt/notesSlides/_rels/notesSlide3.xml.rels'),/slide3\.xml.*example\.com\/third/);
+ assert.match(parts.get('ppt/notesSlides/notesSlide3.xml'),/Third evidence/);
+ assert(!parts.get('ppt/notesSlides/notesSlide3.xml').includes('First evidence'));
+ assert.throws(()=>packDeck([]),/Choose between/);
+ assert.throws(()=>packDeck(Array(MAX_DECK_SLIDES+1).fill({shapes:'<p:sp/>'})),/Choose between/);
+});
