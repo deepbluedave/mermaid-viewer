@@ -1,4 +1,4 @@
-import {mountNodeContext,nodeContext,nodeContextBadge,nodeContextStyle} from './node-context.mjs?v=node-context-1';
+import {mountNodeContext,nodeContext,nodeContextBadge,nodeContextStyle} from './node-context.mjs?v=html-badges-1';
 import {validateNodeLink} from "./node-links.mjs";
 import {validateModel,identityText,containerTitleBox} from "./core.mjs";
 import {presentationModel} from "./presentation.mjs";
@@ -124,7 +124,9 @@ export function diagramHtmlWithContext(svg,title,input){
   return base.replace('</style>',`
 .review-map{position:relative;width:min(100%,var(--art-width));aspect-ratio:var(--art-ratio);margin:auto}
 .review-map img{position:absolute;inset:0;width:100%;height:100%;max-height:none}
-.hotspot{position:absolute;border-radius:.2rem}
+.hotspot{position:absolute;border-radius:.2rem;cursor:pointer}
+.hotspot::after{content:"";position:absolute;top:min(3px,10%);right:min(3px,10%);width:min(13px,90%);height:min(13px,90%);background:#e9f2fd url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M5 2h5v5m0-5L4 8m1-5H2v7h7V7' fill='none' stroke='%23163d64' stroke-width='1.25' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/9px 9px no-repeat;border:1px solid #7799ba;border-radius:3px;box-sizing:border-box;pointer-events:none}
+.hotspot:hover::after,.hotspot:focus-visible::after{background-color:#cfe6fd;border-color:#1559a5}
 .hotspot:hover,.hotspot:focus-visible{outline:2px solid #1559a5;outline-offset:2px;background:#347ddb20}
 .intro{margin:0 0 1rem;color:#415671;line-height:1.5}
 nav{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:1rem}
@@ -148,7 +150,7 @@ summary{cursor:pointer;font-weight:600;margin:.55rem 0}
 </style>`)
     .replace('</head>',()=>context.length?`<style>${nodeContextStyle}</style>\n</head>`:'</head>')
     .replace(/<figure>(.*?)<\/figure>/s,(_,img)=>`
-<p class="intro">Read-only diagram. ${overlays?'Select a linked node to open its source. ':''}${context.length?'Hover or focus a circled i to preview context; select it to keep the card open. ':''}This file includes the full project, including notes and items hidden on the canvas. Share it only with people who should see that context.</p>
+<p class="intro">Read-only diagram. ${overlays?'A small arrow at the top-right marks a source link. ':''}${context.length?'Hover or focus a circled i to preview context; select it to keep the card open. ':''}This file includes the full project, including notes and items hidden on the canvas. Share it only with people who should see that context.</p>
 <nav aria-label="On this page"><a href="#diagram-details">Diagram details</a><a href="#project-json">Full project JSON</a></nav>
 <figure><div class="review-map" style="--art-width:${box.width}px;--art-ratio:${box.width/box.height}">${img}${overlays}${context.map(x=>x.badge).join('')}</div></figure>
 <div class="review-details">
