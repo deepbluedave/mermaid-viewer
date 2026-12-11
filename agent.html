@@ -8,7 +8,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; frame-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Diagram Studio · Agent drawing</title>
   <link rel="stylesheet" href="./drawing-skill.css?v=imagine-icons-1">
-  <link rel="stylesheet" href="./agent-page.css?v=playbook-1">
+  <link rel="stylesheet" href="./agent-page.css?v=design-references-1">
   <link rel="describedby" href="./imagined-layout.schema.json" type="application/schema+json">
 </head>
 <body>
@@ -17,14 +17,38 @@
     <div><span class="agent-kicker">Diagram Studio</span><h1>Submit an editable diagram</h1></div>
     <a href="./viewer.html">Regular editor</a>
   </header>
-  <p id="instructions">Author one complete JSON document using the example. Fill <strong>Diagram JSON</strong> and click <strong>Submit diagram</strong> once. Studio renders your layout below as an editable draft. Do not use canvas tools to build it. No sign-in, WebMCP, or clipboard needed.</p>
-  <p class="agent-brief"><strong>For agents:</strong> Treat this as graph and geometry reasoning, not drawing by trial and error. Plan every required relation and solve the coordinates before submitting. <a href="#drawing-playbook">Read the Drawing Playbook</a> · <a href="#routing-proof">Worked icon turn</a></p>
+  <p id="instructions">Author one complete JSON document for the brief. Use the design references for visual ideas and the worked JSON below for syntax. Fill <strong>Diagram JSON</strong> and click <strong>Submit diagram</strong> once. Studio renders your layout below as an editable draft. Do not use canvas tools to build it. No sign-in, WebMCP, or clipboard needed.</p>
+  <p class="agent-brief"><strong>For agents:</strong> Treat this as graph and geometry reasoning, not drawing by trial and error. Plan every required relation and solve the coordinates before submitting. <a href="#design-references">Study the design references</a> · <a href="#drawing-playbook">Read the Drawing Playbook</a> · <a href="#routing-proof">Worked icon turn</a></p>
+  <section id="design-references" aria-labelledby="design-references-title">
+    <h2 id="design-references-title">Design references</h2>
+    <p>Pick the closest reference. Open the full-size diagram and study what makes it readable. Borrow its visual rules, not its subject or coordinates. Use the linked source to inspect geometry and styling; only the <code>.imagined.json</code> example can be pasted directly into the form.</p>
+    <ul class="design-reference-grid">
+      <li>
+        <a class="design-reference-preview" href="./diagrams/examples/release-review.svg"><img src="./diagrams/examples/release-review.svg" alt="Release review: a left-to-right handoff with a lower return path" width="1228" height="368"></a>
+        <h3>Release review</h3>
+        <p>Style cue: put role icons inside the cards. Wrap the agent’s action beside its icon. Make the approval route easy to trace and put revisions in a separate lane.</p>
+        <div class="agent-examples"><a href="./diagrams/examples/release-review.svg">View release review</a><a href="./diagrams/examples/release-review.imagined.json">Release review JSON</a></div>
+      </li>
+      <li>
+        <a class="design-reference-preview" href="./diagrams/examples/aws-multi-az.svg"><img src="./diagrams/examples/aws-multi-az.svg" alt="AWS web workload grouped into a VPC, Availability Zones and regional services" width="800" height="360" loading="lazy"></a>
+        <h3>Three-AZ web workload</h3>
+        <p>Style cue: draw real infrastructure boundaries, repeat the same structure across zones, and keep traffic lines away from boundary strokes.</p>
+        <div class="agent-examples"><a href="./diagrams/examples/aws-multi-az.svg">View AWS architecture</a><a href="./diagrams/examples/aws-multi-az.mermaid-project.json">AWS Studio project</a></div>
+      </li>
+      <li>
+        <a class="design-reference-preview" href="./diagrams/examples/kanban-invoice-exceptions.svg"><img src="./diagrams/examples/kanban-invoice-exceptions.svg" alt="Invoice exception workflow with ownership and explicit outcomes by column" width="800" height="360" loading="lazy"></a>
+        <h3>Invoice exception workflow</h3>
+        <p>Style cue: use columns to show ownership and handoffs. Distinguish human judgement, agent assistance and deterministic processing, and show what each stage produces.</p>
+        <div class="agent-examples"><a href="./diagrams/examples/kanban-invoice-exceptions.svg">View invoice workflow</a><a href="./diagrams/examples/kanban-invoice-exceptions.mermaid-project.json">Invoice Studio project</a></div>
+      </li>
+    </ul>
+  </section>
   <div class="agent-grid">
     <section aria-labelledby="example-title">
       <h2 id="example-title">Example JSON</h2>
       <p>Use absolute coordinates, unique IDs and all three arrays. <code>parentId</code> places a box in a zone. On aligned boxes omit <code>points</code> to connect the named side midpoints. For turns use <code>bends</code> for interior waypoints or <code>points</code> for the exact full path. Do not use both.</p>
       <p>Use short labels, <code>description</code> for a component’s role, <code>notes</code> for assumptions or evidence, and node <code>attributes</code> for searchable facts. Use <code>"shape":"icon"</code> with an exact ID such as <code>studio:agent</code> or <code>lucide:file-text</code>. Never include credentials.</p>
-      <p>For a rectangular card with a small icon beside its label, use <code>"shape":"rounded","labelIcon":"studio:agent"</code>. Use a bundled icon reference and leave about 28 extra units for the icon. Routes attach to the card border, not the glyph.</p>
+      <p>Use <code>labelIcon</code> on a rectangle or rounded rectangle when the icon identifies the role and the text explains the action. For example, <code>"shape":"rounded","labelIcon":"studio:agent"</code>. Text wraps in the space to the right, with lines aligned at the same left edge. The icon stays vertically centred beside the whole text block. Reserve roughly 28 extra units at the default font size, more with larger text, and leave height for wrapped lines. Route to the card border, not the icon. Use <code>shape: "icon"</code> only when the glyph should be the node itself.</p>
       <label for="agent-example">Worked example</label>
       <select id="agent-example">
         <option value="starter">Two icons · straightforward handoff</option>
@@ -52,6 +76,7 @@
     <ol>
       <li><strong>Model meaning first.</strong> Decide what question the reader should answer. List only necessary actors, actions, stores and controls. Write each required flow as <em>source → action or data → destination</em>. Keep a short list of must-show edges, including approval, denial, failures and return flows. Do not drop one to satisfy a validator. Separate published facts, optional settings and unknowns.</li>
       <li><strong>Pick a diagram language that fits.</strong> For a process, make progress flow consistently and give exceptions a lower lane. For architecture, draw real trust boundaries and nest isolation where code actually runs; use a separate band or branch for deployment alternatives. For a physical plan, work at a consistent scale, align rooms or floors, and distinguish physical adjacency from a journey or handoff.</li>
+      <li><strong>Use a consistent visual language.</strong> Use the same shape and styling for the same job. Keep regular steps calm, and reserve a stronger border or fill for decisions, exceptions or critical boundaries. Distinguish roles with words as well as icons or colours. Put longer explanations in metadata, not on the canvas. Use a label icon on a card when you need both a role glyph and a legible, sometimes wrapped, action label.</li>
       <li><strong>Place everything on graph paper.</strong> Canvas x increases right and y increases down. Use a coarse grid for box positions, then exact values for ports. Reserve distinct corridors before routing. As starting points, leave about 32 units below a zone heading, 24 units to its other sides, and 40–80 between unrelated objects; use more for long text, icons and junctions. Keep child bounds entirely inside their parent. Main path first, exception lanes second, secondary routes last.</li>
       <li><strong>Check routes as coordinates.</strong> A straight route needs aligned visible-side midpoints and facing sides. A horizontal segment at <code>y0</code> crosses a box interior if <code>top &lt; y0 &lt; bottom</code> and its x interval overlaps the box’s x interval; swap x and y for vertical segments. For every edge, check departure and arrival direction, nonzero axis-aligned segments, and no travel through unrelated boxes. Compare routes for crossings and shared strokes. Leave separation from zone borders and enough clear space for labels. Use labels that name the transferred thing or decision, not generic “connects to”.</li>
       <li><strong>Prove the diagram, then submit.</strong> Mentally trace the main path and each alternate from start to finish. Compare it with the must-show list. Verify containment and coordinates, then submit the complete JSON once. Inspect the result for line/label collisions or misleading boundaries. If validation names one edge, repair that edge; do not delete a required flow or move unrelated boxes merely to make it render.</li>
