@@ -10,6 +10,7 @@ export const suggestedImagineIcons=[
 export const imagineIconFields=reference=>({shape:'icon',icon:reference,iconPosition:'bottom'});
 
 export function createImagineIconLibrary(root){
+  const isActive=()=>root.isConnected&&(!root.matches('dialog')||root.open);
   const $=key=>root.querySelector('#imagine-icon-'+key);
   const details=$('catalog'),query=$('search'),pack=$('pack'),list=$('results'),status=$('status'),more=$('more'),snippet=$('snippet');
   const limit=18;
@@ -29,11 +30,11 @@ export function createImagineIconLibrary(root){
   }
   async function render({showMore=false}={}){
     clearTimeout(timer);const turn=++sequence;
-    if(!details.open||!root.open)return;
+    if(!details.open||!isActive())return;
     more.disabled=true;
     try{
       const catalog=await iconCatalog();
-      if(turn!==sequence||!root.open||!details.open)return;
+      if(turn!==sequence||!isActive()||!details.open)return;
       const search=query.value.trim(),prefix=pack.value;
       const result=searchIcons(catalog,search,prefix,page*limit,limit);
       const cards=[];
@@ -52,7 +53,7 @@ export function createImagineIconLibrary(root){
       // A selected pack gets previews; all-packs search stays lightweight.
       if(prefix&&cards.length){
         await ensureIconPacks([cards[0][0].reference]);
-        if(turn!==sequence||!root.open||!details.open)return;
+        if(turn!==sequence||!isActive()||!details.open)return;
         for(const [item,,button] of cards)if(iconData(item.reference).available)button.prepend(iconPreview(item.reference,19));
       }
     }catch(e){if(turn===sequence)status.textContent=e.message+' You can still use a suggested icon above.';}

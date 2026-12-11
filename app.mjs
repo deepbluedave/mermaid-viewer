@@ -1,5 +1,6 @@
-import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=metadata-1';
-import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=metadata-1';
+import {installAgentFrame} from './agent-frame.mjs?v=1';
+import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=agent-page-1';
+import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -1113,9 +1114,10 @@ files=createProjectFiles({
 });
 const drawingSkill=createDrawingSkillUI({getModel:()=>model,rememberRevision:files.rememberRevision,openDrawing:files.openPortableText});
 const canReplaceImagined=()=>!reviewWorkspace&&!sourceDirty&&!files.state().connected;
+const drawImaginedText=text=>files.openPortableText(JSON.stringify(expandImagineShortcuts(parseDrawingJSON(text))));
 const imagineEntry=createImagineEntry({
   model:()=>model,revision:currentRevision,remember:files.rememberRevision,canReplace:canReplaceImagined,
-  draw:text=>files.openPortableText(JSON.stringify(expandImagineShortcuts(parseDrawingJSON(text)))),
+  draw:drawImaginedText,
   async replace(text,context){
     if(!canReplaceImagined())throw new Error('This tab cannot be replaced here. Draw the revision in a new tab.');
     if(!context||context.before!==currentRevision())throw new Error('The original changed. Show the current layout again before replacing.');
@@ -1217,5 +1219,20 @@ async function enableWebMCP(){
 }
 window.addEventListener('pagehide',()=>webmcpRegistration?.dispose());
 window.addEventListener('pageshow',event=>{if(event.persisted&&router)enableWebMCP();});
-async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();if(location.hash==='#imagine')showImagine($('btn-imagine'));await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
+function startAgentFrame(){
+  return installAgentFrame({
+    async submit(text){
+      await drawImaginedText(text);
+      return {title:powerPointTitle(),nodes:model.nodes.length,connections:model.edges.length,zones:model.zones.length};
+    },
+    read(options={}){
+      if(!prepareFileAction())throw new Error('Finish the current editor action first.');
+      const privacy=Object.fromEntries(['labels','notes','links','attributes'].map(k=>[k,options?.[k]===true]));
+      const {portable,mapping}=makeRevisionContext(model,privacy);
+      files.rememberRevision(portable.revision,mapping);
+      return portable;
+    }
+  });
+}
+async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();if(location.hash==='#imagine')showImagine($('btn-imagine'));if(!startAgentFrame())await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
 loading(true,'Starting local engines…');start();
