@@ -93,7 +93,7 @@ Users can edit a source draft and explicitly apply it. Draft typing does not rer
 - Remove a zone while retaining its contents and promoting them to its parent, or to the top level.
 - Dropping a node or zone uses its intended centre to choose the innermost destination container. Show that destination while dragging. Dropping out releases it to an enclosing zone or the top level. Prevent cycles and preserve the moved zone's descendants.
 - Do not expand the previous parent while a child is being dragged out. Apply movement and membership changes together as one undoable action.
-- Keep a moved zone's border clear of unrelated nodes so its visible contents agree with the hierarchy. Minimum-spacing corrections retain the intended drop parent and can expand the new parent. Apply the intended membership before clearance so a destination parent body never pushes an entering child outside; a released child treats its former parent body as unrelated.
+- Do not apply automatic clearance to a manual move, nudge, or resize. Respect the requested position (or grid snap when enabled); containment still updates on drop and can expand to fit children. Auto layout and assisted insertion retain their existing spacing rules.
 - Changing Parent in Properties visibly places the object inside the target container. Choosing Top level places it outside its former root container; reveal the moved object if offscreen.
 - Connections between a moved zone and external objects reroute; internal connections remain attached to their moved contents.
 
@@ -196,7 +196,7 @@ Every completed model edit is undoable, including moves and their membership cha
 
 - Keep a versioned project file containing the canonical diagram model and layout settings needed to restore the editable diagram.
 - Reopening a project restores its nodes, edges, nested zones, labels, shapes, manual positions, sizes, and diagram settings without running a new automatic layout.
-- An opened saved project starts with a clean save indicator. Legacy geometry violating minimum node clearance is corrected and marked for saving; valid saved geometry remains exact.
+- An opened saved project starts with a clean save indicator. Legacy files without an authored or manual-placement marker may be corrected and marked for saving. Manually placed positions and sizes are preserved on reopen, including deliberate tight gaps.
 - Descriptions and notes on all objects, node/zone colors, manual node size preferences, global font size, guide preference, node container flag, and original node manual dimensions (`containerSize`) are optional fields in version 1 projects; older projects remain readable. Missing font size defaults to 13 pixels and missing guide preference to enabled; missing colors retain the standard appearance. Preserve these fields through save/open, Undo/Redo, Auto layout, and matching-ID source application. Mermaid and image exports do not encode these context fields.
 - The project saves the evolved diagram; restoring the original import is not required to reopen or continue editing it.
 - Export a valid Mermaid definition for the supported structure. Clearly indicate that Mermaid export does not preserve the editor's manual coordinates.
@@ -249,12 +249,12 @@ The following are outside the first version:
 
 11. Build diagrams from New using the toolbar: click-to-connect is clear, crossings have bridges, node gaps persist, and hierarchy selection follows the diagram. Add node/zone descriptions and notes, then save/open and apply matching-ID source changes without losing them.
 
-12. Resize every node shape from corners/sides and through numeric fields. Check opposite anchors, label-fit limits, circle proportions, neighbour clearance, rerouting, Undo/Redo, and cancellation.
+12. Resize every node shape from corners/sides and through numeric fields. Check opposite anchors, label-fit limits, circle proportions, exact placement near neighbouring nodes, rerouting, Undo/Redo, and cancellation.
 13. Move/resize aligned nodes and zones at different zoom levels: stronger dark purple side guides appear, clear on release/cancellation, respect the toggle, and do not export.
 14. Set node/zone background and font colors and add edge context. Increase global text size through 48 pixels, retaining the view, label fit, manual size preferences, and readable exported content. Save/reopen and apply matching-ID source without losing these properties.
 
 15. Preview a label and continuously change a picker while keeping its field focused; node/edge/zone rendering updates before click-away. One Undo restores the input session. Default nested zone colors track their parent while explicit child overrides remain unchanged; darker translucent headers and stronger leaders appear in exports.
-16. Enable or select a node as a parent, create/drop children, nest another parent and a zone, change its shape, move/resize/delete/disable it, and verify descendant positions, hierarchy, routing, Undo, source roundtrip, and exact project restore. Entering children retain their intended drop position; exiting children regain clearance from the former parent body.
+16. Enable or select a node as a parent, create/drop children, nest another parent and a zone, change its shape, move/resize/delete/disable it, and verify descendant positions, hierarchy, routing, Undo, source roundtrip, and exact project restore. Entering children retain their intended drop position; exiting children keep their requested position without the former parent following them.
 17. Resize “New Node” circles and diamonds smaller and larger, using different fonts and multilingual/long labels: text fits the actual outline and wraps/unwraps responsively.
 18. Run both layout engines in all four directions on diagrams containing expanded zones; unrelated root nodes and sibling containers retain at least 24 units of clearance.
 

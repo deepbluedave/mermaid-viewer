@@ -1,7 +1,7 @@
 import {copy,items,object,movableIds,diagramFontSize,setNodeSize,expandZones,related,descendants,zoneMinimumSize,zoneChildBounds}from'./core.mjs?v=editor-five-1';
 import{overlapsWithGap}from'./geometry.mjs?v=editor-five-1';
 
-export function resizeObject(model,id,handle,dx,dy) {
+export function resizeObject(model,id,handle,dx,dy,{clearance=true}={}) {
   const before=copy(object(model,id)),node=model.nodes.some(n=>n.id===id),font=diagramFontSize(model);
   if(!node){
     const minimum=zoneMinimumSize(model,before),fit=zoneChildBounds(model,before);
@@ -22,10 +22,10 @@ export function resizeObject(model,id,handle,dx,dy) {
     return n;
   };
   const current=object(model,id),fixed=model.nodes.filter(n=>!related(model,current,n)),valid=n=>!fixed.some(other=>overlapsWithGap(n,other));let resized=candidate(1);
-  if(node&&!valid(resized)){let low=0,high=1;for(let i=0;i<32;i++){const t=(low+high)/2;valid(candidate(t))?low=t:high=t;}resized=candidate(low);}
+  if(clearance&&node&&!valid(resized)){let low=0,high=1;for(let i=0;i<32;i++){const t=(low+high)/2;valid(candidate(t))?low=t:high=t;}resized=candidate(low);}
   Object.assign(object(model,id),resized);expandZones(model);return object(model,id);
 }
-export function resizeNodeTo(model,id,width,height){const n=object(model,id);return resizeObject(model,id,'se',width-n.width,height-n.height);}
+export function resizeNodeTo(model,id,width,height,options){const n=object(model,id);return resizeObject(model,id,'se',width-n.width,height-n.height,options);}
 
 export function alignmentGuides(model,selection,scale=model.settings.view.scale) {
   const moved=movableIds(model,selection),roots=items(model).filter(n=>selection.has(n.id)&&!moved.has(n.parentId)),excluded=new Set(moved);

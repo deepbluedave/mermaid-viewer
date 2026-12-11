@@ -49,3 +49,12 @@ test('match size refuses an overlap without changing the document',()=>{
  const original=copy(m);assert.throws(()=>matchNodeSizes(m,new Set(['A','B'])),/more space/);
  assert.deepEqual(m,original);
 });
+
+test('manual resize can use a tight gap without moving a neighbour',()=>{
+ const m=model(),n=m.nodes[0],target=400-8-n.x;
+ m.nodes.push(node('B',400,n.y));resizeNode(m.nodes[1]);
+ const fixed=copy(m.nodes[1]);resizeNodeTo(m,n.id,target,n.height,{clearance:false});
+ assert.equal(n.width,target);assert.deepEqual(m.nodes[1],fixed);
+ m.settings.manualPlacement=true;assert.equal(validateModel(m).settings.manualPlacement,true);
+ m.settings.manualPlacement='true';assert.throws(()=>validateModel(m),/Invalid manual placement setting/);
+});

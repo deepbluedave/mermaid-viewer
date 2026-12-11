@@ -18,8 +18,8 @@ import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1-collapse-option-1';
-import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
+import { isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=manual-placement-1';
+import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=manual-placement-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1-collapse-option-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
@@ -233,7 +233,9 @@ function changeAppearance(message,fn){
   try{fn();validateModel(model);commit(before,message,{reroute:false});}
   catch(e){model=before;safeDraw({reroute:false});error(e);}
 }
-function mutate(message,fn,{inspect=true,axis=null,spacing=true,expandContainers=true}={}) {
+// Manual geometry is not a request to run the automatic layout clearance pass.
+const exactPlacement=()=>model.settings.authoredLayout||model.settings.manualPlacement;
+function mutate(message,fn,{inspect=true,axis=null,spacing=!exactPlacement(),expandContainers=true}={}) {
   if(reviewWorkspace||busy||gesture)return;
   if(editingControls&&!editingControls.beforeAction())return;
   flushPropertyEdit();
@@ -250,7 +252,7 @@ function flushFontSize(){
   if(value!==diagramFontSize(model))mutate('Diagram font size updated.',()=>{model.settings.fontSize=value;for(const n of model.nodes)resizeNode(n,value);});
 }
 function applyPropertyValue(id,field,value){
-  const current=object(model,id);if(['width','height'].includes(field)){const size=Number(value);if(!Number.isFinite(size)||size<=0)throw new Error('Enter a positive size.');resizeNodeTo(model,id,field==='width'?size:current.width,field==='height'?size:current.height);}
+  const current=object(model,id);if(['width','height'].includes(field)){const size=Number(value);if(!Number.isFinite(size)||size<=0)throw new Error('Enter a positive size.');const w=current.width,h=current.height;resizeNodeTo(model,id,field==='width'?size:w,field==='height'?size:h,{clearance:false});if(current.width!==w||current.height!==h)model.settings.manualPlacement=true;}
   else if(field.startsWith('padding-')){const size=Number(value);if(!String(value).trim()||!Number.isFinite(size)||size<0||size>MAX_ZONE_PADDING)throw new Error(`Enter padding between 0 and ${MAX_ZONE_PADDING}.`);current.padding={...zonePadding(current),[field.slice(8)]:size};}
   else if(value===null&&['backgroundColor','fontColor'].includes(field))delete current[field];
   else current[field]=value;
@@ -260,14 +262,14 @@ function previewPropertyEdit(edit){
   if(busy||gesture)return;queuePropertyEdit(edit);const pending=pendingPropertyEdit,field=pending.field||'label';if(!pending.before){pending.before=copy(model);pending.dirtyBefore=dirty;}
   if(['backgroundColor','fontColor'].includes(field)&&!/^#[\da-f]{6}$/i.test(pending.value))return;
   const appearance=['backgroundColor','fontColor'].includes(field);
-  const last=copy(model);try{applyPropertyValue(pending.id,field,pending.value);if(field==='label'||field==='description'&&object(model,pending.id)?.showDescription)ensureNodeSpacing(model,{preferredIds:descendants(model,pending.id)});if(!appearance)expandZones(model);validateModel(model);safeDraw({inspect:false,reroute:!appearance});dirty=JSON.stringify(model)!==JSON.stringify(pending.before)||pending.dirtyBefore;syncSource();updateControls();renderHierarchy();}catch(e){model=last;safeDraw({inspect:false});error(e);}
+  const last=copy(model);try{applyPropertyValue(pending.id,field,pending.value);if(!exactPlacement()&&(field==='label'||field==='description'&&object(model,pending.id)?.showDescription))ensureNodeSpacing(model,{preferredIds:descendants(model,pending.id)});if(!appearance)expandZones(model);validateModel(model);safeDraw({inspect:false,reroute:!appearance});dirty=JSON.stringify(model)!==JSON.stringify(pending.before)||pending.dirtyBefore;syncSource();updateControls();renderHierarchy();}catch(e){model=last;safeDraw({inspect:false});error(e);}
 }
 function flushPropertyEdit({font=true}={}){
   if(font)flushFontSize();if(!pendingPropertyEdit||busy||gesture)return;
   const edit=pendingPropertyEdit;pendingPropertyEdit=null;const {id,value,field='label'}=edit,item=object(model,id);if(!item)return;
   const caption={backgroundColor:'Background color',fontColor:'Font color'}[field]||field[0].toUpperCase()+field.slice(1);
   if(edit.before){try{if(item[field]!==value)applyPropertyValue(id,field,value);if(!['backgroundColor','fontColor'].includes(field))expandZones(model);validateModel(model);dirty=edit.dirtyBefore;commit(edit.before,`${caption} updated.`,{inspect:false,reroute:!['backgroundColor','fontColor'].includes(field)});renderHierarchy();}catch(e){model=edit.before;dirty=edit.dirtyBefore;syncSource();safeDraw();error(e);}return;}
-  if((item[field]||'')===value)return;if(['backgroundColor','fontColor'].includes(field))changeAppearance(`${caption} updated.`,()=>applyPropertyValue(id,field,value));else mutate(`${caption} updated.`,()=>applyPropertyValue(id,field,value),{inspect:false});
+  if((item[field]||'')===value)return;if(['backgroundColor','fontColor'].includes(field))changeAppearance(`${caption} updated.`,()=>applyPropertyValue(id,field,value));else mutate(`${caption} updated.`,()=>applyPropertyValue(id,field,value),{inspect:false,spacing:!exactPlacement()&&!['width','height'].includes(field)});
 }
 // Commit property typing before a canvas/toolbar action can replace its input.
 document.addEventListener('pointerdown',event=>{panelsSuspended=true;try{if(!event.target.closest(`#property-${pendingPropertyEdit?.field||'label'}`))flushPropertyEdit({font:event.target.id!=='font-size'});}finally{panelsSuspended=false;}},true);
@@ -290,7 +292,7 @@ function previewControlDraft(values){
       if(field==='fontSize'){model.settings.fontSize=Number(value);for(const n of model.nodes)resizeNode(n,Number(value));}
       else applyPropertyValue(controlEdit.target.id,field,field.endsWith('Color')&&value!==null?value.trim():value);
     }
-    if(controlEdit.command==='label'||controlEdit.command==='font')ensureNodeSpacing(model,{preferredIds:controlEdit.target.id?descendants(model,controlEdit.target.id):new Set(model.nodes.map(n=>n.id))});
+    if(!exactPlacement()&&(controlEdit.command==='label'||controlEdit.command==='font'))ensureNodeSpacing(model,{preferredIds:controlEdit.target.id?descendants(model,controlEdit.target.id):new Set(model.nodes.map(n=>n.id))});
     const appearance=controlEdit.command==='color';
     if(!appearance){expandZones(model);translateWaypoints(controlEdit.before,model);}validateModel(model);
     dirty=JSON.stringify(model)!==JSON.stringify(controlEdit.before)||controlEdit.dirtyBefore;syncSource();safeDraw({inspect:false,reroute:!appearance});return{};
@@ -620,7 +622,7 @@ function insertionNode(point,preset){
   if(preset?.kind==='node'){chooseShape(node,preset.shape);if(preset.icon)node.icon=preset.icon;}
   resizeNode(node,diagramFontSize(model));return node;
 }
-function addNode(point,{adoptNode=false,preset=insertionPreset}={}){mutate('Node added.',()=>{const parent=placementParent(point,adoptNode),node=insertionNode(point,preset);node.x=snap(node.x);node.y=snap(node.y);model.nodes.push(node);dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});selection=new Set([node.id]);});setTool('select');}
+function addNode(point,{adoptNode=false,preset=insertionPreset}={}){mutate('Node added.',()=>{const parent=placementParent(point,adoptNode),node=insertionNode(point,preset);node.x=snap(node.x);node.y=snap(node.y);model.nodes.push(node);dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});selection=new Set([node.id]);},{spacing:true});setTool('select');}
 function addZone(point,{centred=false,adoptNode=false}={}){mutate('Zone added.',()=>{const parent=placementParent(point,adoptNode),zone={id:nextId(model,'Zone'),label:'New zone',parentId:null,x:snap(point.x-(centred?140:0)),y:snap(point.y-(centred?90:0)),width:280,height:180};model.zones.push(zone);dropSelection(model,new Set([zone.id]),undefined,new Map([[zone.id,parent]]),{expand:false});selection=new Set([zone.id]);});setTool('select');}
 function capture(event,data){gesture={...data,pointerId:event.pointerId,clientX:event.clientX,clientY:event.clientY,start:diagramPoint(event),before:copy(model),selectionBefore:new Set(selection),waypointBefore:activeWaypoint,labelBefore:activeLabel,moved:false};viewport.setPointerCapture(event.pointerId);viewport.classList.add('gesturing');viewport.dataset.gesture=data.type;event.preventDefault();}
 function insertWaypoint(edge,point,index){if((edge.waypoints||[]).length>=MAX_WAYPOINTS)throw new Error(`A connection can have at most ${MAX_WAYPOINTS} waypoints.`);edge.waypoints||=[];edge.waypoints.splice(index,0,{x:snap(point.x),y:snap(point.y)});edge.routing='orthogonal';}
@@ -713,7 +715,7 @@ function chooseConnectedNode(source,side,point,anchor){
       dropSelection(model,new Set([node.id]),undefined,new Map([[node.id,parent]]),{expand:false});
       model.edges.push({id:nextId(model,'Edge'),source,target:node.id,label:'',direction:'forward',style:'normal',routing:'orthogonal',sourceSide:side,targetSide:null});
       selection=new Set([node.id]);activeWaypoint=null;activeLabel=null;
-    });
+    },{spacing:true});
     viewport.focus({preventScroll:true});
   }});
   if(!opened)clear();
@@ -797,8 +799,8 @@ function moveGesture(event){
   }
   if(g.type==='move'||g.type==='resize'){
     model=copy(g.before);
-    if(g.type==='move'){const primary=object(model,g.id);const dx=snap(primary.x+point.x-g.start.x)-primary.x,dy=snap(primary.y+point.y-g.start.y)-primary.y;moveSelection(model,g.selected,dx,dy,{expand:false});g.dropParents=dropParents(model,g.selected,items(g.before));dropTarget=g.dropParents.get(g.id)||null;dropSelection(model,g.selected,items(g.before),g.dropParents,{expand:false});separateSelection(model,g.selected);}
-    else{const n=object(model,g.id),x=n.x+(g.handle.includes('e')?n.width:0),y=n.y+(g.handle.includes('s')?n.height:0);resizeObject(model,g.id,g.handle,snap(x+point.x-g.start.x)-x,snap(y+point.y-g.start.y)-y);}
+    if(g.type==='move'){const primary=object(model,g.id);const dx=snap(primary.x+point.x-g.start.x)-primary.x,dy=snap(primary.y+point.y-g.start.y)-primary.y;moveSelection(model,g.selected,dx,dy,{expand:false});g.dropParents=dropParents(model,g.selected,items(g.before));dropTarget=g.dropParents.get(g.id)||null;dropSelection(model,g.selected,items(g.before),g.dropParents,{expand:false});}
+    else{const n=object(model,g.id),x=n.x+(g.handle.includes('e')?n.width:0),y=n.y+(g.handle.includes('s')?n.height:0);resizeObject(model,g.id,g.handle,snap(x+point.x-g.start.x)-x,snap(y+point.y-g.start.y)-y,{clearance:false});}
     if(g.type==='move')translateWaypoints(g.before,model);
     safeDraw({inspect:false});
     if(model.settings.guides!==false){const layer=svgElement('g',{class:'alignment-guides editor-only'});for(const line of alignmentGuides(model,g.type==='move'?g.selected:new Set([g.id])))layer.append(svgElement('line',line.axis==='x'?{x1:line.value,x2:line.value,y1:line.start,y2:line.end}:{y1:line.value,y2:line.value,x1:line.start,x2:line.end}));world.append(layer);}
@@ -847,6 +849,7 @@ function finishGesture(event){
   }
   if(g.type==='connect'&&!g.moved&&!g.edgeId){connectSource=g.source;selection=new Set([g.source]);}
   if(g.type==='move'&&g.moved){dropSelection(model,g.selected,items(g.before),g.dropParents);translateWaypoints(g.before,model);}
+  if((g.type==='move'||g.type==='resize')&&g.moved&&items(model).some(n=>{const old=object(g.before,n.id);return old&&['x','y','width','height','parentId'].some(k=>old[k]!==n[k]);}))model.settings.manualPlacement=true;
   releaseCapture();
   if(g.tracePick&&g.type==='pan'){if(!g.moved)tracePanel.pickObject(g.reviewHit);return;}
   if(reviewWorkspace&&g.type==='pan'&&!g.moved){select(g.reviewHit??null);return;}
@@ -1125,7 +1128,7 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();deleteSelected();return;}
   if(event.key.startsWith('Arrow')&&activeLabel){event.preventDefault();const id=activeLabel,step=event.shiftKey?50:model.settings.grid?20:10;mutate('Connection label nudged.',()=>{const anchor=layoutEdgeLabels(model,routes).get(id)?.anchor;if(!anchor)return;object(model,id).labelPosition=manualLabelPosition(routes.get(id),{x:snap(anchor.x+(event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0)),y:snap(anchor.y+(event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0))});});return;}
   if(event.key.startsWith('Arrow')&&activeWaypoint){event.preventDefault();const {edgeId,index}=activeWaypoint,step=event.shiftKey?50:model.settings.grid?20:10;mutate('Waypoint nudged.',()=>{const point=object(model,edgeId)?.waypoints?.[index];if(!point)return;point.x+=event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0;point.y+=event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0;});return;}
-  if(event.key.startsWith('Arrow')&&selection.size){event.preventDefault();const step=event.shiftKey?50:model.settings.grid?20:10,reference=copy(containers(model));mutate('Selection nudged.',()=>{moveSelection(model,selection,event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0,event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0,{expand:false});const parents=dropParents(model,selection,reference);dropSelection(model,selection,reference,parents,{expand:false});separateSelection(model,selection);});return;}
+  if(event.key.startsWith('Arrow')&&selection.size){event.preventDefault();const step=event.shiftKey?50:model.settings.grid?20:10,reference=copy(containers(model));mutate('Selection nudged.',()=>{moveSelection(model,selection,event.key==='ArrowLeft'?-step:event.key==='ArrowRight'?step:0,event.key==='ArrowUp'?-step:event.key==='ArrowDown'?step:0,{expand:false});const parents=dropParents(model,selection,reference);dropSelection(model,selection,reference,parents,{expand:false});if(movableIds(model,selection).size)model.settings.manualPlacement=true;},{spacing:false});return;}
   if(!mod&&{v:'select',h:'pan',n:'node',c:'connect',z:'zone'}[event.key.toLowerCase()])setTool({v:'select',h:'pan',n:'node',c:'connect',z:'zone'}[event.key.toLowerCase()]);
 });
 document.addEventListener('keyup',event=>{if(event.code==='Space')spaceHeld=false;});
@@ -1164,7 +1167,7 @@ files=createProjectFiles({
   newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();routeAudit.close(false);},
   async load(text,project,{preserveLayout=false,signal}={}){
     const opened=await runAsync('File opened.',async()=>{
-      if(project){model=validateModel(JSON.parse(text));if(!preserveLayout&&!model.settings.authoredLayout&&!model.edges.some(e=>e.authoredPath)){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
+      if(project){model=validateModel(JSON.parse(text));if(!preserveLayout&&!exactPlacement()&&!model.edges.some(e=>e.authoredPath)){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
       else model=await importMermaid(text);
       selection.clear();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;collapsedZones.clear();tool='select';
     },{forceSource:true,signal});
