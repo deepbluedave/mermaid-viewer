@@ -38,7 +38,7 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
     const title=svgElement('g',{class:'zone-title','data-object-id':z.id,'data-kind':'zone','data-zone-header':z.id});
     const box=zoneTitleBox(z,fontSize);title.append(svgElement('rect',{class:'zone-label-backing',...box,rx:3,style:`fill:${colors.header}`}));
     const metrics=zoneTitleMetrics(z,fontSize),text=svgElement('text',{class:'zone-label','text-anchor':'middle',style:`fill:${colors.font};font-size:${fontSize}px`});appendTextLines(text,z,metrics.lines,i=>({x:z.x+z.width/2,y:box.y+box.height/2-(metrics.lines.length-1)*metrics.lineHeight/2+fontSize*.35+i*metrics.lineHeight}));title.append(text);zoneTitleLayer.append(title);
-    if(controls)appendCollapse(controlLayer,z,model.settings.view.scale);
+    if(controls&&z.collapsible!==false)appendCollapse(controlLayer,z,model.settings.view.scale);
     if(controls&&!z.collapsed&&tool==='select'&&selection.has(z.id))appendResizeHandles(controlLayer,z,model.settings.view.scale);
   }
   for(const e of model.edges) {
@@ -89,7 +89,7 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
       const next=[...zoneLayer.children].find(g=>{const other=[...model.zones,...model.nodes].find(n=>n.id===g.dataset.objectId);return other&&depth(model,other)>depth(model,n);});zoneLayer.insertBefore(group,next||null);
     }else{appendTextLines(text,n,lines,i=>({x:w/2,y:(n.shape==='icon'?(n.iconPosition==='top'?8+lines.length*lineHeight/2:h-lines.length*lineHeight/2-8):n.shape==='person'?h/2+20:h/2)-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));group.append(text);nodeLayer.append(group);}
     if(interactiveLinks&&n.link)appendNodeLink(linkLayer,n);
-    if(controls&&(n.container||n.collapsed))appendCollapse(controlLayer,n,model.settings.view.scale);
+    if(controls&&n.collapsible!==false&&(n.container||n.collapsed))appendCollapse(controlLayer,n,model.settings.view.scale);
     if(controls&&!n.collapsed&&tool==='select'&&selection.has(n.id)){controlLayer.append(svgElement('rect',{class:'resize-outline',x:n.x,y:n.y,width:w,height:h}));appendResizeHandles(controlLayer,n,model.settings.view.scale);}
     if(controls&&quickConnect&&tool==='select'&&selection.size===1&&selection.has(n.id))appendQuickConnect(controlLayer,n);
     if(controls&&tool==='connect'&&(hoverId===n.id||connectSource===n.id))for(const side of ['north','south','west','east']){const p=sidePoint(n,side);controlLayer.append(svgElement('circle',{class:'connection-handle',cx:p.x,cy:p.y,r:5,'data-connect':n.id,'data-side':side}));}

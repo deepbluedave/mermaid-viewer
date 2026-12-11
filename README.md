@@ -198,7 +198,7 @@ A connection-only selection can be duplicated between the same existing endpoint
 
 **Export** offers:
 
-- **SVG** and **PNG** of the complete current arrangement, with embedded styling and no editing handles.
+- **SVG**, **PNG**, and **JPEG (high quality)** use the complete current arrangement, with embedded styling and no editing handles. JPEG uses a white background and renders at up to 3× scale; choose PNG for lossless images.
 - **PDF (one page)** fits the visible diagram to A4, choosing portrait or landscape to suit the layout. Open node links directly from the page. The drawing is a high-resolution image on the PDF page, not editable PDF shapes. A collapsed branch remains hidden, just as on the canvas.
 - **Editable draw.io** downloads a `.drawio` project. Open it in draw.io or diagrams.net to edit the nodes, groups, labels and attached connections. It includes the full diagram, with groups expanded so children hidden in Studio remain editable. Some specialised styles look different in draw.io; retain the Studio project if you need an exact round trip.
 - Both downloads are produced in the browser. Exporting does not send your diagram to a conversion service.
@@ -272,7 +272,7 @@ without the referenced pack use Mermaid’s native missing-icon fallback. Portab
 exports keep readable labels and traditional shapes without needing any icon pack.
 
 Use the canvas chevron or **Collapse/Expand container** in Properties/actions to hide
-children. External connections attach to the collapsed group, while the project keeps
+children. To hide the canvas chevron and keep the container expanded, select it and turn off **Properties → Structure → Collapsible**. This does not ungroup children or remove the independent Hierarchy tree toggle. External connections attach to the collapsed group, while the project keeps
 real endpoints, expanded dimensions, positions and nested collapse settings. Selecting
 a hidden item in Hierarchy expands its ancestors. Expand a group before adjusting a
 hidden node’s attachment order. JSON and clipboard copies retain all hidden content.

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {validateModel,toMermaid,setNodeContainer,isCollapsible} from '../core.mjs';
 import {presentationModel} from '../presentation.mjs';
 import {makeImaginedProject} from '../imagined-diagram.mjs';
 import {applyOperations} from '../editor-commands.mjs';
@@ -44,4 +45,37 @@ test('regular diagrams still use the compact view without mutating stored geomet
  const box=shown.zones.find(n=>n.id==='Room');
  assert.ok(box.width<290&&box.height<230);
  assert.equal(shown.edges.find(e=>e.id==='SeatExit').source,'Room');
+});
+
+test('turning off collapse expands a previously folded zone with unchanged contents, positions and authored routes',()=>{
+ const before=make(),folded=applyOperations(before,[{action:'collapse',id:'Room',enabled:true}]).model;
+ const only=(m)=>{const c=stripFold(m);delete c.zones.find(n=>n.id==='Room').collapsible;return c;};
+ const next=applyOperations(folded,[{action:'update',id:'Room',properties:{collapsible:false}}]).model;
+ const room=next.zones.find(n=>n.id==='Room');
+ assert.equal(isCollapsible(before,before.zones[1]),true);
+ assert.equal(room.collapsible,false);
+ assert.equal(room.collapsed,undefined);
+ assert.deepEqual(only(next),before);
+ assert.deepEqual(presentationModel(next),next);
+ assert.deepEqual(validateModel(JSON.parse(JSON.stringify(next))),next);
+ assert.match(toMermaid(next),/"collapsible":false/);
+ assert.throws(()=>applyOperations(next,[{action:'collapse',id:'Room',enabled:true}]),/stays expanded/);
+ assert.deepEqual(applyOperations(next,[{action:'update',id:'Room',properties:{collapsible:true}}]).model,before);
+});
+
+test('container nodes can stay expanded independently of zone and nested preferences',()=>{
+ const m=make(),seat=m.nodes.find(n=>n.id==='Seat'),box=m.nodes.find(n=>n.id==='Box');
+ setNodeContainer(m,seat.id,true,{expand:false});delete seat.containerSize;delete seat.manualSize;
+ box.parentId=seat.id;
+ for(const e of m.edges)delete e.authoredPath;
+ const next=applyOperations(m,[
+  {action:'collapse',id:'Closet',enabled:true},
+  {action:'update',id:seat.id,properties:{collapsible:false}}
+ ]).model;
+ assert.equal(next.zones.find(z=>z.id==='Closet').collapsed,true);
+ assert.equal(next.nodes.find(n=>n.id===box.id).parentId,seat.id);
+ assert.equal(next.nodes.find(n=>n.id===seat.id).container,true);
+ assert.ok(presentationModel(next).nodes.some(n=>n.id===box.id));
+ assert.throws(()=>applyOperations(next,[{action:'update',id:box.id,properties:{collapsible:false}}]),/Choose a container/);
+ setNodeContainer(next,seat.id,false,{expand:false});assert.equal(next.nodes.find(n=>n.id===seat.id).collapsible,undefined);
 });

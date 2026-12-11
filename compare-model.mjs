@@ -13,7 +13,7 @@ const groups={
  content:['label','parentId','container'],
  flow:['source','target','direction'],
  metadata:['description','notes','attributes','link'],
- appearance:['shape','icon','iconForm','iconPosition','iconSize','backgroundColor','fontColor','borderColor','borderStyle','borderWidth','color','labelBackgroundColor','style','textFormat','showDescription','collapsed','theme','fontSize','overrideCustomColors'],
+ appearance:['shape','icon','iconForm','iconPosition','iconSize','backgroundColor','fontColor','borderColor','borderStyle','borderWidth','color','labelBackgroundColor','style','textFormat','showDescription','collapsible','collapsed','theme','fontSize','overrideCustomColors'],
  routing:['authoredPath','routing','sourceSide','targetSide','waypoints','attachmentOrder','labelPosition'],
  layout:['x','y','width','height','manualSize','containerSize','padding','layout','grid','guides','order']
 };
@@ -23,6 +23,7 @@ const kindName=key=>({nodes:'node',zones:'zone',edges:'connection',settings:'dia
 const name=(n,model)=>{if(!n)return '';if(!n.source)return identityText(n)||n.id||'Diagram settings';const l=n.label?.trim();if(l)return l;const catalogue=[...model.nodes,...model.zones];return [n.source,n.target].map(id=>identityText(catalogue.find(x=>x.id===id))||id).join(' → ');};
 function normalized(key,value){
  if(value===undefined){
+  if(key==='collapsible')return true;
   if(['container','showDescription','collapsed'].includes(key))return false;
   if(['sourceSide','targetSide'].includes(key))return null;
   if(['waypoints','attributes'].includes(key))return [];

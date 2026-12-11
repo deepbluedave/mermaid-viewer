@@ -2,28 +2,28 @@ import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
 import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
-import {createCompareDialog} from './compare-ui.mjs?v=imagined-1';
+import {createCompareDialog} from './compare-ui.mjs?v=imagined-1-collapse-option-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=node-links-1';
+import {registerWebMCP} from './webmcp.mjs?v=node-links-1-collapse-option-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1';
+import { isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1-collapse-option-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
-import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1';
+import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1-collapse-option-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-links-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-links-1-collapse-option-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=portable-skill-1-export-docs-1';
+import {createEditingControls} from './controls.mjs?v=portable-skill-1-export-docs-1-jpeg-1-collapse-option-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=node-links-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=node-links-1';
@@ -36,7 +36,7 @@ const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-pdf','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -302,7 +302,8 @@ function executeControl(command,target,value){
   if(reviewWorkspace&&!reviewCommands.has(command))return;
   const id=target.id,ids=new Set(target.ids||[]),n=object(model,id);
   switch(command){
-    case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false,expandContainers:false});break;
+    case 'collapse':if(!isCollapsible(model,n))break;mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false,expandContainers:false});break;
+    case 'collapsible':mutate(value?'Container can collapse.':'Container will stay expanded.',()=>setContainerCollapsible(model,n,value),{spacing:false,expandContainers:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
     case 'compare-diagram':if(!busy&&!gesture&&!presentDialog.open&&!findDialog.isOpen()&&!files.dialogOpen()&&prepareFileAction())compareDialog.open(target.invoker);break;
     case 'find-diagram':openFind(target.invoker||$('btn-view-menu'));break;
@@ -357,7 +358,7 @@ function executeControl(command,target,value){
     case 'undo':undo();break;
     case 'redo':undo(true);break;
     case 'preview-pptx': openPptxPreview(); break;
-    case 'export-svg':case 'export-png':case 'export-pdf':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -543,8 +544,13 @@ function renderProperties(){
     }
     appearanceFields(n,id,false);
     propertyGroup('Structure');
-    if(isContainer(model,n)){const b=document.createElement('button');b.id='btn-collapse';b.textContent=n.collapsed?'Expand container':'Collapse container';b.addEventListener('click',()=>executeControl('collapse',target));propertyHost.append(b);}
     if(model.nodes.includes(n)){const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=Boolean(n.container);field('Container node',toggle);toggle.addEventListener('change',()=>executeControl('container',target));}
+    if(isContainer(model,n)){
+      const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=isCollapsible(model,n);field('Collapsible',toggle);
+      toggle.title='Allow collapsing this container on the canvas. Turning this off keeps its contents visible.';
+      toggle.addEventListener('change',()=>{executeControl('collapsible',target,toggle.checked);$('property-collapsible')?.focus({preventScroll:true});});
+      if(toggle.checked){const b=document.createElement('button');b.id='btn-collapse';b.textContent=n.collapsed?'Expand container':'Collapse container';b.addEventListener('click',()=>executeControl('collapse',target));propertyHost.append(b);}
+    }
     const excluded=movableIds(model,new Set([id]));
     selectControl('Parent',n.parentId,[['','Top level'],...items(model).filter(z=>!excluded.has(z.id)).map(z=>[z.id,`${model.zones.includes(z)?'Zone':'Node'} · ${identityText(z)}`])],value=>{mutate('Parent updated.',()=>reparent(model,id,value));selectAndReveal(id);});
     propertyGroup('Geometry');
@@ -879,7 +885,7 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
   const exported=copy(model),exportRoutes=new Map(routes),title=powerPointTitle();
-  if((type==='pdf'||type==='drawio')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
+  if((type==='pdf'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
   await ensureIconPacks(modelIconReferences(exported));
   if(type==='drawio'){
     const {exportDrawio}=await import('./drawio-export.mjs?v=export-docs-1');
@@ -912,7 +918,23 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
     status('PowerPoint exported as editable shapes.');return;
   }
   if(type==='svg'){download(blob,'diagram.svg');status('SVG exported with the current arrangement.');return;}
-  const url=URL.createObjectURL(blob);try{const image=new Image();image.src=url;await image.decode();const output=document.createElement('canvas'),factor=Math.min(2,16000/Math.max(svg.width,svg.height));output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);const context=output.getContext('2d');context.fillStyle='#fff';context.fillRect(0,0,output.width,output.height);context.drawImage(image,0,0,output.width,output.height);const png=await new Promise(resolve=>output.toBlob(resolve,'image/png'));if(!png)throw new Error('PNG generation failed.');
+  const url=URL.createObjectURL(blob);
+  try{
+    const image=new Image();image.src=url;await image.decode();
+    const output=document.createElement('canvas'),jpeg=type==='jpeg';
+    // Render small diagrams at 3× for clean text. Bound the longest side and
+    // total pixel count for large canvases, without changing their proportions.
+    const factor=jpeg?Math.min(3,8192/Math.max(svg.width,svg.height),Math.sqrt(24000000/(svg.width*svg.height))):Math.min(2,16000/Math.max(svg.width,svg.height));
+    output.width=Math.ceil(svg.width*factor);output.height=Math.ceil(svg.height*factor);
+    const context=output.getContext('2d');
+    if(!context)throw new Error('Could not create an image canvas.');
+    context.fillStyle='#fff';context.fillRect(0,0,output.width,output.height);
+    context.drawImage(image,0,0,output.width,output.height);
+    const mime=jpeg?'image/jpeg':'image/png';
+    const raster=await new Promise(resolve=>output.toBlob(resolve,mime,jpeg ? 0.96 : undefined));
+    if(!raster||raster.type!==mime)throw new Error((jpeg?'JPEG':'PNG')+' generation failed.');
+    if(jpeg){download(raster,title+'.jpg');status('High-quality JPEG exported with the current arrangement.');return;}
+
   if(type==='pptx'){
     const {diagramPptx}=await import('./pptx-export.mjs?v=editable-1');
     const title=powerPointTitle();
@@ -920,10 +942,10 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
     const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
     for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}
     const vector={...svg,text:new XMLSerializer().serializeToString(tree)};
-    download(diagramPptx(vector,new Uint8Array(await png.arrayBuffer()),{name:title}),title+'.pptx');
+    download(diagramPptx(vector,new Uint8Array(await raster.arrayBuffer()),{name:title}),title+'.pptx');
     status('PowerPoint exported as one widescreen slide.');return;
   }
-  download(png,'diagram.png');status('PNG exported with the current arrangement.');}finally{URL.revokeObjectURL(url);}
+  download(raster,'diagram.png');status('PNG exported with the current arrangement.');}finally{URL.revokeObjectURL(url);}
 }catch(e){error(e)}}
 editor.addEventListener('input',()=>{sourceDirty=true;syncSource();status('Source draft edited. Apply it when ready.');files.changed();});
 $('btn-apply').addEventListener('click',applySource);$('btn-discard').addEventListener('click',()=>{syncSource(true);files.changed();status('Source draft discarded.');});

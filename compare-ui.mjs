@@ -1,4 +1,4 @@
-import {compareDiagrams,readCompareProject} from './compare-model.mjs?v=node-links-1';
+import {compareDiagrams,readCompareProject} from './compare-model.mjs?v=node-links-1-collapse-option-1';
 import {parseGitHubLink,readGitHubDiagram} from './github-import.mjs?v=editor-five-1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const svg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
