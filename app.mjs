@@ -1,32 +1,32 @@
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
 import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
-import {createCompareDialog} from './compare-ui.mjs?v=compare-open-tabs-1';
-import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=architecture-workbench-1';
+import {createCompareDialog} from './compare-ui.mjs?v=imagined-1';
+import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=architecture-workbench-1';
+import {registerWebMCP} from './webmcp.mjs?v=imagined-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=editor-five-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=imagined-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
-import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=editor-five-1';
+import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=imagined-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
-import { DiagramRouter, sidePoint } from './routing.mjs?v=editor-five-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=architecture-workbench-1';
+import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=imagined-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=imagined-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=compare-open-tabs-1';
+import {createProjectFiles} from './file-ui.mjs?v=imagined-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
-import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
+import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
 const $=id=>document.getElementById(id);
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
@@ -213,6 +213,7 @@ function draw({inspect=true,reroute=true}={}) {
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
+  if(releaseEditedAuthoredPaths(before,model))reroute=true;
   if(history.record(before,model)){dirty=true;syncSource(forceSource);status(message);}
   safeDraw({inspect,reroute});
 }
@@ -228,7 +229,7 @@ function mutate(message,fn,{inspect=true,axis=null,spacing=true,expandContainers
   if(editingControls&&!editingControls.beforeAction())return;
   flushPropertyEdit();
   const before=copy(model),previousSelection=new Set(selection);
-  try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}if(expandContainers)expandZones(model);translateWaypoints(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
+  try {fn();if(spacing){const changed=new Set(model.nodes.filter(n=>{const old=before.nodes.find(o=>o.id===n.id);return !old||['x','y','width','height'].some(k=>old[k]!==n[k]);}).map(n=>n.id));ensureNodeSpacing(model,{preferredIds:changed,axis});}if(expandContainers)expandZones(model);translateWaypoints(before,model);releaseEditedAuthoredPaths(before,model);validateModel(model);router.route(model);commit(before,message,{inspect});if(!inspect)renderHierarchy();}
   catch(e){model=before;selection=previousSelection;safeDraw();error(e);}
 }
 function setTool(value){if(reviewWorkspace)return;if(editingControls&&!editingControls.beforeAction())return;cancelPainter();if(gesture)cancelGesture();flushPropertyEdit();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;waypointEdge=null;insertionPreset=null;tool=value;if(value==='connect')selection.clear();safeDraw({reroute:false});viewport.focus();}
@@ -313,7 +314,7 @@ function executeControl(command,target,value){
     case 'connect':setTool('connect');connectSource=id;selection=new Set([id]);safeDraw({reroute:false});status('Choose the target object. Escape cancels.');break;
     case 'waypoint':if(target.point){mutate('Waypoint added.',()=>{const edge=object(model,id),index=waypointInsertionIndex(routes.get(id),edge.waypoints,target.point);insertWaypoint(edge,target.point,index);activeWaypoint={edgeId:id,index};});}else{setTool('waypoint');waypointEdge=id;status('Click the canvas to place a waypoint.');}break;
     case 'remove-waypoint':mutate('Waypoint removed.',()=>{object(model,id).waypoints.splice(target.index,1);activeWaypoint=null;});break;
-    case 'reset-route':mutate('Manual waypoints cleared. Attachment sides retained.',()=>{delete object(model,id).waypoints;activeWaypoint=null;});break;
+    case 'reset-route':mutate('Connection returned to automatic routing. Attachment sides retained.',()=>{delete object(model,id).waypoints;delete object(model,id).authoredPath;activeWaypoint=null;});break;
     case 'reset-label':mutate('Automatic label placement restored.',()=>{delete object(model,id).labelPosition;activeLabel=null;});break;
     case 'fit-zone':mutate('Zones fitted to contents; children kept in place.',()=>fitZonesToContents(model,ids),{spacing:false});break;
     case 'arrange':arrangeSelection(value,ids);break;
@@ -500,7 +501,7 @@ function renderProperties(){
       const remove=document.createElement('button');remove.textContent='×';remove.setAttribute('aria-label',`Remove waypoint ${index+1}`);remove.addEventListener('click',()=>executeControl('remove-waypoint',{...target,index}));row.append(pick,remove);propertyHost.append(row);
     }
     const conflicts=waypointConflicts(model,n);if(conflicts.length){const warning=document.createElement('p');warning.className='waypoint-warning';warning.textContent=conflicts.map(c=>`Waypoint ${c.index+1} is blocked by ${identityText(c.node)}.`).join(' ')+' Move the point or node; the route currently skips blocked points.';propertyHost.append(warning);}
-    const reset=document.createElement('button');reset.id='btn-reset-route';reset.textContent='Reset route';reset.disabled=!n.waypoints?.length;reset.addEventListener('click',()=>executeControl('reset-route',target));propertyHost.append(reset);
+    const reset=document.createElement('button');reset.id='btn-reset-route';reset.textContent='Reset route';reset.disabled=!n.waypoints?.length&&!n.authoredPath;reset.addEventListener('click',()=>executeControl('reset-route',target));propertyHost.append(reset);
   }else{
     propertyGroup('Appearance');
     if(model.nodes.includes(n))selectControl('Shape',n.shape,shapeNames,value=>executeControl('set-shape',target,value));
@@ -1035,7 +1036,7 @@ files=createProjectFiles({
   newIdentity(){documentId=newSessionId();lastPaste='';pasteCount=0;tracePanel.render();routeAudit.close(false);},
   async load(text,project,{preserveLayout=false,signal}={}){
     const opened=await runAsync('File opened.',async()=>{
-      if(project){model=validateModel(JSON.parse(text));if(!preserveLayout){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
+      if(project){model=validateModel(JSON.parse(text));if(!preserveLayout&&!model.settings.authoredLayout&&!model.edges.some(e=>e.authoredPath)){ensureLabelFit(model);ensureNodeSpacing(model);expandZones(model);}}
       else model=await importMermaid(text);
       selection.clear();connectSource=null;hoverId=null;activeWaypoint=null;activeLabel=null;collapsedZones.clear();tool='select';
     },{forceSource:true,signal});
@@ -1108,6 +1109,7 @@ async function computeAgent(message,fn,{signal}={}){
 async function enableWebMCP(){
  webmcpRegistration?.dispose();
  webmcpRegistration=await registerWebMCP({read:agentState,readRouteAudit:getRouteAudit,commit:commitAgent,importGitHub:files.importGitHub,
+ openImagined:async(title,diagram,options)=>{const opened=await files.openImagined(title,diagram,options);if(opened){fit();files.changed();}return opened;},
  applyMermaid:(source,options)=>computeAgent('Agent Mermaid source applied.',async previous=>{const incoming=await importMermaid(source,{layout:previous.settings.layout});return options.autoLayout?incoming:mergeSource(previous,incoming);},options),
  arrange:(action,ids,options)=>computeAgent('Agent arrangement applied.',async next=>{if(action==='auto-layout'){if(items(next).length)await layoutModel(next);}else{if(!Array.isArray(ids)||ids.some(id=>!items(next).some(n=>n.id===id)))throw new Error('Choose existing nodes or zones to arrange.');arrange(next,new Set(ids),action);}return next;},options),
  svg:async()=>{const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));return exportSvg(exported,exportRoutes).text;}

@@ -1,7 +1,7 @@
 import {mermaidIconPacks} from './icons.mjs?v=editor-five-1';
 import {importStyles,classStyles} from './appearance.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=editor-five-1';
+import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=imagined-1';
 let renderCount = 0;
 const shapeTypes = { square:'rectangle', rect:'rectangle', round:'rounded', rounded:'rounded', diamond:'diamond', circle:'circle', cylinder:'cylinder', stadium:'stadium',hex:'hexagon',hexagon:'hexagon',doc:'document',document:'document',cloud:'cloud',person:'person' };
 export function initializeMermaid() {
@@ -79,7 +79,7 @@ export async function importMermaid(source, { direction, layout = 'adaptive' } =
 }
 export async function layoutModel(model) {
   const manualRoutes=new Map(model.edges.filter(e=>e.waypoints).map(e=>[e.id,copy(e.waypoints)]));
-  const { toMermaid } = await import('./core.mjs?v=editor-five-1');
+  const { toMermaid } = await import('./core.mjs?v=imagined-1');
   const source = `---\nconfig:\n  layout: ${model.settings.layout === 'hierarchical' ? 'elk.mrtree' : 'elk'}\n  themeVariables:\n    fontSize: ${diagramFontSize(model)}px\n---\n${toMermaid(model,{layout:true})}`;
   const id = `layout-${++renderCount}`;
   const { svg:markup } = await mermaid.render(id,source);
@@ -99,6 +99,7 @@ export async function layoutModel(model) {
       else { n.width=Math.max(n.width,160,textWidth(n.label,diagramFontSize(model))+32); n.height=Math.max(n.height,100); }
     }
     ensureNodeSpacing(model);expandZones(model);ensureLayoutSpacing(model);
+    for(const edge of model.edges)delete edge.authoredPath;delete model.settings.authoredLayout;
   } finally { host.remove();for(const e of model.edges)if(manualRoutes.has(e.id))e.waypoints=manualRoutes.get(e.id); }
   return model;
 }
@@ -118,7 +119,7 @@ export function mergeSource(previous, incoming) {
     }
     if(incoming.nodes.includes(n))resizeNode(n,diagramFontSize(incoming));
   }
-  for (const e of incoming.edges) { const old=previous.edges.find(o=>o.id===e.id); if(old) {for(const key of ['color','fontColor','labelBackgroundColor','borderWidth'])if(e[key]===undefined&&old[key]!==undefined)e[key]=old[key];e.routing=old.routing;e.sourceSide=old.sourceSide;e.targetSide=old.targetSide;e.description=old.description||'';e.notes=old.notes||'';if(e.source===old.source&&e.target===old.target){if(old.waypoints)e.waypoints=copy(old.waypoints);if(old.labelPosition)e.labelPosition=copy(old.labelPosition);}} }
+  for (const e of incoming.edges) { const old=previous.edges.find(o=>o.id===e.id); if(old) {for(const key of ['color','fontColor','labelBackgroundColor','borderWidth'])if(e[key]===undefined&&old[key]!==undefined)e[key]=old[key];e.routing=old.routing;e.sourceSide=old.sourceSide;e.targetSide=old.targetSide;e.description=old.description||'';e.notes=old.notes||'';if(e.source===old.source&&e.target===old.target){if(old.waypoints)e.waypoints=copy(old.waypoints);if(old.authoredPath)e.authoredPath=copy(old.authoredPath);if(old.labelPosition)e.labelPosition=copy(old.labelPosition);}} }
   pruneAttachmentOrders(incoming);
   incoming.settings.grid=previous.settings.grid; incoming.settings.view={...previous.settings.view};
   ensureNodeSpacing(incoming,{preferredIds:new Set(incoming.nodes.filter(n=>!previous.nodes.some(old=>old.id===n.id&&old.width===n.width&&old.height===n.height)).map(n=>n.id))});expandZones(incoming); return incoming;

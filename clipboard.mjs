@@ -1,4 +1,4 @@
-import {copy,emptyModel,validateModel,items,descendants,separateSelection,ensureLabelFit,expandZones,ensureNodeSpacing} from './core.mjs?v=editor-five-1';
+import {copy,emptyModel,validateModel,items,descendants,separateSelection,ensureLabelFit,expandZones,ensureNodeSpacing} from './core.mjs?v=imagined-1';
 
 const FORMAT='diagram-studio-fragment';
 const MAX_TEXT=12_000_000;
@@ -54,7 +54,7 @@ export function pasteFragment(destination,fragment,documentId,{dx=36,dy=36,point
   for(const n of objects){n.id=mapping.get(n.id);n.parentId=mapping.get(n.parentId)||null;n.x+=dx;n.y+=dy;
     if(n.attachmentOrder)for(const side of Object.keys(n.attachmentOrder))n.attachmentOrder[side]=n.attachmentOrder[side].map(key=>{const[id,end]=key.split(':');return`${mapping.get(id)}:${end}`;});
   }
-  for(const e of fragment.edges){e.id=mapping.get(e.id);e.source=mapping.get(e.source)||e.source;e.target=mapping.get(e.target)||e.target;}
+  for(const e of fragment.edges){e.id=mapping.get(e.id);e.source=mapping.get(e.source)||e.source;e.target=mapping.get(e.target)||e.target;delete e.authoredPath;}
   model.nodes.push(...fragment.nodes);model.zones.push(...fragment.zones);model.edges.push(...fragment.edges);
   const selected=new Set(all.map(n=>n.id));
   // Keep the pasted section together when finding room beside existing nodes.

@@ -1,7 +1,7 @@
 import {iconFrame,cloudIntersection} from './node-shapes.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
-// Adapter only: route finding is performed by libavoid, never by application code.
-import { items } from './core.mjs?v=editor-five-1';
+// Libavoid routes ordinary edges. Explicitly authored paths bypass route finding.
+import { items } from './core.mjs?v=imagined-1';
 import {waypointConflicts} from './waypoints.mjs?v=editor-five-1';
 import {findJoinRepairs,acceptJoinRepair,sameRoute} from './route-joins.mjs?v=editor-five-1';
 import {attachmentGroups,attachmentCandidates,acceptAttachmentSwap} from './attachments.mjs?v=editor-five-1';
@@ -33,6 +33,37 @@ export function sidePoint(n, side, fraction=.5) {
     if(horizontal)y=positive?h-inset:inset;else x=positive?w-inset:inset;
   }
   return {x:n.x+x,y:n.y+y};
+}
+// Read the model's explicit port, not an automatically nudged attachment.
+function touchesPort(n,side,p){
+  if(!n||!sides[side])return false;
+  const f=n.shape==='icon'&&!n.container?iconFrame(n):{x:0,y:0,width:n.width,height:n.height};
+  const horizontal=side==='north'||side==='south';
+  const t=horizontal?(p.x-n.x-f.x)/f.width:(p.y-n.y-f.y)/f.height;
+  if(t<0||t>1)return false;
+  const expected=sidePoint(n,side,t);
+  return Math.abs(p.x-expected.x)<.01&&Math.abs(p.y-expected.y)<.01;
+}
+export function usableAuthoredPath(edge,objects){
+  const path=edge.authoredPath;
+  if(!path||edge._projected||edge.routing!=='orthogonal'||edge.waypoints?.length)return null;
+  const a=objects.get(edge.source),b=objects.get(edge.target);
+  if(a?._collapsedProxy||b?._collapsedProxy)return null;
+  if(!touchesPort(a,edge.sourceSide,path[0])||!touchesPort(b,edge.targetSide,path.at(-1)))return null;
+  const leaves=(side,p,q,inward)=>{const d=side==='north'?p.y-q.y:side==='south'?q.y-p.y:side==='west'?p.x-q.x:q.x-p.x;
+    return (side==='north'||side==='south'?p.x===q.x:p.y===q.y)&&(inward?d!==0:d>0);};
+  return leaves(edge.sourceSide,path[0],path[1],!a.shape||a.container)&&leaves(edge.targetSide,path.at(-1),path.at(-2),!b.shape||b.container)?path:null;
+}
+export function releaseEditedAuthoredPaths(before,next){
+  if(!next.edges.some(e=>e.authoredPath))return false;
+  const previous=new Map(before.edges.map(e=>[e.id,e])),objects=new Map(items(next).map(n=>[n.id,n]));let released=false;
+  for(const e of next.edges)if(e.authoredPath){
+    const old=previous.get(e.id);
+    if(!usableAuthoredPath(e,objects)||old&&old.authoredPath&&['source','target','sourceSide','targetSide'].some(key=>old[key]!==e[key])){
+      delete e.authoredPath;released=true;
+    }
+  }
+  return released;
 }
 function straightEndpoint(n,point,other) {
   if(!n.shape)return point;
@@ -67,8 +98,15 @@ export class DiagramRouter {
   dispose() { if(this.router) this.router.delete(); this.router=null;this.cacheKey=null; }
   route(model,{freezeOrder=false,optimize=true}={}) {
     model=presentationModel(model);
-    const geometry=JSON.stringify({nodes:[...model.nodes,...model.zones].map(n=>[n.id,n.x,n.y,n.width,n.height,n.shape,n.container,n.iconForm,n.iconPosition,n.iconSize,n.attachmentOrder]),edges:model.edges.map(e=>[e.id,e.source,e.target,e.routing,e.sourceSide,e.targetSide,e.waypoints]),freezeOrder,optimize});
+    const geometry=JSON.stringify({nodes:[...model.nodes,...model.zones].map(n=>[n.id,n.x,n.y,n.width,n.height,n.shape,n.container,n.iconForm,n.iconPosition,n.iconSize,n._collapsedProxy,n.attachmentOrder]),edges:model.edges.map(e=>[e.id,e.source,e.target,e.routing,e.sourceSide,e.targetSide,e.waypoints,e.authoredPath,e._projected]),freezeOrder,optimize});
     if(geometry===this.cacheKey)return this.routes;
+    const objects=new Map(items(model).map(n=>[n.id,n])),authored=new Map();
+    for(const e of model.edges){const path=usableAuthoredPath(e,objects);if(path)authored.set(e.id,path);}
+    if(authored.size===model.edges.length&&authored.size){
+      this.dispose();this.routes=authored;this.groups=new Map();this.orders=new Map();this.terminalArrivals=new Set();this.cacheKey=geometry;
+      return authored;
+    }
+    if(authored.size)model={...model,edges:model.edges.filter(e=>!authored.has(e.id))};
     let orders=freezeOrder?this.orders:new Map(),groups=attachmentGroups(model,orders);
     let terminalArrivals=new Set([...groups.values()].filter(g=>g.manual).flatMap(g=>g.entries.filter(e=>e.end==='source').map(e=>e.edgeId)));
     if(freezeOrder)terminalArrivals=new Set([...terminalArrivals,...this.terminalArrivals]);
@@ -88,6 +126,7 @@ export class DiagramRouter {
         }catch{/* An optional trial never invalidates the baseline. */}
       }
     }
+    for(const [id,path]of authored)routes.set(id,path);
     this.groups=groups;this.routes=routes;this.cacheKey=geometry;
     if(!freezeOrder){this.orders=new Map([...groups].map(([key,g])=>[key,g.entries.map(e=>e.key)]));this.terminalArrivals=terminalArrivals;}
     return routes;

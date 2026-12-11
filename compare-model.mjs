@@ -1,4 +1,4 @@
-import {validateModel,identityText} from './core.mjs?v=editor-five-1';
+import {validateModel,identityText} from './core.mjs?v=imagined-1';
 
 const cap=1048576;
 export function readCompareProject(json){
@@ -14,7 +14,7 @@ const groups={
  flow:['source','target','direction'],
  metadata:['description','notes','attributes'],
  appearance:['shape','icon','iconForm','iconPosition','iconSize','backgroundColor','fontColor','borderColor','borderStyle','borderWidth','color','labelBackgroundColor','style','textFormat','showDescription','collapsed','theme','fontSize','overrideCustomColors'],
- routing:['routing','sourceSide','targetSide','waypoints','attachmentOrder','labelPosition'],
+ routing:['authoredPath','routing','sourceSide','targetSide','waypoints','attachmentOrder','labelPosition'],
  layout:['x','y','width','height','manualSize','containerSize','padding','layout','grid','guides','order']
 };
 const groupOf=key=>Object.keys(groups).find(g=>groups[g].includes(key))||'other';

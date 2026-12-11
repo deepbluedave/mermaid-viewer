@@ -1,3 +1,4 @@
+import {validateAuthoredPath} from './authored-path.mjs';
 import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
 import {clearanceTranslation,NODE_GAP,containingZone} from './geometry.mjs?v=editor-five-1';
@@ -377,6 +378,10 @@ export function validateModel(input) {
     if (!['normal', 'dashed', 'thick'].includes(e.style) || !['forward', 'both', 'none'].includes(e.direction) || !['orthogonal', 'straight'].includes(e.routing)) throw new Error('Unsupported edge style.');
     for (const side of [e.sourceSide, e.targetSide]) if (side && !['north','south','east','west'].includes(side)) throw new Error('Invalid attachment side.');
     if(e.labelPosition!==undefined){const p=e.labelPosition;if(!p||!Number.isFinite(p.fraction)||p.fraction<0||p.fraction>1||![p.offsetAlong,p.offsetNormal].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw new Error('Invalid manual connection label position.');}
+    if(e.authoredPath!==undefined){
+      validateAuthoredPath(e.authoredPath);
+      if(e.routing!=='orthogonal'||!e.sourceSide||!e.targetSide||e.waypoints?.length)throw new Error('Exact connector paths need two explicit attachment sides and no automatic waypoints.');
+    }
     if(e.waypoints!==undefined){
       if(!Array.isArray(e.waypoints)||e.waypoints.length>MAX_WAYPOINTS||e.waypoints.some(p=>!p||![p.x,p.y].every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6)))throw new Error(`Use at most ${MAX_WAYPOINTS} finite waypoints per connection.`);
       if(e.waypoints.length&&e.routing!=='orthogonal')throw new Error('Connections with waypoints must use orthogonal routing.');
@@ -393,6 +398,7 @@ export function validateModel(input) {
   }
   if (!directions.includes(model.settings?.direction) || !['adaptive','hierarchical'].includes(model.settings.layout) || typeof model.settings.grid !== 'boolean') throw new Error('Invalid layout settings.');
   if(model.settings.fontSize!==undefined&&(!Number.isInteger(model.settings.fontSize)||model.settings.fontSize<10||model.settings.fontSize>48))throw new Error('Choose a diagram font size between 10 and 48.');
+  if(model.settings.authoredLayout!==undefined&&typeof model.settings.authoredLayout!=='boolean')throw new Error('Invalid authored layout setting.');
   if(model.settings.guides!==undefined&&typeof model.settings.guides!=='boolean')throw new Error('Invalid alignment guide setting.');
   if(model.settings.theme!==undefined&&!themes.some(t=>t.id===model.settings.theme))throw new Error('Choose a supported diagram theme.');
   const view = model.settings.view;

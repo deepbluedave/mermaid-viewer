@@ -12,6 +12,12 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN, account, or internet connection is needed to run it. Use HTTP rather than opening the HTML directly: the browser loads local modules, WebAssembly, and example files. Stop the server with Ctrl+C.
 
+## Agent-authored layouts (WebMCP)
+
+An agent can call `llm_imagined_diagram_guide` for the format and two worked layouts. After `get_diagram`, it can call `submit_llm_imagined_diagram` with its own complete geometry: box positions and dimensions, zones and complete orthogonal connector paths. No app-hosted AI, user-facing Generate button, auto-layout, or route solver makes those decisions. Submission validates the data and opens an unsaved, editable tab; it never replaces or saves the current tab. The agent can then use SVG export or route readability checks to review its drawing.
+
+Exact connector paths are preserved in the Studio JSON project. Portable Mermaid conveys topology, not exact paths. Changing an attachment, explicitly resetting a route, or moving an endpoint so its exact route no longer attaches returns that connector to normal routing. Auto-layout replaces the authored routing. Copy/paste and Insert step also use normal routing for the new connections.
+
 ## Reviewing architecture changes
 
 - **Insert step here** (right-click a connector) previews a new step on or near that route. Choose which segment retains the label and associated notes. The existing outer attachment sides are retained; if the step cannot fit without moving surrounding objects, insertion is refused. One Undo restores the original connection.

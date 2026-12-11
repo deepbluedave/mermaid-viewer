@@ -1,4 +1,4 @@
-import {containerContentBox,isContainer,items,nextId,object} from './core.mjs?v=editor-five-1';
+import {containerContentBox,isContainer,items,nextId,object} from './core.mjs?v=imagined-1';
 import {NODE_GAP} from './geometry.mjs?v=editor-five-1';
 import {waypointInsertionIndex} from './waypoints.mjs?v=editor-five-1';
 
@@ -78,6 +78,7 @@ export function applyConnectorSplit(model,edgeId,plan,labelSide){
   const i=model.edges.findIndex(e=>e.id===edgeId),edge=model.edges[i];
   if(!edge||object(model,plan.node.id))throw new Error('The diagram changed. Open Insert step again.');
   const newId=nextId(model,'Edge'),a={...edge,target:plan.node.id,targetSide:null},b={...edge,id:newId,source:plan.node.id,sourceSide:null};
+  delete a.authoredPath;delete b.authoredPath;
   const keep=labelSide==='before'?a:b,clear=keep===a?b:a;
   clear.label='';for(const field of contextual)delete clear[field];
   if(Array.isArray(edge.waypoints)){

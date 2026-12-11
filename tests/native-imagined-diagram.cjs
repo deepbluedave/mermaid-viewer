@@ -1,0 +1,52 @@
+const assert=require('node:assert/strict');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
+ try{
+  const page=await browser.newPage({viewport:{width:1450,height:950},acceptDownloads:true});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>{
+   window.studioTools=new Map();
+   Object.defineProperty(document,'modelContext',{value:{registerTool(t){window.studioTools.set(t.name,t);}}});
+   Object.defineProperty(window,'showSaveFilePicker',{value:undefined});
+  });
+  const q=s=>page.locator(s),tab=name=>page.getByRole('tab',{name,exact:true});
+  const call=(name,args)=>page.evaluate(({name,args})=>window.studioTools.get(name).execute(args),{name,args});
+  const read=()=>call('get_diagram',{});
+  await page.goto(base+'/viewer.html');
+  await page.waitForFunction(()=>window.studioTools.has('submit_llm_imagined_diagram'));
+  const revision=(await read()).revision;
+  await call('edit_diagram',{expectedRevision:revision,operations:[{action:'add_node',id:'Existing',label:'Prior unsaved work'}]});
+  const before=await read();await tab('Untitled · Unsaved changes').waitFor();
+  const ex=(await call('llm_imagined_diagram_guide',{exampleId:'clear_corridor'})).examples[0];
+  const submit=(data)=>call('submit_llm_imagined_diagram',{expectedRevision:before.revision,title:'Agent layout test',diagram:ex.diagram,...data});
+  const invalid=structuredClone(ex.diagram);invalid.connections[0].points[0].x-=20;
+  assert.match((await submit({diagram:invalid})).error,/actual outlines/);
+  assert.match((await submit({expectedRevision:revision})).error,/Stale/);
+  assert.equal(await q('#diagram-tab-list [role=tab]').count(),1);
+  assert.equal((await submit()).ok,true);
+  await tab('Agent layout test · Unsaved changes').waitFor();
+  assert.equal(await q('#diagram-tab-list [role=tab]').count(),2);
+  assert.equal(await tab('Agent layout test · Unsaved changes').getAttribute('aria-selected'),'true');
+  assert.match(await q('#document-summary').textContent(),/Agent-authored diagram/);
+  const edge=q('#world [data-edge-id=Lookup]');
+  const exact='M478,164 L478,278 L525,278';
+  assert.equal(await edge.getAttribute('d'),exact);assert.equal(await edge.getAttribute('data-authored-path'),'true');
+  let svg=await call('export_diagram',{format:'svg'});assert.ok(svg.content.includes('d="'+exact+'"'));
+  const proposal=await read();
+  assert.deepEqual(proposal.model.nodes.map(({id,x,y,width,height})=>[id,x,y,width,height]),ex.diagram.nodes.map(({id,x,y,width,height})=>[id,x,y,width,height]));
+  await tab('Untitled · Unsaved changes').click();assert.deepEqual((await read()).model,before.model);
+  await tab('Agent layout test · Unsaved changes').click();
+  const [download]=await Promise.all([page.waitForEvent('download'),q('#btn-save').click()]);
+  await q('#file-input').setInputFiles({name:'Saved agent project.mermaid-project.json',mimeType:'application/json',buffer:require('node:fs').readFileSync(await download.path())});
+  await tab('Saved agent project').waitFor();assert.equal(await edge.getAttribute('d'),exact);
+  const reopened=await read();
+  assert.deepEqual((await call('edit_diagram',{expectedRevision:reopened.revision,operations:[{action:'move',ids:['Records'],dx:32,dy:10}]})).affected,['Records']);
+  assert.notEqual(await edge.getAttribute('d'),exact);assert.equal(await edge.getAttribute('data-authored-path'),null);
+  await q('#btn-undo').click();assert.equal(await edge.getAttribute('d'),exact);
+  if(process.env.IMAGINED_SCREENSHOT)await page.screenshot({path:process.env.IMAGINED_SCREENSHOT});
+  assert.deepEqual(errors,[]);
+  console.log('PASS agent-authored path: WebMCP discovery/guide, malformed and stale rejection, literal SVG, separate dirty tabs, download/reopen and undo.');
+ }finally{await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});

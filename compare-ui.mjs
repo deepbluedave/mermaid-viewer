@@ -1,4 +1,4 @@
-import {compareDiagrams,readCompareProject} from './compare-model.mjs?v=architecture-compare-1';
+import {compareDiagrams,readCompareProject} from './compare-model.mjs?v=imagined-1';
 import {parseGitHubLink,readGitHubDiagram} from './github-import.mjs?v=editor-five-1';
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const svg=(tag,attrs={})=>{const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e;};
@@ -21,7 +21,7 @@ function drawMap(host,m,other,state,focusKey,accessibleLabel){
  const make=(tag,attrs,id,kind)=>{const item=svg(tag,{...attrs,'data-change':status(id,kind),'data-focus':String(focusKey===kind+':'+id)});graphic.append(item);};
  for(const n of m.zones)make('rect',{x:n.x,y:n.y,width:n.width,height:n.height,rx:5,class:'cmp-zone'},n.id,'zone');
  for(const e of m.edges){
-  const a=ids.get(e.source),b=ids.get(e.target),pts=[{x:a.x+a.width/2,y:a.y+a.height/2},...(e.waypoints||[]),{x:b.x+b.width/2,y:b.y+b.height/2}];
+  const a=ids.get(e.source),b=ids.get(e.target),pts=e.authoredPath||[{x:a.x+a.width/2,y:a.y+a.height/2},...(e.waypoints||[]),{x:b.x+b.width/2,y:b.y+b.height/2}];
   make('polyline',{points:pts.map(p=>p.x+','+p.y).join(' '),class:'cmp-edge'},e.id,'connection');
  }
  for(const n of m.nodes)make('rect',{x:n.x,y:n.y,width:n.width,height:n.height,rx:4,class:'cmp-node'},n.id,'node');

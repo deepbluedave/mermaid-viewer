@@ -1,12 +1,13 @@
-import {compareDiagrams, readCompareProject} from './compare-model.mjs?v=architecture-compare-1';
+import {imaginedDiagramSchema,imaginedTitleSchema,imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=imagined-1';
+import {compareDiagrams, readCompareProject} from './compare-model.mjs?v=imagined-1';
 import {designPurposes,designCategories,exploreDesigns} from './design-examples.mjs?v=gallery-business-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {findInDiagram} from './diagram-find.mjs?v=editor-five-1';
 import {describeGitHubResult,readGitHubDiagram} from './github-import.mjs?v=editor-five-1';
 import {shapes} from './node-shapes.mjs?v=editor-five-1';
-import {copy,toMermaid} from './core.mjs?v=editor-five-1';
+import {copy,toMermaid} from './core.mjs?v=imagined-1';
 import {iconPacks} from './icons.mjs?v=editor-five-1';
-import {applyOperations} from './editor-commands.mjs?v=editor-five-1';
+import {applyOperations} from './editor-commands.mjs?v=imagined-1';
 import {traceFlow} from './trace-flow.mjs?v=architecture-review-1';
 const string={type:'string'},number={type:'number'},boolean={type:'boolean'},ids={type:'array',items:string,minItems:1,maxItems:500},properties={type:'object',additionalProperties:true};
 const operation=(action,fields,required=[])=>({type:'object',additionalProperties:false,properties:{action:{const:action},...fields},required:['action',...required]});
@@ -40,6 +41,18 @@ export function createDiagramTools(host){
   return{...result(),origin:describeGitHubResult(remote)};
  }}]:[];
  return[
+ ...(typeof host.openImagined==='function'?[
+ {name:'llm_imagined_diagram_guide',description:'Discover LLM Imagined, an agent-first layout method. Returns two editable geometry examples with exact orthogonal paths. Read-only; no diagram or AI invocation.',
+  inputSchema:schema({exampleId:{type:'string',enum:['swimlane_handoff','clear_corridor']}}),annotations:{readOnlyHint:true,openWorldHint:false},execute:async(input={}, {signal}={})=>{inputKeys(input,['exampleId']);cancelled(signal);return imaginedGuide(input.exampleId);}},
+ {name:'submit_llm_imagined_diagram',description:'Submit a whole diagram drawn by you, the agent, using explicit box and zone geometry and complete orthogonal connector paths. Start with llm_imagined_diagram_guide and get_diagram. Validates and opens a separate unsaved editable tab without running auto-layout or routing your paths. Never saves, publishes or replaces the previous diagram.',
+  inputSchema:schema({expectedRevision:revision,title:imaginedTitleSchema,diagram:imaginedDiagramSchema},['expectedRevision','title','diagram']),
+  annotations:{readOnlyHint:false,destructiveHint:false,openWorldHint:false},execute:async(input,{signal}={})=>{
+    inputKeys(input,['expectedRevision','title','diagram']);const beforeLoad=()=>ready(input,signal);beforeLoad();
+    const {title,model}=makeImaginedProject(input.title,input.diagram);
+    if(!await host.openImagined(title,model,{beforeLoad,signal})){cancelled(signal);throw new Error('The diagram was not opened. The previous tab was retained.');}
+    return {ok:true,title,revision:state().revision,opened:'new unsaved tab',nodes:model.nodes.length,zones:model.zones.length,connections:model.edges.length};
+  }}
+ ]:[]),
  ...gitHubTools,
  ...(typeof host.readRouteAudit==='function'?[{
   name:'check_route_readability',description:'Read visible orthogonal connector segments that run next to a zone border or pass through an unrelated zone. Findings are visual heuristics, not model errors. Does not change the diagram. Returns at most 100 highlighted segments.',

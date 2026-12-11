@@ -2,9 +2,10 @@ import {iconData,iconBody} from './icons.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=editor-five-1';
 import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
-import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=editor-five-1';
-import { sidePoint } from './routing.mjs?v=editor-five-1';
+import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=imagined-1';
+import { sidePoint } from './routing.mjs?v=imagined-1';
 import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=parallel-label-clearance-1';
+import {sameAuthoredPath} from './authored-path.mjs';
 import { bridgedPaths } from './bridges.mjs?v=editor-five-1';
 import {waypointConflicts} from './waypoints.mjs?v=editor-five-1';
 import {diagramTheme} from './themes.mjs?v=editor-five-1';
@@ -41,10 +42,10 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
     const points=routes.get(e.id);if(!points)continue;
     const d=points.map((p,i)=>`${i?'L':'M'}${p.x},${p.y}`).join(' ');
     const group=svgElement('g',{class:`diagram-edge${selection.has(e.id)?' selected':''}`,'data-object-id':e.id,'data-kind':'edge',tabindex:controls?0:null,role:controls?'graphics-symbol':null,'aria-label':`Connection ${e.source} to ${e.target}${e.label?': '+identityText(e):''}`});
-    const bridge=bridges.get(e.id),markerId=idPrefix+(e.color?'arrowhead-'+e.id:'arrowhead');
+    const authored=sameAuthoredPath(e.authoredPath,points),bridge=authored?{path:d,jumps:[]}:bridges.get(e.id),markerId=idPrefix+(e.color?'arrowhead-'+e.id:'arrowhead');
     if(e.color){const m=marker.cloneNode(true);m.id=markerId;m.firstChild.setAttribute('fill',e.color);defs.append(m);}
     for(const jump of bridge.jumps)group.append(svgElement('path',{class:'edge-bridge-halo',d:jump,fill:'none',stroke:'#fff','stroke-width':e.style==='thick'?6:4.5,'pointer-events':'none'}));
-    const path=svgElement('path',{class:'edge-line',d:bridge.path,'data-edge-id':e.id,'data-bridge-count':bridge.jumps.length,'marker-end':e.direction!=='none'?`url(#${markerId})`:null,'marker-start':e.direction==='both'?`url(#${markerId})`:null,'stroke-dasharray':e.style==='dashed'?'6 5':null,style:`stroke:${e.color||theme.ink};stroke-width:${e.borderWidth||(e.style==='thick'?3:1.5)}`});group.append(path);
+    const path=svgElement('path',{class:'edge-line',d:bridge.path,'data-edge-id':e.id,'data-authored-path':authored?'true':null,'data-bridge-count':bridge.jumps.length,'marker-end':e.direction!=='none'?`url(#${markerId})`:null,'marker-start':e.direction==='both'?`url(#${markerId})`:null,'stroke-dasharray':e.style==='dashed'?'6 5':null,style:`stroke:${e.color||theme.ink};stroke-width:${e.borderWidth||(e.style==='thick'?3:1.5)}`});group.append(path);
     if(controls)group.append(svgElement('path',{class:'edge-hit editor-only',d}));edgeLayer.append(group);
     if(e.label) {
       const {lines,width,height,anchor,leader,box}=edgeLabels.get(e.id);

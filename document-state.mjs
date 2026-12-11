@@ -4,7 +4,7 @@ export function projectContentKey(text){
   if(project.settings)delete project.settings.view;
   return JSON.stringify(project);
 }
-const labels={new:'New diagram',example:'Example copy',git:'Imported from Git',mermaid:'Mermaid import',copy:'Opened copy',recovery:'Recovered copy'};
+const labels={new:'New diagram',example:'Example copy',imagined:'Agent-authored diagram',git:'Imported from Git',mermaid:'Mermaid import',copy:'Opened copy',recovery:'Recovered copy'};
 export function describeDocument(file,origin={},draft=false){
   const kind=file.connected?'local':origin.kind||'new';
   const source=kind==='local'?'Local project':labels[kind]||labels.copy;

@@ -1,4 +1,5 @@
 import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=editor-five-1';
+import {releaseEditedAuthoredPaths} from './routing.mjs?v=imagined-1';
 import {chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 const common=['label','description','notes','textFormat','fontColor'];
@@ -39,6 +40,6 @@ export function applyOperations(original,operations){
   }else throw new Error(`Unsupported edit action: ${op.action}.`);
  }
  if(operations.every(op=>op.action==='update'&&Object.keys(op.properties).every(key=>key==='attributes')))return{model:validateModel(model),affected:[...new Set(affected)]};
- pruneAttachmentOrders(model);validateModel(model);ensureNodeSpacing(model,{preferredIds:new Set(affected)});expandZones(model);
+ pruneAttachmentOrders(model);releaseEditedAuthoredPaths(original,model);validateModel(model);ensureNodeSpacing(model,{preferredIds:new Set(affected)});expandZones(model);releaseEditedAuthoredPaths(original,model);
  return{model:validateModel(model),affected:[...new Set(affected)]};
 }
