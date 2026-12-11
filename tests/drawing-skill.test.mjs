@@ -77,3 +77,18 @@ test('source coverage counts real descriptions and remains advisory',()=>{
  assert.match(describeSourceCoverage(model.nodes),/1\/3 node descriptions; 1\/3 node links; 2 missing descriptions/);
  assert.match(describeSourceCoverage(model.nodes),/does not open links or verify sources/);
 });
+
+test('browser and copied skill agree on source usefulness, not link coverage',async()=>{
+ const html=await readFile(new URL('../agent.html',import.meta.url),'utf8');
+ const rule=html.match(/Make every source link useful\.<\/strong> (.+?)<\/p>/)?.[1];
+ assert.match(rule,/destination directly supports a claim/);
+ assert.match(rule,/one Sources node/);
+ assert.match(rule,/leave the node unlinked/);
+ assert.ok(copyDrawingSkill().includes(rule));
+});
+test('the advisory flags exact repeated targets but distinguishes PDF pages in one document',()=>{
+ const a={link:'https://example.invalid/spec.pdf#page=8'},b={link:'https://example.invalid/spec.pdf#page=9'};
+ assert.doesNotMatch(describeSourceCoverage([a,b,{}]),/Repeated link destinations/);
+ assert.match(describeSourceCoverage([a,a,b,{}]),/3\/4 node links.*Repeated link destinations: 1/s);
+ assert.match(describeSourceCoverage([a,a,b,b,{}]),/Repeated link destinations: 2/);
+});

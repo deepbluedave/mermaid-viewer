@@ -1,4 +1,4 @@
-import {copyDrawingSkill,makeRevisionContext,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=metadata-1';
+import {copyDrawingSkill,makeRevisionContext,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=source-relevance-1';
 const $=id=>document.getElementById(id);
 export function createDrawingSkillUI({getModel,rememberRevision,openDrawing}){
  const dialog=$('drawing-skill-dialog'),template=$('drawing-skill-template'),options=$('drawing-skill-options'),brief=$('drawing-skill-brief'),

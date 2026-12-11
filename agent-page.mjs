@@ -1,7 +1,7 @@
 import {playbookExample} from './drawing-playbook.mjs?v=1';
 import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=playbook-1';
 import {createImagineIconLibrary} from './imagine-icons.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=source-preflight-1';
+import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=source-relevance-1';
 
 const $=id=>document.getElementById(id), channel='studio-agent-local-v1';
 const form=$('agent-form'),input=$('diagram-json'),submit=$('submit-diagram'),status=$('submission-status');
