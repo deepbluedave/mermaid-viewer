@@ -1,4 +1,4 @@
-import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
+import {emptyModel,validateModel} from './core.mjs?v=label-icons-1';
 import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
 import {MAX_ATTRIBUTES,MAX_ATTRIBUTE_NAME,MAX_ATTRIBUTE_VALUE} from './diagram-find.mjs?v=editor-five-1';
@@ -18,7 +18,7 @@ const required=['id','label','x','y','width','height'];
 const attributes={type:'array',maxItems:MAX_ATTRIBUTES,items:obj({name:{...str(MAX_ATTRIBUTE_NAME),minLength:1},value:str(MAX_ATTRIBUTE_VALUE)},['name','value'])};
 export const imaginedDiagramSchema=obj({
  zones:{type:'array',maxItems:70,items:obj(bounds,required)},
- nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,attributes,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
+ nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,attributes,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},labelIcon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$',description:'Optional bundled icon beside the label on a rectangle or rounded rectangle. The outline and ports stay rectangular.'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
  connections:{type:'array',maxItems:200,items:obj({
    id:ident,source:ident,target:ident,label:str(180),sourceSide:{type:'string',enum:cardinal},targetSide:{type:'string',enum:cardinal},
    points:{type:'array',minItems:2,maxItems:MAX_AUTHORED_POINTS,items:obj({x:coord,y:coord},['x','y'])},
@@ -67,7 +67,7 @@ const edge=(id,source,target,sourceSide,targetSide,points,label='')=>({id,source
 const examples=[
   {id:'swimlane_handoff',title:'Human intake to automated check',intent:'A short left-to-right story. Keep the policy decision separate from the human handoff.',
    diagram:{zones:[node('People','People',32,32,210,232),node('System','System',282,32,410,232)],nodes:[
-      node('Intake','Submit request',57,115,160,64,{parentId:'People'}),node('Check','Check request',308,115,160,64,{parentId:'System'}),node('Record','Record decision',505,115,160,64,{parentId:'System'})],connections:[
+      node('Intake','Submit request',57,115,160,64,{parentId:'People'}),node('Check','Check request',308,115,160,64,{parentId:'System',labelIcon:'studio:agent'}),node('Record','Record decision',505,115,160,64,{parentId:'System'})],connections:[
       edge('Send','Intake','Check','east','west',[[217,147],[308,147]]),edge('RecordResult','Check','Record','east','west',[[468,147],[505,147]])]}},
   {id:'clear_corridor',title:'Issuer route through open space',intent:'Leave via the bottom port and give the trust-zone border breathing room. The detour is the authored route, not a hint.',
    diagram:{zones:[node('Issuer','Issuer services',360,32,360,340,{borderColor:'#28616D'})],nodes:[

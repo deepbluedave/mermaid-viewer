@@ -24,9 +24,11 @@
       <h2 id="example-title">Example JSON</h2>
       <p>Use absolute coordinates, unique IDs and all three arrays. <code>parentId</code> places a box in a zone. On aligned boxes omit <code>points</code> to connect the named side midpoints. For turns use <code>bends</code> for interior waypoints or <code>points</code> for the exact full path. Do not use both.</p>
       <p>Use short labels, <code>description</code> for a component’s role, <code>notes</code> for assumptions or evidence, and node <code>attributes</code> for searchable facts. Use <code>"shape":"icon"</code> with an exact ID such as <code>studio:agent</code> or <code>lucide:file-text</code>. Never include credentials.</p>
+      <p>For a rectangular card with a small icon beside its label, use <code>"shape":"rounded","labelIcon":"studio:agent"</code>. Use a bundled icon reference and leave about 28 extra units for the icon. Routes attach to the card border, not the glyph.</p>
       <label for="agent-example">Worked example</label>
       <select id="agent-example">
         <option value="starter">Two icons · straightforward handoff</option>
+        <option value="label-icons">Label icons · repository and agent</option>
         <option value="icon-turn">Icon turn · restore prior release</option>
         <option value="decision">Decision workflow · invoice exception</option>
         <option value="floor">Physical layout · two workshop floors</option>
@@ -103,6 +105,6 @@
     <div id="agent-frame-host"></div>
   </section>
 </main>
-<script type="module" src="./agent-page.mjs?v=source-preflight-1"></script>
+<script type="module" src="./agent-page.mjs?v=label-icons-1"></script>
 </body>
 </html>

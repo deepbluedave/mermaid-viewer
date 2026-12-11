@@ -218,6 +218,12 @@
                 "maxLength": 96,
                 "pattern": "^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$"
               },
+              "labelIcon": {
+                "type": "string",
+                "maxLength": 96,
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$",
+                "description": "Optional bundled icon beside the label on a rectangle or rounded rectangle. The outline and ports stay rectangular."
+              },
               "iconPosition": {
                 "type": "string",
                 "enum": [

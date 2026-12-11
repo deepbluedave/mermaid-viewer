@@ -1,36 +1,36 @@
 import {installAgentFrame} from './agent-frame.mjs?v=1';
-import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
+import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=label-icons-1';
+import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=label-icons-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
 import {createPptxPreview} from './pptx-preview.mjs?v=tab-deck-1';
 import {createPptxDeck} from './pptx-deck-ui.mjs?v=tab-deck-1';
-import {createCompareDialog} from './compare-ui.mjs?v=imagined-1-collapse-option-1';
+import {createCompareDialog} from './compare-ui.mjs?v=label-icons-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=metadata-1';
+import {registerWebMCP} from './webmcp.mjs?v=label-icons-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
-import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
+import {ensureIconPacks,modelIconReferences as shapeIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=manual-placement-1';
+import {supportsLabelIcon, isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=label-icons-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=manual-placement-1';
-import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1-collapse-option-1';
+import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=html-review-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=label-icons-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=tab-deck-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=tab-deck-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
+import {createProjectFiles} from './file-ui.mjs?v=label-icons-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=label-icons-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -49,6 +49,7 @@ let editingControls=null,controlEdit=null,propertyHost=properties;
 let files=null,documentId=newSessionId(),lastPaste='',pasteCount=0;
 const iconPicker=createIconPicker();
 let iconLoadTask=null;
+const modelIconReferences=m=>[...shapeIconReferences(m),...m.nodes.filter(n=>supportsLabelIcon(n)&&n.labelIcon).map(n=>n.labelIcon)];
 let propertiesNeedRefresh=false;
 let diagramRevision=0,revisionSnapshot='',webmcpRegistration=null;
 function currentRevision(){const state=copy(model);delete state.settings.view;const key=documentId+JSON.stringify(state);if(key!==revisionSnapshot){revisionSnapshot=key;diagramRevision++;}return diagramRevision;}
@@ -254,8 +255,9 @@ function flushFontSize(){
 function applyPropertyValue(id,field,value){
   const current=object(model,id);if(['width','height'].includes(field)){const size=Number(value);if(!Number.isFinite(size)||size<=0)throw new Error('Enter a positive size.');const w=current.width,h=current.height;resizeNodeTo(model,id,field==='width'?size:w,field==='height'?size:h,{clearance:false});if(current.width!==w||current.height!==h)model.settings.manualPlacement=true;}
   else if(field.startsWith('padding-')){const size=Number(value);if(!String(value).trim()||!Number.isFinite(size)||size<0||size>MAX_ZONE_PADDING)throw new Error(`Enter padding between 0 and ${MAX_ZONE_PADDING}.`);current.padding={...zonePadding(current),[field.slice(8)]:size};}
-  else if(value===null&&['backgroundColor','fontColor'].includes(field))delete current[field];
+  else if(value===null&&['backgroundColor','fontColor','labelIcon'].includes(field))delete current[field];
   else current[field]=value;
+  if(field==='labelIcon'&&value!==null)ensureLabelFit({...model,nodes:[current]});
   if(['textFormat','icon','iconForm','iconPosition','iconSize'].includes(field)||field==='label'||field==='showDescription'||field==='description'&&current.showDescription){if(model.nodes.includes(current))resizeNode(current,diagramFontSize(model));if(model.zones.includes(current)&&!current.showDescription)current.width=Math.max(current.width,textWidth(current.label,diagramFontSize(model))+32);}
 }
 function previewPropertyEdit(edit){
@@ -533,6 +535,18 @@ function renderProperties(){
   }else{
     propertyGroup('Appearance');
     if(model.nodes.includes(n))selectControl('Shape',n.shape,shapeNames,value=>executeControl('set-shape',target,value));
+    if(supportsLabelIcon(n)){
+      const picker=document.createElement('button');picker.type='button';picker.className='property-icon-picker';picker.setAttribute('aria-haspopup','dialog');
+      picker.setAttribute('aria-label',n.labelIcon?'Change icon beside label':'Add icon beside label');
+      if(n.labelIcon)picker.append(iconPreview(n.labelIcon),document.createTextNode(iconLabel(n.labelIcon)));
+      else picker.textContent='Add icon…';
+      const row=field('Icon beside label',picker).parentElement;row.classList.add('icon-choice-field');
+      const set=value=>mutate(value?'Label icon updated.':'Label icon removed.',()=>applyPropertyValue(id,'labelIcon',value),{spacing:false});
+      picker.addEventListener('click',()=>{if(!prepareFileAction())return;const token=documentId;iconPicker.open({value:n.labelIcon,returnFocus:picker,onChoose:value=>{
+        if(token===documentId&&supportsLabelIcon(object(model,id)||{})){set(value);$('property-icon-beside-label')?.focus({preventScroll:true});}
+      }});});
+      if(n.labelIcon){const clear=document.createElement('button');clear.type='button';clear.textContent='Remove icon';clear.addEventListener('click',()=>{set(null);$('property-icon-beside-label')?.focus({preventScroll:true});});row.append(clear);}
+    }
     if(n.shape==='icon'){
       const picker=document.createElement('button');picker.type='button';picker.className='property-icon-picker';picker.setAttribute('aria-haspopup','dialog');picker.setAttribute('aria-label','Choose icon');picker.title='Choose icon';
       const caption=document.createElement('span'),name=document.createElement('strong'),reference=document.createElement('small');name.textContent=iconLabel(n.icon);reference.textContent=n.icon;caption.append(name,reference);picker.append(iconPreview(n.icon),caption);field('Icon',picker).parentElement.classList.add('icon-choice-field');
@@ -917,7 +931,7 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   }
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='html'){
-    const {diagramHtml}=await import('./html-export.mjs?v=1');
+    const {diagramHtml}=await import('./html-export.mjs?v=review-1');
     download(new Blob([diagramHtml(svg,documentTitle)],{type:'text/html;charset=utf-8'}),title+'.html');
     status('View-only HTML exported. The diagram is embedded in one file.');return;
   }
