@@ -1,4 +1,4 @@
-import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=2';
+import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=3';
 import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=node-links-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';

@@ -62,7 +62,12 @@ export function createImagineEntry(api){
     revision=null; context.hidden=true; context.textContent='';$('copy').hidden=true; replacement.checked=false;$('replace-row').hidden=true;
     msg.textContent=''; $('draw').textContent='Draw diagram';
   }
-  function showExample(){$('example').textContent=formatImagineJSON(imagineExample($('example-choice').value));}
+  function showExample(){
+    const id=$('example-choice').value,file=imagineExample(id);
+    // First show the easiest valid submission. The routed examples illustrate exact paths.
+    if(id==='intro')for(const edge of file.diagram.connections)delete edge.points;
+    $('example').textContent=formatImagineJSON(file);
+  }
   $('example-choice').addEventListener('change',showExample);
   $('use-example').addEventListener('click',()=>{input.value=$('example').textContent;input.removeAttribute('aria-invalid');input.focus();res.textContent='Example loaded. Choose Draw diagram to open it or edit the JSON first.';});
   for(const key of options)$(key).addEventListener('change',clearContext);
