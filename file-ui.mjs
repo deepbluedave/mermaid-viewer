@@ -1,3 +1,4 @@
+import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=portable-skill-1';
 import {projectContentKey,describeDocument} from './document-state.mjs?v=imagined-1';
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
@@ -8,6 +9,7 @@ const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];
 export function createProjectFiles(api){
   let started=false,switching=false,picking=false,closing=false,saving=false,recovery=null,noticeKey='',hasRecovery=false,rootStore=null,recoveryFailed=false,tabId=newSessionId();
+  const revisions=new Map();
   const tabs=[],bar=$('diagram-tab-list'),addTab=$('btn-new-tab'),openTab=$('btn-open-tab'),tabElements=new Map();
   const canPick=kind=>window.isSecureContext&&typeof window['show'+kind+'FilePicker']==='function';
   const supported=()=>active.session.state().connected||canPick('Save');
@@ -238,7 +240,7 @@ export function createProjectFiles(api){
   }
   window.addEventListener('storage',event=>{if(event.key===AUTOSAVE_PREFERENCE)for(const t of tabs)t.session.setAutosave(event.newValue==='true');});
   async function settle(){api.lock(true,'Finishing file save…');try{await active.session.settle();}finally{api.lock(false);}}
-  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,signal}={}){
+  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,portableOnly=false,throwErrors=false,signal}={}){
     // Review, toolbar and example import all share a single transition lock.
     // The model is assigned to the candidate tab before parsing so a failed
     // import can roll back without touching the old tab's document or history.
@@ -253,22 +255,33 @@ export function createProjectFiles(api){
         }
       }
       if(replace)await settle();
+      if((portableOnly||/\.imagined\.json$/i.test(file.name))&&file.size>MAX_DRAWING_BYTES)throw new Error('Imagined layouts must be 512 KiB or smaller.');
       let raw;api.lock(true,'Reading project…');try{raw=await file.text();}finally{api.lock(false);}
       beforeLoad?.();
       const json=/\.json$/i.test(file.name);
-      if(json)validateModel(JSON.parse(raw));
+      let portable=null,portableName=null;
+      if(json){
+        const mustBePortable=portableOnly||/\.imagined\.json$/i.test(file.name),data=mustBePortable?parseDrawingJSON(raw):JSON.parse(raw);
+        if(mustBePortable||data?.format===DRAWING_FORMAT){
+          if(replace)throw new Error('Use Open to import an Imagined Layout without replacing this working file.');
+          portable=openDrawingEnvelope(mustBePortable?data:parseDrawingJSON(raw),token=>revisions.get(token));
+          portableName=imaginedFilename(portable.title);
+          raw=JSON.stringify(portable.model);handle=null;remote=forceNew=true;source={kind:'imagined',title:portable.title};
+        }else validateModel(data);
+      }
       const reusable=active.origin.kind==='new'&&!active.session.state().dirty&&api.sourceDraft()===null&&api.isPristine();
       if(!replace&&(forceNew||!reusable)){candidate=makeTab();tabs.push(candidate);active=candidate;api.activate(null);}
       const ok=await api.load(raw,json,{preserveLayout:remote,signal});
       if(!ok)return false;
       if(typeof draft==='string')api.restoreDraft(draft);
+      if(portable)api.fit();
       const content=snapshot(),baseline=json?raw:null;
       active.origin={...(source||{kind:json?'copy':'mermaid'}),...(json?{}:{initialKey:projectContentKey(content)})};
-      active.session.setDocument({content,handle:json?handle:null,baseline,filename:recoveryName|| (json?file.name:file.name.replace(/\.(?:mermaid|mmd|txt)$/i,'.mermaid-project.json')),saved:active.origin.kind==='example'||!['recovery','imagined'].includes(active.origin.kind)&&json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
+      active.session.setDocument({content,handle:json?handle:null,baseline,filename:portableName||recoveryName|| (json?file.name:file.name.replace(/\.(?:mermaid|mmd|txt)$/i,'.mermaid-project.json')),saved:active.origin.kind==='example'||!['recovery','imagined'].includes(active.origin.kind)&&json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
       if(active.origin.kind!=='imagined')recentFiles.remember({handle,name:file.name,content:raw});
       active.lastError=null;active.recoveryKey='';api.newIdentity();success=true;
-      api.status(active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.');return true;
-    }catch(err){if(beforeLoad)throw err;api.error(err);return false;}
+      api.status(portable?.unlinked?'Opened a new tab. The original was not available here, so names remain as returned.':active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.');return true;
+    }catch(err){if(beforeLoad||throwErrors)throw err;api.error(err);return false;}
     finally{
       if(candidate&&!success){tabs.splice(tabs.indexOf(candidate),1);candidate.session.stop();active=original;api.activate(original.app,{clearError:false});}
       switching=false;changed();render();api.update();
@@ -276,8 +289,17 @@ export function createProjectFiles(api){
       if(replace&&active.session.state().autosave)active.session.setAutosave(true);
     }
   }
+  const imaginedFilename=title=>title.replace(/[<>:\x22/\\|?*]/g,'-')+'.mermaid-project.json';
+  function rememberRevision(token,mapping){
+    revisions.set(token,mapping);
+    while(revisions.size>6)revisions.delete(revisions.keys().next().value);
+  }
+  async function openPortableText(text){
+    if(!await load({name:'Drawing.imagined.json',text:()=>text},null,{portableOnly:true,throwErrors:true}))
+      throw new Error('The layout did not open. Resolve any editor error and try again.');
+  }
   function openImagined(title,model,options){
-    return load({name:title.replace(/[<>:\x22/\\|?*]/g,'-')+'.mermaid-project.json',text:()=>JSON.stringify(model)},null,
+    return load({name:imaginedFilename(title),text:()=>JSON.stringify(model)},null,
       {...options,forceNew:true,remote:true,source:{kind:'imagined',title}});
   }
   function importGitHub(result,{signal,beforeLoad}={}){
@@ -355,7 +377,7 @@ export function createProjectFiles(api){
       return [{label:title+' · Tab '+(i+1)+(draft?' · Source draft not applied':state.dirty?' · Unsaved edits':''),text:state.text}];
     });
   }
-  return{changed,render,load,comparisonTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,
+  return{changed,render,load,comparisonTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,openPortableText,rememberRevision,
     start(){active.session.setDocument({content:snapshot(),saved:true});started=true;render();},
     showRecovery(){try{recovery=recoveryCandidate();if(!recovery)api.status('No browser recovery copy is available.');noticeKey='';render();if(recovery&&!active.session.state().paused)expandNotice(true,true);}catch{api.status('Browser recovery is unavailable in this browser.');}},
     dialogOpen:()=>$('file-dialog').open||Boolean(githubUI?.isOpen())};

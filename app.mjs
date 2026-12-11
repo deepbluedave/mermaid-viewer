@@ -22,9 +22,10 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=authored-fold-
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
+import {createEditingControls} from './controls.mjs?v=portable-skill-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=authored-fold-1';
+import {createProjectFiles} from './file-ui.mjs?v=portable-skill-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=portable-skill-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -343,6 +344,7 @@ function executeControl(command,target,value){
     case 'new':files.newDiagram();break;
     case 'open':files.open();break;
     case 'open-github':files.showGitHub();break;
+    case 'drawing-skill':case 'open-imagined':if(!files.dialogOpen()&&prepareFileAction())drawingSkill.show(command==='drawing-skill'?'copy':'open',target.invoker||$('btn-project-menu'));break;
     case 'examples':showExamples($('btn-examples'));break;
     case 'save':saveProject();break;
     case 'save-as':files.save(true);break;
@@ -966,7 +968,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
   if(tracePanel.picking()&&event.target.closest?.('#viewport')){
     if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
     if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}
@@ -1016,7 +1018,7 @@ files=createProjectFiles({
   snapshot:()=>reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:controlEdit?.before||gesture?.before||model,
   sourceDraft:()=>sourceDirty?editor.value:null,
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
-  prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,
+  prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,fit,
   reviewing:()=>Boolean(reviewWorkspace),
   isPristine:()=>!reviewWorkspace&&!items(model).length&&!model.edges.length&&!history.past.length&&!history.future.length,
   capture:()=>({model,selection,history,tool,collapsedZones,viewMode:reviewWorkspace,documentId,draft:sourceDirty?editor.value:null,lastPaste,pasteCount}),
@@ -1043,8 +1045,9 @@ files=createProjectFiles({
     if(opened){history.past=[];history.future=[];if(!project)fit();updateControls();}return opened;
   }
 });
+const drawingSkill=createDrawingSkillUI({getModel:()=>model,rememberRevision:files.rememberRevision,openDrawing:files.openPortableText});
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -1093,7 +1096,7 @@ function agentState(){
  const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
  reviewing:Boolean(reviewWorkspace),
- blocked:compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){

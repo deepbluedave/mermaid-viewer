@@ -12,6 +12,16 @@ python3 -m http.server 8000 --bind 127.0.0.1
 
 Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN, account, or internet connection is needed to run it. Use HTTP rather than opening the HTML directly: the browser loads local modules, WebAssembly, and example files. Stop the server with Ctrl+C.
 
+## Use any agent without a browser connection
+
+1. Choose **File → Copy Drawing Skill**, optionally write a brief, and paste the skill into your chosen agent. It contains the format and a worked example, not your current diagram by default.
+2. Ask for an **.imagined.json** file or one JSON block.
+3. Use **File → Open Imagined Layout** to choose the file or paste JSON. Ordinary **Open** also recognises .imagined.json. Studio validates positions and paths and opens a new unsaved editable tab, without running code or overwriting the original.
+
+For a revision of an Imagined Layout with exact paths, explicitly include the current geometry in the skill. IDs are replaced with anonymous aliases; labels and notes are separate opt-ins. Inspect the preview before sharing. Return the revision token and aliases unchanged. In the same browser tab, Studio can restore original IDs and private text using its local in-memory snapshot, then **Review → Compare** can compare layouts. If the snapshot is no longer available, the file still opens with the returned data. The snapshot is not written to disk or sent to the agent.
+
+Repository agents can use [the Drawing Skill](.agents/skills/studio-imagined-drawing/SKILL.md), with the same worked example. Maintainers regenerate it with `npm run build:drawing-skill`; tests check it agrees with the in-app skill.
+
 ## Agent-authored layouts (WebMCP)
 
 An agent can call `llm_imagined_diagram_guide` for the format and two worked layouts. After `get_diagram`, it can call `submit_llm_imagined_diagram` with its own complete geometry: box positions and dimensions, zones and complete orthogonal connector paths. No app-hosted AI, user-facing Generate button, auto-layout, or route solver makes those decisions. Submission validates the data and opens an unsaved, editable tab; it never replaces or saves the current tab. The agent can then use SVG export or route readability checks to review its drawing.

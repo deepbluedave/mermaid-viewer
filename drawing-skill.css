@@ -1,0 +1,15 @@
+.drawing-skill-dialog{box-sizing:border-box;width:min(720px,calc(100% - 24px));max-height:calc(100% - 24px);color:#e5effa;background:#101f31;border:1px solid #466684;border-radius:14px;padding:16px 20px;overflow:auto;box-shadow:0 18px 70px #020617a8}
+.drawing-skill-dialog::backdrop{background:#020617b0}
+.drawing-skill-dialog header{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.drawing-skill-dialog h2{margin:0;font-size:19px}
+.drawing-skill-dialog p{margin:6px 0 11px;font-size:13px;line-height:1.45;color:#cadbf0}
+.drawing-skill-dialog label{display:block;font-size:13px;margin:7px 0 4px}
+.drawing-skill-dialog textarea{width:100%;box-sizing:border-box;resize:vertical;padding:7px 9px;background:#0a1625;border:1px solid #436281;color:#edf6ff;border-radius:6px}
+.drawing-skill-dialog textarea:focus-visible,.drawing-skill-dialog input:focus-visible{outline:2px solid #80c9ef;outline-offset:1px}
+.drawing-skill-dialog fieldset{border:1px solid #3b5774;border-radius:6px;margin:8px 0;padding:4px 10px 7px}
+.drawing-skill-dialog legend{color:#c8d9ed;font-size:12px;padding:0 5px}
+.drawing-skill-dialog #drawing-skill-template,.drawing-skill-dialog #drawing-skill-json{font:12px/1.4 ui-monospace,monospace}
+.drawing-skill-dialog button{min-height:32px}
+.drawing-skill-dialog .drawing-skill-primary{margin-top:8px;background:#1c5c80;border-color:#5a9ebf;color:white}
+.drawing-skill-dialog input[type=file]{max-width:100%;font:inherit}
+.drawing-skill-dialog [role=status]{min-height:1.3em;margin-bottom:0;color:#c2e5f5}

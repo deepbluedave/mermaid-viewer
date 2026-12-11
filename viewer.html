@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="trace.css?v=architecture-review-1">
   <link rel="stylesheet" href="route-audit.css?v=architecture-1">
   <title>Mermaid Diagram Studio</title>
+  <link rel="stylesheet" href="drawing-skill.css?v=portable-skill-1">
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
   <link rel="stylesheet" href="studio.css?v=diagram-tabs-1">
   <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
@@ -176,6 +177,33 @@
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
 
+  <dialog id="drawing-skill-dialog" class="drawing-skill-dialog" aria-labelledby="drawing-skill-title">
+    <header><h2 id="drawing-skill-title">Drawing Skill</h2><button type="button" id="drawing-skill-close">Close</button></header>
+    <section id="drawing-skill-options" hidden>
+      <p>Copy a prompt and a worked example. Paste the skill into the agent you choose. Studio does not send the drawing or connect to an AI service.</p>
+      <label for="drawing-skill-brief">What should the agent draw? (optional)</label>
+      <textarea id="drawing-skill-brief" rows="2" maxlength="2400" placeholder="Describe the new diagram or the changes you want."></textarea>
+      <fieldset>
+        <legend>Include more than the skill</legend>
+        <label><input id="drawing-skill-current" type="checkbox"> Include current Imagined Layout geometry using anonymous IDs</label>
+        <label><input id="drawing-skill-labels" type="checkbox" disabled> Include real labels</label>
+        <label><input id="drawing-skill-notes" type="checkbox" disabled> Include descriptions and notes</label>
+      </fieldset>
+      <label for="drawing-skill-template">Preview of what will be copied</label>
+      <textarea id="drawing-skill-template" rows="11" readonly spellcheck="false"></textarea>
+      <button type="button" id="drawing-skill-copy" class="drawing-skill-primary">Copy Drawing Skill</button>
+    </section>
+    <section id="drawing-skill-import" hidden>
+      <p>Open the agent’s portable drawing in a new editable tab. It won’t replace the current diagram or run code.</p>
+      <label for="drawing-skill-file">Choose an .imagined.json file</label>
+      <input type="file" id="drawing-skill-file" accept=".json,application/json">
+      <label for="drawing-skill-json">Or paste the agent’s JSON</label>
+      <textarea id="drawing-skill-json" rows="9" placeholder="{…}" spellcheck="false"></textarea>
+      <button type="button" id="drawing-skill-open" class="drawing-skill-primary">Open in new tab</button>
+    </section>
+    <p id="drawing-skill-status" role="status"></p>
+  </dialog>
+
   <dialog class="compare-dialog" id="compare-dialog" aria-labelledby="compare-title">
     <header><div><span class="cmp-kicker">Architecture review · Read only</span><h2 id="compare-title">What changed?</h2><p class="cmp-intro">Choose a baseline for the active diagram. Comparing does not change either diagram.</p></div><button id="compare-close" type="button">Close</button></header>
     <div id="compare-tabs" class="cmp-tabs" hidden>
@@ -197,6 +225,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=authored-fold-1"></script>
+  <script type="module" src="./app.mjs?v=portable-skill-1"></script>
 </body>
 </html>
