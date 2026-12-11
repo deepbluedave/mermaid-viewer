@@ -1,0 +1,17 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Restore the last healthy website release",
+  "diagram": {
+    "zones": [
+      {"id":"production","label":"Production","x":0,"y":385,"width":470,"height":385,"borderColor":"#287A82"}
+    ],
+    "nodes": [
+      {"id":"site","label":"Public website","x":40,"y":440,"width":160,"height":100,"shape":"icon","icon":"studio:cloud","iconPosition":"bottom","parentId":"production","description":"Serves the last healthy version after a failed release.","attributes":[{"name":"Environment","value":"Production"}]},
+      {"id":"rollback","label":"Restore prior site","x":240,"y":620,"width":160,"height":100,"shape":"icon","icon":"studio:agent","iconPosition":"bottom","parentId":"production","description":"Restores the prior release when the deployment fails.","notes":"Illustrative; health threshold and rollback authority are deployment decisions."}
+    ],
+    "connections": [
+      {"id":"restore","source":"rollback","target":"site","sourceSide":"west","targetSide":"south","label":"Restore prior release","points":[{"x":296,"y":652},{"x":120,"y":652},{"x":120,"y":496}]}
+    ]
+  }
+}

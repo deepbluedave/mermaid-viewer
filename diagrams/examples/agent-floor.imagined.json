@@ -1,0 +1,26 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Compact workshop · illustrative plan",
+  "diagram": {
+    "zones": [
+      {"id":"Ground","label":"Ground floor · 4 × 12 m","x":0,"y":0,"width":400,"height":1200,"borderColor":"#206D88","backgroundColor":"#ECF8FB","fontColor":"#184E63"},
+      {"id":"Upper","label":"First floor · same orientation","x":650,"y":0,"width":400,"height":1200,"borderColor":"#206D88","backgroundColor":"#ECF8FB","fontColor":"#184E63"}
+    ],
+    "nodes": [
+      {"id":"Intake","label":"Street-facing intake","x":35,"y":90,"width":330,"height":220,"parentId":"Ground","shape":"rectangle","backgroundColor":"#D5EEF5"},
+      {"id":"Work","label":"Work benches","x":35,"y":376,"width":330,"height":410,"parentId":"Ground","shape":"rectangle","backgroundColor":"#D5EEF5"},
+      {"id":"StairG","label":"Stair up","x":130,"y":887,"width":140,"height":225,"parentId":"Ground","shape":"rectangle","backgroundColor":"#CEE5F7"},
+      {"id":"StairU","label":"Stair arrival","x":780,"y":887,"width":140,"height":225,"parentId":"Upper","shape":"rectangle","backgroundColor":"#CEE5F7"},
+      {"id":"Store","label":"Parts storage","x":685,"y":376,"width":330,"height":410,"parentId":"Upper","shape":"rectangle","backgroundColor":"#D5EEF5"},
+      {"id":"Office","label":"Office","x":685,"y":90,"width":330,"height":220,"parentId":"Upper","shape":"rectangle","backgroundColor":"#D5EEF5"}
+    ],
+    "connections": [
+      {"id":"ground","source":"Intake","target":"Work","sourceSide":"south","targetSide":"north","points":[{"x":200,"y":310},{"x":200,"y":376}]},
+      {"id":"to-stair","source":"Work","target":"StairG","sourceSide":"south","targetSide":"north","points":[{"x":200,"y":786},{"x":200,"y":887}]},
+      {"id":"stairs","source":"StairG","target":"StairU","sourceSide":"east","targetSide":"west","label":"Up one floor","style":"dashed","points":[{"x":270,"y":999.5},{"x":780,"y":999.5}]},
+      {"id":"from-stair","source":"StairU","target":"Store","sourceSide":"north","targetSide":"south","points":[{"x":850,"y":887},{"x":850,"y":786}]},
+      {"id":"upper","source":"Store","target":"Office","sourceSide":"north","targetSide":"south","points":[{"x":850,"y":376},{"x":850,"y":310}]}
+    ]
+  }
+}

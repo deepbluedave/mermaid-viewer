@@ -1,0 +1,25 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Invoice exceptions · human approval",
+  "diagram": {
+    "zones": [
+      {"id":"ops","label":"Operations","x":0,"y":0,"width":1070,"height":480,"borderColor":"#287A82"}
+    ],
+    "nodes": [
+      {"id":"Invoice","label":"Invoice received","x":40,"y":100,"width":160,"height":80,"parentId":"ops","shape":"rectangle","backgroundColor":"#EAF3F6"},
+      {"id":"Check","label":"Check purchase order","x":274,"y":100,"width":160,"height":80,"parentId":"ops","shape":"rectangle","backgroundColor":"#EAF3F6"},
+      {"id":"Route","label":"Match?","x":508,"y":100,"width":160,"height":80,"parentId":"ops","shape":"diamond","backgroundColor":"#EAF3F6"},
+      {"id":"Matched","label":"Continue processing","x":760,"y":100,"width":220,"height":80,"parentId":"ops","shape":"rectangle","backgroundColor":"#EAF7ED"},
+      {"id":"Manual","label":"Human approval","x":508,"y":292,"width":160,"height":80,"parentId":"ops","shape":"rectangle","backgroundColor":"#FFF0D5","attributes":[{"name":"Authority","value":"Human reviewer only"}]},
+      {"id":"Audit","label":"Record decision","x":760,"y":292,"width":220,"height":80,"parentId":"ops","shape":"rectangle","backgroundColor":"#FFF0D5"}
+    ],
+    "connections": [
+      {"id":"ingest","source":"Invoice","target":"Check","sourceSide":"east","targetSide":"west","points":[{"x":200,"y":140},{"x":274,"y":140}]},
+      {"id":"inspect","source":"Check","target":"Route","sourceSide":"east","targetSide":"west","points":[{"x":434,"y":140},{"x":508,"y":140}]},
+      {"id":"yes","source":"Route","target":"Matched","sourceSide":"east","targetSide":"west","label":"Match","points":[{"x":668,"y":140},{"x":760,"y":140}]},
+      {"id":"no","source":"Route","target":"Manual","sourceSide":"south","targetSide":"north","label":"Exception","points":[{"x":588,"y":180},{"x":588,"y":292}]},
+      {"id":"log","source":"Manual","target":"Audit","sourceSide":"east","targetSide":"west","label":"Decision","points":[{"x":668,"y":332},{"x":760,"y":332}]}
+    ]
+  }
+}

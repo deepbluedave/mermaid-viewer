@@ -163,8 +163,21 @@ The gateway's bottom centre is (478,164), and the record store's left centre is 
 ## Optional files for more detail
 
 - [Exact standalone diagram schema](https://deepbluedave.github.io/mermaid-viewer/standalone-layout.schema.json) (JSON; every connection requires `points`).
-- [Release review](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.imagined.json): a complete portable file with inline icons, wrapped labels and a separate return lane. [View the rendering](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.svg).
-- [AWS three-zone architecture](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.svg) and [invoice exception workflow](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.svg): visual references for containment and ownership. Do not copy their subject into an unrelated brief.
+### Worked examples: ready-to-import JSON
+
+- [Two icons · straightforward handoff](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-starter.imagined.json): icon-shaped nodes with a straight connection and sample metadata.
+- [Label icons · repository and agent](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-label-icons.imagined.json): an icon beside the label inside each rounded card.
+- [Icon turn · restore prior release](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-icon-turn.imagined.json): a precise elbow between icon-shaped nodes.
+- [Decision workflow · invoice exception](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-decision.imagined.json): a decision with a main path and an exception branch.
+- [Physical layout · two workshop floors](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-floor.imagined.json): rooms inside two floor plans, joined by a stair route.
+- [Release review JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.imagined.json): wrapped labels and a separate return lane. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.svg).
+
+### Larger design references: Studio project JSON
+
+These show more detailed layouts. Inspect them as data to learn from their geometry and styling. They are Studio projects, not the standalone format you should return.
+
+- [AWS three-zone architecture project JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.mermaid-project.json): nested cloud boundaries and shared regional services. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.svg).
+- [Invoice exception workflow project JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.mermaid-project.json): stages, ownership and outcomes. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.svg).
 
 ## Check and deliver
 
