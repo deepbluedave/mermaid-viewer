@@ -931,12 +931,12 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   }
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='html'){
-    const {diagramHtml}=await import('./html-export.mjs?v=node-context-1');
+    const {diagramHtml}=await import('./html-export.mjs?v=html-badges-1');
     download(new Blob([diagramHtml(svg,documentTitle)],{type:'text/html;charset=utf-8'}),title+'.html');
     status('View-only HTML exported. The diagram is embedded in one file.');return;
   }
   if(type==='html-review'){
-    const {diagramHtmlWithContext}=await import('./html-export.mjs?v=node-context-1');
+    const {diagramHtmlWithContext}=await import('./html-export.mjs?v=html-badges-1');
     download(new Blob([diagramHtmlWithContext(svg,documentTitle,exported)],{type:'text/html;charset=utf-8'}),title+'-with-context.html');
     status('HTML exported with clickable links and full project JSON, including hidden notes.');return;
   }

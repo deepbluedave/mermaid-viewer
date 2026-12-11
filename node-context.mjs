@@ -24,8 +24,9 @@ export const nodeContextStyle=`
 .node-context-badge circle{fill:#fff;fill-opacity:.92;stroke:#526981;stroke-width:1.15}
 .node-context-badge path{stroke:#334f6c;stroke-width:1.45;stroke-linecap:round;pointer-events:none}
 .node-context-badge:hover circle,.node-context-badge:focus-visible circle,.node-context-badge[aria-expanded=true] circle{fill:#e5f1ff;stroke:#1559a5;stroke-width:2}
-.context-button{position:absolute;z-index:2;transform:translate(-50%,-50%);width:1.05rem;height:1.05rem;padding:0;display:grid;place-items:center;font:600 .73rem/1 system-ui;border:1px solid #526981;border-radius:50%;background:#fff;color:#334f6c}
-.context-button:hover,.context-button:focus-visible,.context-button[aria-expanded=true]{background:#e5f1ff;outline:2px solid #1559a5;outline-offset:1px}
+.context-button{position:absolute;z-index:2;transform:translate(-50%,-50%);width:18px;height:18px;padding:0;display:grid;place-items:center;border:0;background:transparent}
+.context-button span{display:grid;place-items:center;width:11px;height:11px;box-sizing:border-box;border-radius:50%;background:#173c62;color:#fff;font:700 8px/1 system-ui;box-shadow:0 0 0 1px #fffe;pointer-events:none}
+.context-button:hover span,.context-button:focus-visible span,.context-button[aria-expanded=true] span{background:#215888;outline:1px solid #1559a5;outline-offset:1px}
 .context-card{position:fixed;z-index:10000;box-sizing:border-box;width:min(27rem,calc(100vw - 20px));max-height:min(25rem,calc(100vh - 20px));overflow:auto;overscroll-behavior:contain;padding:.8rem 1rem;color:#1a2c43;background:#fff;border:1px solid #a6b8cc;border-radius:.6rem;box-shadow:0 .45rem 1.65rem #162e4933;font: .875rem/1.5 system-ui,sans-serif;overflow-wrap:anywhere;text-align:left}
 .context-card[hidden],.context-card button[hidden],.context-card a[hidden],.context-part[hidden]{display:none}
 .context-card-head{display:flex;align-items:start;justify-content:space-between;gap:.5rem}

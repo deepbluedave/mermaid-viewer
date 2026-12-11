@@ -76,6 +76,16 @@ const {chromium}=require('playwright');
   await review.goto(pathToFileURL(html).href);
   const rich=review.locator('[data-node-context="Logical_WHAT"]');
   const richCard=review.locator('#context-card');
+  const marks=await rich.evaluate(el=>{
+   const glyph=el.querySelector('span'),style=getComputedStyle(glyph),source=el.parentElement.querySelector('.hotspot[href*="rfc9396"]');
+   const sr=source.getBoundingClientRect(),badgeBounds=el.getBoundingClientRect();
+   return {dotWidth:glyph.getBoundingClientRect().width,hitWidth:badgeBounds.width,background:style.backgroundColor,color:style.color,
+    sourceMark:getComputedStyle(source,'::after').backgroundImage.includes('data:image/svg+xml'),target:source.target,
+    infoHit:document.elementFromPoint(badgeBounds.x+badgeBounds.width/2,badgeBounds.y+badgeBounds.height/2)?.closest('button')===el,
+    sourceHit:document.elementFromPoint(sr.right-6,sr.top+6)?.closest('a')===source};
+  });
+  assert.deepEqual(marks,{dotWidth:11,hitWidth:18,background:'rgb(23, 60, 98)',color:'rgb(255, 255, 255)',sourceMark:true,target:'_blank',infoHit:true,sourceHit:true});
+  if(process.env.HTML_BADGE_SCREENSHOT)await review.screenshot({path:process.env.HTML_BADGE_SCREENSHOT});
   await rich.hover();await richCard.waitFor();
   assert.match(await richCard.innerText(),/structured authorisation/i);
   assert.equal(await richCard.getByRole('link').getAttribute('target'),'_blank');
