@@ -38,6 +38,7 @@
       <label for="diagram-json">Diagram JSON</label>
       <textarea id="diagram-json" name="diagram-json" rows="10" spellcheck="false" aria-describedby="instructions"></textarea>
       <button id="submit-diagram" type="submit" class="primary">Submit diagram</button>
+      <button id="check-diagram" class="secondary" type="button">Check JSON</button>
       <p id="submission-status" role="status" aria-live="polite"></p>
       <a id="view-draft" href="#result-title" hidden>Jump to editable draft</a>
       <noscript>JavaScript is required to draw the diagram locally.</noscript>
@@ -64,7 +65,7 @@
       </tbody></table>
       <p>Choose <strong>Icon turn · restore prior release</strong> above for the complete editable example. For a north/south departure followed by an east/west arrival, the elbow instead uses <code>(source.x, target.y)</code>. With a clear path between facing aligned sides, omit both points and bends.</p>
     </section>
-    <p><strong>Finish like a reviewer:</strong> preserve the meaning when you simplify. Keep the name readable on the canvas; use descriptions for roles, notes for evidence or uncertainty, and attributes for searchable facts. Link material real-world claims to primary documentation when possible. The format checks geometry, not meaning or completeness.</p>
+    <p><strong>Finish like a reviewer:</strong> preserve the meaning when you simplify. Keep the name readable on the canvas; use descriptions for roles, notes for evidence or uncertainty, and attributes for searchable facts. For a researched diagram, put a primary source on each node that makes a material claim. Link to the closest verified official section anchor or PDF page (for example, a verified PDF link ending in #page=8). If there is no stable deep link, use the closest official page and put the section title, clause, or printed page in notes. Never guess an anchor. Distinguish sourced claims from assumptions and illustrations. Links are optional for fictional or illustrative work. Use <strong>Check JSON</strong> to check the format and layout without opening the editor. Metadata counts show field coverage, not whether links resolve or claims are supported.</p>
   </article>
   <details id="agent-icon-library" class="drawing-skill-dialog agent-icons">
     <summary>Icon IDs and packs</summary>
@@ -102,6 +103,6 @@
     <div id="agent-frame-host"></div>
   </section>
 </main>
-<script type="module" src="./agent-page.mjs?v=playbook-1"></script>
+<script type="module" src="./agent-page.mjs?v=source-preflight-1"></script>
 </body>
 </html>

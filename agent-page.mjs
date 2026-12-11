@@ -1,10 +1,11 @@
 import {playbookExample} from './drawing-playbook.mjs?v=1';
 import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=playbook-1';
 import {createImagineIconLibrary} from './imagine-icons.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=playbook-1';
+import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=source-preflight-1';
 
 const $=id=>document.getElementById(id), channel='studio-agent-local-v1';
 const form=$('agent-form'),input=$('diagram-json'),submit=$('submit-diagram'),status=$('submission-status');
+const check=$('check-diagram');
 const result=$('agent-result'),host=$('agent-frame-host'),example=$('example-json');
 const read=$('read-current'),readStatus=$('read-status'),current=$('current-json');
 const exampleFile=imagineExample('icons');
@@ -54,22 +55,37 @@ async function request(action,details){
     if(waiting?.id===id)waiting=null;
   }
 }
-function setLocked(value){locked=value;submit.disabled=value;read.disabled=value;}
+function setLocked(value){locked=value;submit.disabled=value;check.disabled=value;read.disabled=value;}
 function clearContext(){current.hidden=true;current.textContent='';readStatus.textContent='';}
 input.addEventListener('input',()=>input.removeAttribute('aria-invalid'));
+function readSubmission(){
+  const file=expandImagineShortcuts(parseDrawingJSON(input.value));
+  const {model}=openDrawingEnvelope(file);
+  const coverage=describeSourceCoverage(model.nodes)+(file.revision?' Counts cover submitted JSON only, not fields restored from the baseline.':'');
+  return {file,coverage};
+}
+check.addEventListener('click',()=>{
+  if(locked)return;
+  try{
+    const {coverage}=readSubmission();
+    input.removeAttribute('aria-invalid');
+    report('JSON and layout checks passed. '+coverage);
+  }catch(err){
+    report(err.message,true);input.setAttribute('aria-invalid','true');input.focus();
+  }
+});
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(locked)return;
   setLocked(true);report('Checking the JSON…');
   try{
-    const file=expandImagineShortcuts(parseDrawingJSON(input.value));
-    openDrawingEnvelope(file);
+    const {file,coverage}=readSubmission();
     report('Opening the editable draft…');result.hidden=false;
     const counts=await request('submit',{text:JSON.stringify(file)});
     seenSuccess=true;clearContext();
     const count=(n,name)=>n+' '+name+(n===1?'':'s');
     const summary=counts.title+': '+[count(counts.nodes,'node'),count(counts.connections,'connector'),count(counts.zones,'zone')].join(', ')+'.';
     $('view-draft').hidden=false;
-    $('result-summary').textContent=summary;report('Editable diagram opened. '+summary+' The previous tab was left untouched.');
+    $('result-summary').textContent=summary+' '+coverage;report('Editable diagram opened. '+summary+' '+coverage+' The previous tab was left untouched.');
   }catch(err){
     report(err.message,true);input.setAttribute('aria-invalid','true');
     if(!seenSuccess){frame?.remove();frame=null;ready=null;result.hidden=true;}
