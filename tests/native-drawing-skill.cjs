@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict');
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
-const fence=String.fromCharCode(96).repeat(3),jsonBlock=value=>fence+'json\n'+JSON.stringify(value)+'\n'+fence;
+const fence=String.fromCharCode(96).repeat(3);
 const section=(text,marker)=>JSON.parse(text.split(marker)[1].split(fence+'json\n')[1].split('\n'+fence)[0]);
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
@@ -12,7 +12,8 @@ const section=(text,marker)=>JSON.parse(text.split(marker)[1].split(fence+'json\
   const q=s=>page.locator(s),tab=n=>page.getByRole('tab',{name:n,exact:true}),btn=n=>page.getByRole('button',{name:n,exact:true});
   const menu=async c=>{await q('#btn-project-menu').click();await q('[data-command='+c+']').click();};
   const opened=(name)=>tab(name+' · Unsaved changes').waitFor();
-  const input=q('#drawing-skill-json');
+  await context.addInitScript(()=>{Object.defineProperty(window,'showOpenFilePicker',{value:undefined,configurable:true});});
+  const pick=async(name,text)=>{const selected=page.waitForEvent('filechooser');await menu('open');await (await selected).setFiles({name,mimeType:'application/json',buffer:Buffer.from(text)});};
   await page.goto(base+'/viewer.html');
   await q('#loading').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>typeof(document.modelContext||navigator.modelContext)),'undefined');
@@ -24,10 +25,11 @@ const section=(text,marker)=>JSON.parse(text.split(marker)[1].split(fence+'json\
   await page.waitForFunction(()=>document.querySelector('#drawing-skill-status').textContent.startsWith('Copied.'));
   assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),prompt);
   const sample=section(prompt,'## Worked example');sample.title='Museum loan test';sample.diagram.nodes[0].id='UnsharedMuseumId';sample.diagram.connections[0].source='UnsharedMuseumId';sample.diagram.nodes[0].label='Unshared custody officer';sample.diagram.nodes[0].notes='Unshared internal note';
-  await q('#drawing-skill-close').click();await menu('open-imagined');
-  await input.fill('{broken');await btn('Open in new tab').click();
-  assert.match(await q('#drawing-skill-status').textContent(),/not valid JSON/);assert.equal(await q('#diagram-tab-list [role=tab]').count(),1);
-  await input.fill(jsonBlock(sample));await btn('Open in new tab').click();await opened('Museum loan test');
+  await q('#drawing-skill-close').click();
+  await pick('Broken.imagined.json','{broken');
+  await q('#error-banner').waitFor({state:'visible'});
+  assert.match(await q('#error-message').textContent(),/not valid JSON/);assert.equal(await q('#diagram-tab-list [role=tab]').count(),1);
+  await pick('Museum loan.imagined.json',JSON.stringify(sample));await opened('Museum loan test');
   const path=q('#world [data-edge-id=Lookup]');
   assert.equal(await path.getAttribute('d'),'M478,164 L478,278 L525,278');
   assert.equal(await path.getAttribute('data-authored-path'),'true');
@@ -39,7 +41,7 @@ const section=(text,marker)=>JSON.parse(text.split(marker)[1].split(fence+'json\
   assert.match(edited.revision,/[-\w]+/);assert.equal(edited.diagram.nodes[0].id,'Node1');
   edited.title='Museum loan revision';edited.diagram.nodes[2].backgroundColor='#FFEEDD';
   await q('#drawing-skill-close').click();
-  await q('#file-input').setInputFiles({name:'Museum revision.imagined.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(edited))});
+  await pick('Museum revision.json',JSON.stringify(edited));
   await opened('Museum loan revision');
   assert.equal(await q('#world [data-object-id=UnsharedMuseumId]').count(),1);
   assert.equal(await q('#world .diagram-node[data-object-id=UnsharedMuseumId]').getAttribute('aria-label'),'Unshared custody officer');
@@ -49,6 +51,6 @@ const section=(text,marker)=>JSON.parse(text.split(marker)[1].split(fence+'json\
   await btn('Compare tabs').click();
   assert.match(await q('#compare-summary').innerText(),/^0 added · 0 removed · 1 changed · 0 layout only$/);
   assert.deepEqual(errors,[]);
-  console.log('PASS portable drawing skill without WebMCP: native clipboard, embedded example, invalid JSON, exact render, private revision restore and Compare.');
+  console.log('PASS portable drawing skill without WebMCP: native clipboard, File → Open, invalid JSON rollback, exact render, private revision restore from plain .json and Compare.');
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

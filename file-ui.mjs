@@ -1,4 +1,4 @@
-import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=canvas-text-1';
+import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=coordinate-medium-1';
 import {projectContentKey,describeDocument} from './document-state.mjs?v=imagined-1';
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
@@ -241,7 +241,7 @@ export function createProjectFiles(api){
   }
   window.addEventListener('storage',event=>{if(event.key===AUTOSAVE_PREFERENCE)for(const t of tabs)t.session.setAutosave(event.newValue==='true');});
   async function settle(){api.lock(true,'Finishing file save…');try{await active.session.settle();}finally{api.lock(false);}}
-  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,portableOnly=false,throwErrors=false,signal,fromBatch=false}={}){
+  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,throwErrors=false,signal,fromBatch=false}={}){
     // Review, toolbar and example import all share a single transition lock.
     // The model is assigned to the candidate tab before parsing so a failed
     // import can roll back without touching the old tab's document or history.
@@ -256,13 +256,13 @@ export function createProjectFiles(api){
         }
       }
       if(replace)await settle();
-      if((portableOnly||/\.imagined\.json$/i.test(file.name))&&file.size>MAX_DRAWING_BYTES)throw new Error('Imagined layouts must be 512 KiB or smaller.');
+      if(/\.imagined\.json$/i.test(file.name)&&file.size>MAX_DRAWING_BYTES)throw new Error('Imagined layouts must be 512 KiB or smaller.');
       let raw;api.lock(true,'Reading project…');try{raw=await file.text();}finally{api.lock(false);}
       beforeLoad?.();
       const json=/\.json$/i.test(file.name);
       let portable=null,portableName=null;
       if(json){
-        const mustBePortable=portableOnly||/\.imagined\.json$/i.test(file.name),data=mustBePortable?parseDrawingJSON(raw):JSON.parse(raw);
+        const mustBePortable=/\.imagined\.json$/i.test(file.name),data=mustBePortable?parseDrawingJSON(raw):JSON.parse(raw);
         if(mustBePortable||data?.format===DRAWING_FORMAT){
           if(replace)throw new Error('Use Open to import an Imagined Layout without replacing this working file.');
           portable=openDrawingEnvelope(mustBePortable?data:parseDrawingJSON(raw),token=>revisions.get(token));
@@ -294,10 +294,6 @@ export function createProjectFiles(api){
   function rememberRevision(token,mapping){
     revisions.set(token,mapping);
     while(revisions.size>6)revisions.delete(revisions.keys().next().value);
-  }
-  async function openPortableText(text){
-    if(!await load({name:'Drawing.imagined.json',text:()=>text},null,{portableOnly:true,throwErrors:true}))
-      throw new Error('The layout did not open. Resolve any editor error and try again.');
   }
   function openImagined(title,model,options){
     return load({name:imaginedFilename(title),text:()=>JSON.stringify(model)},null,
@@ -422,7 +418,7 @@ export function createProjectFiles(api){
         active:current,draft,dirty:state.dirty,empty:!model.nodes.length&&!model.zones.length};
     });
   }
-  return{changed,render,load,comparisonTabs,deckTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,openPortableText,rememberRevision,
+  return{changed,render,load,comparisonTabs,deckTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,rememberRevision,
     start(){active.session.setDocument({content:snapshot(),saved:true});started=true;render();},
     showRecovery(){try{recovery=recoveryCandidate();if(!recovery)api.status('No browser recovery copy is available.');noticeKey='';render();if(recovery&&!active.session.state().paused)expandNotice(true,true);}catch{api.status('Browser recovery is unavailable in this browser.');}},
     dialogOpen:()=>$('file-dialog').open||Boolean(githubUI?.isOpen())};
