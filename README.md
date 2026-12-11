@@ -311,3 +311,9 @@ Open **Examples** to see all three expandable categories and their counts at onc
 In WebMCP, use read-only `explore_designs({category:"aws-architecture"})` or
 `explore_designs({category:"kanban-workflows"})`. The existing `purpose` filter still works,
 and can be combined with `category`. Omit both for the whole catalogue.
+
+### Draw with a browser agent without WebMCP
+
+Give the agent the normal editor link and your drawing brief. **Imagine a diagram** shows a complete JSON example and a labelled **Diagram JSON** input. The agent can author one complete layout and select **Draw diagram** to open an editable draft. Link directly to `viewer.html#imagine` to open the panel on arrival. No account integration, clipboard permission or developer tools required.
+
+**Revise the current diagram** exposes an Imagined Layout on demand, with anonymous IDs and no real labels, notes or links unless selected. Keep the revision token and IDs for objects being revised. The result opens beside the original by default. For an eligible local Edit tab without a pending source draft, explicitly select **Replace current tab** to commit the revision as one Undo step.
