@@ -31,6 +31,12 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "fontSize": {
+          "type": "integer",
+          "minimum": 10,
+          "maximum": 48,
+          "description": "Optional diagram-wide label size in px. Defaults to 13 when omitted. Coordinates stay as authored."
+        },
         "zones": {
           "type": "array",
           "maxItems": 70,

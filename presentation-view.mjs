@@ -1,3 +1,4 @@
+import {mountNodeContext} from './node-context.mjs?v=node-context-1';
 const MIN_SCALE=.02,MAX_SCALE=8;
 const clampScale=scale=>Math.max(MIN_SCALE,Math.min(MAX_SCALE,scale));
 
@@ -12,10 +13,11 @@ export function transformPresentation(view,scale,from,to=from){
   return {scale:next,x:to.x-(from.x-view.x)*ratio,y:to.y-(from.y-view.y)*ratio};
 }
 
-export function createPresentationView({dialog,canvas,world}){
+export function createPresentationView({dialog,canvas,world,context=()=>null}){
   const find=id=>dialog.querySelector('#'+id);
   const fullscreen=find('present-fullscreen'),exit=find('present-exit');
   const doc=dialog.ownerDocument,pointers=new Map();
+  const preview=mountNodeContext(canvas,dialog,context,'present-context-card');
   let view={x:0,y:0,scale:1},bounds,invoker,followingFit=true,ownsFullscreen=false;
   const center=()=>({x:canvas.clientWidth/2,y:canvas.clientHeight/2});
   function draw(){
@@ -23,6 +25,7 @@ export function createPresentationView({dialog,canvas,world}){
     find('present-zoom').value=Math.round(view.scale*100)+'%';
     find('present-in').disabled=view.scale>=MAX_SCALE;
     find('present-out').disabled=view.scale<=MIN_SCALE;
+    preview.place();
   }
   function fit(){
     if(!bounds||!canvas.clientWidth||!canvas.clientHeight)return;
@@ -35,7 +38,7 @@ export function createPresentationView({dialog,canvas,world}){
   const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const distance=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||pointers.size>=2||event.target.closest('[data-node-link]'))return;
+    if(event.button!==0||pointers.size>=2||event.target.closest('[data-node-link],[data-node-context]'))return;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,point(event));canvas.dataset.panning='';
   });
@@ -81,7 +84,7 @@ export function createPresentationView({dialog,canvas,world}){
   exit.addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{
     if(ownsFullscreen&&doc.fullscreenElement)doc.exitFullscreen().catch(()=>{});
-    pointers.clear();delete canvas.dataset.panning;world.replaceChildren();bounds=null;
+    preview.dismiss();pointers.clear();delete canvas.dataset.panning;world.replaceChildren();bounds=null;
     invoker?.focus({preventScroll:true});
   });
   return {
