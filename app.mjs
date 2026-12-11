@@ -1,6 +1,6 @@
 import {installAgentFrame} from './agent-frame.mjs?v=1';
 import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
+import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=source-relevance-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -29,7 +29,7 @@ import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrde
 import {createEditingControls} from './controls.mjs?v=speaker-notes-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=batch-open-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=source-relevance-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
