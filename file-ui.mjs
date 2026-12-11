@@ -414,7 +414,15 @@ export function createProjectFiles(api){
       return [{label:title+' · Tab '+(i+1)+(draft?' · Source draft not applied':state.dirty?' · Unsaved edits':''),text:state.text}];
     });
   }
-  return{changed,render,load,comparisonTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,openPortableText,rememberRevision,
+  function deckTabs(){
+    return tabs.map(t=>{
+      const state=t.session.state(),current=t===active,draft=(current?api.sourceDraft():t.draft)!==null;
+      const model=JSON.parse(current?snapshot():state.text);
+      return {id:t.id,title:describeDocument(state,t.origin,draft).title,model,
+        active:current,draft,dirty:state.dirty,empty:!model.nodes.length&&!model.zones.length};
+    });
+  }
+  return{changed,render,load,comparisonTabs,deckTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,openImagined,openPortableText,rememberRevision,
     start(){active.session.setDocument({content:snapshot(),saved:true});started=true;render();},
     showRecovery(){try{recovery=recoveryCandidate();if(!recovery)api.status('No browser recovery copy is available.');noticeKey='';render();if(recovery&&!active.session.state().paused)expandNotice(true,true);}catch{api.status('Browser recovery is unavailable in this browser.');}},
     dialogOpen:()=>$('file-dialog').open||Boolean(githubUI?.isOpen())};

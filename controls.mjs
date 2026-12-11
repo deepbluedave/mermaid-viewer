@@ -205,6 +205,7 @@ export function createEditingControls(api) {
       row('route-audit','Check route readability','Review','connector warnings border inspect zone issues',{safe:true}),
       row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
       row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
+      row('pptx-deck','PowerPoint deck from tabs','Export','pptx multiple slides all open diagram tabs presentation',{safe:true}),
       row('preview-pptx','Preview PowerPoint slide','Export','pptx slide legibility preflight selection traced flow editable shapes speaker notes node details metadata source links',{safe:true}),
       row('export-pptx-editable','Export editable PowerPoint','Export','pptx slide native shapes office',{safe:true}),
       row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
@@ -394,12 +395,12 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-html',label:'HTML (view-only)'},{command:'export-html-review',label:'HTML (with links and full context)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'pptx-deck',label:'PowerPoint deck from tabs…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-html',label:'HTML (view-only)'},{command:'export-html-review',label:'HTML (with links and full context)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');
       $('btn-mobile-properties').setAttribute('aria-expanded','true');sizeBar();(narrow.matches ? $('btn-close-properties') : panel.querySelector('#property-label,.arrange-buttons button'))?.focus({preventScroll:true});
-    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'route-audit', 'compare-diagram', 'presentation','preview-pptx','pick-node-icon'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
+    } else if (!['connect', 'node', 'zone', 'waypoint', 'open', 'examples', 'source', 'hierarchy', 'find-diagram', 'trace-flow', 'route-audit', 'compare-diagram', 'presentation','preview-pptx','pptx-deck','pick-node-icon'].includes(command)) (invoker?.isConnected ? invoker : viewport).focus({preventScroll: true});
   }
   function splitStep(target,anchor,invoker){
     const edge=targetItem(target);if(!edge||state().review)return;

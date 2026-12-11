@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="drawing-skill.css?v=imagine-icons-1">
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
   <link rel="stylesheet" href="studio.css?v=node-links-1">
-  <link rel="stylesheet" href="pptx-preview.css?v=speaker-notes-1">
+  <link rel="stylesheet" href="pptx-preview.css?v=tab-deck-1">
 </head>
 <body>
   <header class="topbar">
@@ -141,6 +141,16 @@
     <div id="pptx-slide" class="pptx-slide"><img alt="Diagram placement on the widescreen slide" hidden></div>
     <p id="pptx-stats"></p><p id="pptx-legibility" role="status"></p>
     <footer><small>Preview shows the fit and artwork. Text sizes are measured from the editable export; Office rendering can differ.</small><button id="pptx-save" type="button" disabled>Download editable PowerPoint</button></footer>
+  </dialog>
+  <dialog id="pptx-deck" class="pptx-preview pptx-deck" aria-labelledby="pptx-deck-title">
+    <header><h2 id="pptx-deck-title">PowerPoint deck from tabs</h2><button id="deck-close" type="button">Close</button></header>
+    <p>Pick and order open diagrams. Each selected tab becomes one widescreen slide.</p>
+    <div class="pptx-controls"><label for="deck-name">Deck name</label><input id="deck-name" type="text" maxlength="120">
+      <label for="deck-format">Format</label><select id="deck-format"><option value="editable">Editable shapes</option><option value="picture">Exact picture</option></select></div>
+    <div class="pptx-controls"><label><input id="deck-notes" type="checkbox"> Include node details in speaker notes</label><small>Notes can include details not shown on the slides.</small></div>
+    <button id="deck-all" type="button">Select all</button>
+    <ol id="deck-tabs" aria-label="Tabs and slide order"></ol>
+    <footer><small id="deck-status" role="status"></small><button id="deck-save" type="button" disabled>Download PowerPoint deck</button></footer>
   </dialog>
   <dialog id="present-dialog" aria-labelledby="present-title">
     <header class="present-bar">
@@ -286,6 +296,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=speaker-notes-1"></script>
+  <script type="module" src="./app.mjs?v=tab-deck-1"></script>
 </body>
 </html>

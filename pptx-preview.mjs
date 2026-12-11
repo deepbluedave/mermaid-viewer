@@ -1,8 +1,8 @@
-import {measureEditableSlide} from './pptx-shapes.mjs?v=speaker-notes-1';
-import {fitSlide} from './pptx-export.mjs?v=speaker-notes-1';
+import {measureEditableSlide} from './pptx-shapes.mjs?v=tab-deck-1';
+import {fitSlide} from './pptx-export.mjs?v=tab-deck-1';
 import {traceVisibleObjects} from './trace-flow.mjs?v=editor-five-1';
 
-import {collectSpeakerNotes} from './pptx-notes.mjs';
+import {collectSpeakerNotes} from './pptx-notes.mjs?v=tab-deck-1';
 
 const slideWidth=12192000,slideHeight=6858000,recommendedPt=18;
 export function scopedExportIds(model, scope, selected, trace) {
