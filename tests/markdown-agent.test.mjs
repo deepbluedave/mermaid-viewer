@@ -120,3 +120,20 @@ test('optional rich text is visible only where explicitly selected',async()=>{
    assert.ok(!node.required.includes('showDescription')&&!node.required.includes('textFormat'));
  }
 });
+
+test('SABSA reference is a generic native project with a readable decision matrix',async()=>{
+ const path='diagrams/examples/sabsa-card-agent.mermaid-project.json';
+ const md=await load('agent.md'),raw=await load(path);
+ assert.ok(md.includes(pageBase+path));
+ assert.doesNotMatch(raw,/\bAmex\b|American Express|aexp\.com/i);
+ const {validateModel}=await import('../core.mjs');
+ const model=validateModel(JSON.parse(raw));
+ assert.equal(model.settings.fontSize,19);
+ const layers=['Contextual','Conceptual','Logical','Physical','Component','Management'];
+ const questions=['WHAT','WHY','HOW','WHO','WHERE','WHEN'];
+ for(const layer of layers)for(const question of questions){
+  const cell=model.nodes.find(n=>n.id===layer+'_'+question);
+  assert.ok(cell?.label.includes('\n')&&cell.description&&cell.notes,layer+'_'+question);
+ }
+ for(const id of ['Grant','Revoke','Evidence','Writes'])assert.ok(model.nodes.some(n=>n.id===id),id);
+});

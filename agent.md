@@ -189,6 +189,7 @@ These show more detailed layouts. Inspect them as data to learn from their geome
 
 - [AWS three-zone architecture project JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.mermaid-project.json): nested cloud boundaries and shared regional services. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/aws-multi-az.svg).
 - [Invoice exception workflow project JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.mermaid-project.json): stages, ownership and outcomes. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/kanban-invoice-exceptions.svg).
+- [SABSA matrix · delegated card-account access](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/sabsa-card-agent.mermaid-project.json): a fictional, read-only example that traces decisions from business intent to operating evidence. Notice the short decisions on the canvas, the technical detail in notes, and the four review decisions beneath the matrix.
 
 ## Check and deliver
 

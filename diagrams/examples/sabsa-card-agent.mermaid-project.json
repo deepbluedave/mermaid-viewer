@@ -1,0 +1,1719 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**Letting an agent read card account information**\nSABSA reference design · Read-only at launch · Fictional card issuer",
+      "x": 0,
+      "y": 0,
+      "width": 2510,
+      "height": 84,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 2510,
+        "height": 84
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#132e49",
+      "fontColor": "#ffffff",
+      "borderColor": "#132e49",
+      "borderWidth": 1.5,
+      "description": "Read-only does not mean low-risk: transaction history is sensitive, and a compromised but authorised provider can misuse its allowed access. This is an illustrative reference design, not an implementation or a regulatory conclusion."
+    },
+    {
+      "id": "ReadAcross",
+      "label": "**READ ACROSS →**  What does each level of the design need to answer?",
+      "x": 0,
+      "y": 97,
+      "width": 1248,
+      "height": 55,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 1248,
+        "height": 55
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef3f8",
+      "fontColor": "#172e45",
+      "borderColor": "#91a6bb",
+      "borderWidth": 1.5,
+      "description": "Contextual defines why the product exists; Conceptual defines objectives; Logical defines policy and services; Physical chooses enforcement placement; Component names building blocks; Management runs through all of them."
+    },
+    {
+      "id": "ReadDown",
+      "label": "**READ DOWN ↓**  Follow any question from business need to day-to-day operation.",
+      "x": 1262,
+      "y": 97,
+      "width": 1248,
+      "height": 55,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 1248,
+        "height": 55
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef3f8",
+      "fontColor": "#172e45",
+      "borderColor": "#91a6bb",
+      "borderWidth": 1.5,
+      "description": "Pick any of the six questions and trace it from the business objective to what gets implemented and measured. For example, follow WHEN to see how short access becomes a deadline and a measurable cut-off."
+    },
+    {
+      "id": "View",
+      "label": "**ARCHITECTURE VIEW**\nIdea → operation",
+      "x": 0,
+      "y": 174,
+      "width": 238,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#fffFFF",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadWHAT",
+      "label": "**WHAT**\nAssets",
+      "x": 253,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadWHY",
+      "label": "**WHY**\nMotivation",
+      "x": 630,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadHOW",
+      "label": "**HOW**\nProcess",
+      "x": 1007,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadWHO",
+      "label": "**WHO**\nPeople",
+      "x": 1384,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadWHERE",
+      "label": "**WHERE**\nLocation",
+      "x": 1761,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "HeadWHEN",
+      "label": "**WHEN**\nTime",
+      "x": 2138,
+      "y": 174,
+      "width": 367,
+      "height": 68,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 68
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#30475d",
+      "fontColor": "#ffffff",
+      "borderColor": "#30475d",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "RowContextual",
+      "label": "**01  Contextual**\nWhat the business needs",
+      "x": 0,
+      "y": 259,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#80285a",
+      "fontColor": "#ffffff",
+      "borderColor": "#80285a",
+      "borderWidth": 1.5,
+      "description": "Business outcomes"
+    },
+    {
+      "id": "Contextual_WHAT",
+      "label": "**What customers can ask**\nCheck a balance or find a payment",
+      "x": 253,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Start with account servicing tasks that fit an agent conversation: current balance with timestamp, lookup by merchant/date, recent or pending activity. Consider issuer-generated alerts as a later read; an agent's own inference is not a fraud finding.",
+      "notes": "Start with one eligible card account and three explicitly named read operations. No payments, disputes, profile changes, card details or bulk statement exports.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Contextual_WHY",
+      "label": "**Why offer this?**\nSave time without exposing accounts",
+      "x": 630,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Read-only reduces state-change risk, not confidentiality risk. A compromised provider, maliciously influenced agent or curious user can still misuse legitimate access.",
+      "notes": "Measure customer usefulness alongside privacy incidents and misleading results; never describe the capability as harmless because it is read-only.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Contextual_HOW",
+      "label": "**How customers use it**\nConnect, ask, check activity, disconnect",
+      "x": 1007,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "The customer starts with a bounded task, grants access in an issuer-controlled experience, asks for a result and can see or remove the connection later.",
+      "notes": "Let customers finish directly in the issuer app if the agent, consent flow or API is unavailable.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Contextual_WHO",
+      "label": "**Who is responsible?**\nThe customer gives permission; the issuer decides",
+      "x": 1384,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "The cardholder grants eligible access; the issuer owns authorisation and disclosure; the agent provider operates its client and must meet data-handling expectations.",
+      "notes": "The issuer can prove which authenticated client presented a request, not necessarily the specific model instance or its reasoning. Do not claim stronger attribution than the evidence supports.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Contextual_WHERE",
+      "label": "**Where to start**\nChoose which markets, accounts and agents qualify",
+      "x": 1761,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Choose eligible markets, accounts and providers as explicit product decisions; distinguish issuer systems from independently operated agent environments.",
+      "notes": "Agree approved data location, retention and incident responsibilities before adding another market or provider.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Contextual_WHEN",
+      "label": "**When access is useful**\nShow current data; don't leave access on",
+      "x": 2138,
+      "y": 259,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf1f7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Agree what counts as fresh balance/activity and why a grant needs to outlive the current request, if it ever should.",
+      "notes": "Default to a short task grant. If ongoing access is useful, require a separately explained, expiring opt-in.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Contextual"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "RowConceptual",
+      "label": "**02  Conceptual**\nThe rules and safeguards",
+      "x": 0,
+      "y": 375,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#5b3e8e",
+      "fontColor": "#ffffff",
+      "borderColor": "#5b3e8e",
+      "borderWidth": 1.5,
+      "description": "Controls and principles"
+    },
+    {
+      "id": "Conceptual_WHAT",
+      "label": "**What good looks like**\nLimit access, let customers stop it, record use",
+      "x": 253,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "State measurable qualities before selecting protocols. Every disclosed result must be attributable to a policy decision; permission must be durable enough for the task and removable by the customer.",
+      "notes": "Agree how revocation delay, data minimisation, result freshness and audit coverage will be tested. Do not assume a particular threshold here.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Conceptual_WHY",
+      "label": "**What an agent cannot do**\nA prompt cannot give the agent more access",
+      "x": 630,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Treat instruction manipulation as expected. The agent may propose a call but cannot grant itself more authority; the resource owner retains the final say.",
+      "notes": "Limit potential harm even for malicious requests within the granted capability: minimum fields, narrow date windows, query quotas and anomaly handling.\n\nThreat overlay (Connect and Read): misleading approval and hostile input must not widen authority. Evidence: issuer consent explicitly shows the scope; policy rejects changes that were not authorised.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Conceptual_HOW",
+      "label": "**Who enforces the rules?**\nThe card issuer checks each request, not the AI",
+      "x": 1007,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Separate consent, authentication, authorisation, data release and audit. Approval for a broader purpose belongs in an issuer-controlled flow, not conversational text.",
+      "notes": "Do not depend on model refusals, tool descriptions or the agent's account of user intent as an enforcement control.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Conceptual_WHO",
+      "label": "**Who plays which role?**\nCustomer, agent provider, card issuer and reviewer",
+      "x": 1384,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Keep customer identity separate from the authenticated client or actor. Decide whether the issuer accredits only organisations, specific applications, or stronger instance identities as well.",
+      "notes": "Explicitly prohibit downstream re-delegation at launch unless separately designed and authorised.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Conceptual_WHERE",
+      "label": "**Where trust stops**\nThe agent stays outside the issuer's systems",
+      "x": 1761,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Treat user prompts, third-party content, agent outputs and proposed inputs as untrusted at the point of authorisation.",
+      "notes": "MCP or a conventional API is an interface choice. Neither grants authority; the issuer still owns the policy and data boundary.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Conceptual_WHEN",
+      "label": "**How access ends**\nSet an expiry and show active connections",
+      "x": 2138,
+      "y": 375,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f5f0fd",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Keep short task access distinct from explicitly requested standing access. Provide the issuer's connected-agents list, last use, expiry and a direct revoke action.",
+      "notes": "No silent opt-in or renewal; bring persistent grants to attention on material change and at suitable expiry or inactivity milestones.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Conceptual"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "RowLogical",
+      "label": "**03  Logical**\nHow the service fits together",
+      "x": 0,
+      "y": 491,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#1b6178",
+      "fontColor": "#ffffff",
+      "borderColor": "#1b6178",
+      "borderWidth": 1.5,
+      "description": "Services and decisions"
+    },
+    {
+      "id": "Logical_WHAT",
+      "label": "**What each permission records**\nWhich agent can see which account data",
+      "x": 253,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Model a revocable grant with immutable identity, version, status, allowed account, operations, fields, time window and effective expiry. Separately model the short-lived access token and audit event.",
+      "link": "https://www.rfc-editor.org/rfc/rfc9396.html#section-2",
+      "notes": "Structured authorisation details are a possible interchange format, not the issuer's grant store or enforcement itself.\n\nOAuth Rich Authorization Requests: a structured way to convey detailed authorisation requests; not a substitute for issuer policy.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Logical_WHY",
+      "label": "**What makes a request valid?**\nCheck all limits; refuse if any check fails",
+      "x": 630,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "At each read, check the authenticated client, token integrity and audience, proof of possession, grant state/version, account eligibility, operation, query and output limits. Unknown or stale state fails closed.",
+      "notes": "Read permission never implies list-all-accounts or bulk export. Policy and output filtering are separate from validating a token.\n\nThreat overlay (Read): hostile text is not authority. Evidence: out-of-scope test requests are denied regardless of the prior natural-language instruction.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Logical_HOW",
+      "label": "**What the service does**\nRecord permission, check it, return data, log the read",
+      "x": 1007,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Issuer consent writes a grant; the token service issues a restricted credential; the read service calls the live grant/policy check and releases only a constrained response.",
+      "notes": "Keep customer-facing grant management available independently of the provider; separate proposed activity from an actually allowed read.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Logical_WHO",
+      "label": "**Whose identity is checked?**\nKeep customer, agent and permission separate",
+      "x": 1384,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Bind the customer subject, registered client or authenticated actor, and grant reference. Track which identity proof applies; verify account entitlement at the resource, not from the agent's chosen account ID.",
+      "link": "https://www.rfc-editor.org/rfc/rfc8693.html#section-4.1",
+      "notes": "If using OAuth token exchange, record actor semantics explicitly; do not treat token exchange as a licence to re-delegate or as proof of model-level identity.\n\nOAuth Token Exchange: the act claim identifies an actor where this profile is used.\n\nThreat overlay (Connect): require the customer, authenticated actor or client, and account to match the grant. Evidence: a denied request where those values do not match.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Logical_WHERE",
+      "label": "**What can the agent connect to?**\nOnly the issuer's approved entry points",
+      "x": 1761,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "The provider only reaches allowlisted issuer API entry points. Consent, grant state, decisions, transaction data and evidence have distinct logical roles inside the issuer boundary.",
+      "notes": "Never give the provider a session cookie, PAN, CVV or direct connection to source data stores. Tool front doors map to the same protected operations.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Logical_WHEN",
+      "label": "**Which expiry matters?**\nBoth the permission and the access token expire",
+      "x": 2138,
+      "y": 491,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#edf8fc",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Specify independent grant and token lifetimes. Version changes, revocation, expiry and token replay protection are different checks.",
+      "notes": "On revoke, prevent newly authorised requests after the committed cutoff. Define the in-flight boundary explicitly and test the remaining release window.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Logical"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "RowPhysical",
+      "label": "**04  Physical**\nWhere the checks run",
+      "x": 0,
+      "y": 607,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#2d6647",
+      "fontColor": "#ffffff",
+      "borderColor": "#2d6647",
+      "borderWidth": 1.5,
+      "description": "Control placement"
+    },
+    {
+      "id": "Physical_WHAT",
+      "label": "**What gets stored?**\nReturn only needed data; keep audit records separate",
+      "x": 253,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Use dedicated balance and filtered transaction views; exclude unnecessary identifiers, secrets and free text. Keep authorisation and audit data separate from the transaction source.",
+      "notes": "Do not place full assistant prompts, tokens or raw payloads in the audit trail. Retain only justified evidence for its purpose.\n\nThreat overlay (Read): share the minimum fields for the task. Evidence: expected response fields and volume limits are checked and signed off by the data owner.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Physical_WHY",
+      "label": "**What if permission can't be checked?**\nBlock the read if the check is unavailable",
+      "x": 630,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Put the authoritative grant check on the read path. Avoid positive caches at launch unless a bounded staleness exception and evidence are explicitly approved.",
+      "link": "https://www.rfc-editor.org/rfc/rfc7662.html#section-2.2",
+      "notes": "Order revocation and the release decision against committed state; recheck immediately before disclosure where a race is possible. Document that already released data cannot be recalled.\n\nOAuth Token Introspection: active token status can inform a decision; the application still checks live grant status and scope.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Physical_HOW",
+      "label": "**Where the checks happen**\nThe issuer checks access and filters what it returns",
+      "x": 1007,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Use authenticated provider/API connections, a policy service, query/result caps, rate controls and field projection at the resource boundary.",
+      "notes": "Provider egress and retention rules are a separate control: issuer guards its response but cannot control copies once released.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Physical_WHO",
+      "label": "**What the customer sees**\nThe issuer shows who can see what and until when",
+      "x": 1384,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Authenticate the customer in the issuer's existing trusted experience; show the provider/client, account, operations, selected data and expiry before approval.",
+      "notes": "Do not ask the agent for issuer credentials. Show revoke and last use in issuer channels, even when the provider is unavailable.\n\nThreat overlay (Connect): the customer approves in the issuer interface, not in the agent conversation. Evidence: the consent record shows data scope, agent and expiry.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Physical_WHERE",
+      "label": "**Where services run**\nPublic entry point; private checks and data",
+      "x": 1761,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Expose the single API boundary; keep policy/ledger and source data on separate controlled tiers with scoped service identities.",
+      "notes": "Isolate environments. Only the issuer-side read service should reach the transactional read views.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Physical_WHEN",
+      "label": "**When the final check runs**\nCheck again just before sending the data",
+      "x": 2138,
+      "y": 607,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eef8f0",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Authenticate the call; evaluate current grant and policy; obtain approved data; check release conditions and write correlated evidence.",
+      "notes": "Define how to handle a timeout, dependency outage or concurrent revocation. Show clear status and never retry in a way that broadens data or scope.\n\nThreat overlay (Review or revoke): check the live grant again before release. Evidence: a controlled test defines and measures the committed revocation cutoff.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Physical"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "RowComponent",
+      "label": "**05  Component**\nWhat to build and configure",
+      "x": 0,
+      "y": 723,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#745117",
+      "fontColor": "#ffffff",
+      "borderColor": "#745117",
+      "borderWidth": 1.5,
+      "description": "Specific building blocks"
+    },
+    {
+      "id": "Component_WHAT",
+      "label": "**What needs to be built?**\nPermission store, filtered account data and audit log",
+      "x": 253,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Select the actual store, immutable event sink and failover design; ensure restore cannot make a previously revoked grant active.",
+      "notes": "Identify named owners, configuration records, testing evidence and the recovery dependencies for each asset.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Component_WHY",
+      "label": "**What the team tests**\nBlock wrong accounts and expired or removed access",
+      "x": 630,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Use versioned policy, explicit allowlists and tests for wrong account, wrong audience or actor, expiry, revoked or disabled grants, oversize queries and missing audit evidence.",
+      "notes": "Approve configuration through change control. Use test-only fixtures and capture reasons for denial without storing sensitive query payloads.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Component_HOW",
+      "label": "**How the agent connects**\nUse restricted access tokens and specific read requests",
+      "x": 1007,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Use an appropriate high-security OAuth profile as a candidate; separate grants from tokens and treat structured scopes carefully. Expose balance and bounded transaction lookup, not a general query API.",
+      "link": "https://openid.net/specs/fapi-security-profile-2_0-final.html#section-5.3.2",
+      "notes": "Sender-constraining protects stolen-token reuse; it does not stop misuse by an authorised but compromised provider.\n\nFAPI 2.0 Security Profile: high-security OAuth controls, including sender-constrained tokens; evaluate applicability to onboarding and APIs.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Component_WHO",
+      "label": "**Who gets which permissions?**\nRegister each agent app; name who can remove access",
+      "x": 1384,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Specify client registration proof, key rotation, permitted routes, least-privilege service accounts and who can revoke or suspend.",
+      "notes": "Do not equate the client ID with every bot instance unless the design authenticates them uniquely.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Component_WHERE",
+      "label": "**Where requests may go**\nList the exact addresses and services each agent may use",
+      "x": 1761,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Record external hosts, specific API audiences, issuer identifier and private route bindings as design inputs; reject unintended cross-environment use.",
+      "notes": "Use explicit route and audience assignments per environment instead of broad wildcard access.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Component_WHEN",
+      "label": "**Which time limits to set**\nSet separate limits for the task, permission and token",
+      "x": 2138,
+      "y": 723,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fcf6e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Configure independently expiring values, timeouts, clock tolerances and measurement of revocation cutover. Candidate starting policy: one task, short-lived token, no standing renewal by default.",
+      "notes": "A duration such as 10 minutes is a discussion starting point, not a verified business requirement. Set it with real usage and failure evidence.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Component"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "RowManagement",
+      "label": "**06  Management**\nRun, monitor and improve",
+      "x": 0,
+      "y": 839,
+      "width": 238,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 238,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#9d471f",
+      "fontColor": "#ffffff",
+      "borderColor": "#9d471f",
+      "borderWidth": 1.5,
+      "description": "Management is a through-life perspective, not an after-deployment phase."
+    },
+    {
+      "id": "Management_WHAT",
+      "label": "**How to recover safely**\nRestore the service without restoring removed access",
+      "x": 253,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Design availability and backup for the ledger and audit trail while retaining revoked states and a reproducible policy history.",
+      "notes": "Measure completeness: customer, authenticated actor/client, grant ID/version, policy version, operation, time, result and request correlation. Minimise data in logs.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "WHAT"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Management_WHY",
+      "label": "**What misuse looks like**\nLook for repeated or unusually broad reads",
+      "x": 630,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Monitor bursts, enumeration patterns, unusual volumes and provider incidents. Suspend clients or grants and investigate from attributable decision records.",
+      "notes": "Rate limits and anomaly thresholds bound risk but cannot reliably infer intent. Establish a clear policy owner and incident escalation route.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "WHY"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Management_HOW",
+      "label": "**How customers stay in control**\nShow recent access, offer removal and help",
+      "x": 1007,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Operate the connected-agents screen, intelligible activity history and revoke/support workflow. Exercise denial, policy outage, replay and revoke races.",
+      "notes": "Show who accessed what kind of data and when, without false claims about internal agent actions.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "HOW"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Management_WHO",
+      "label": "**Who can step in?**\nReview agent providers and suspend their access",
+      "x": 1384,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Maintain ownership of provider onboarding, provider-wide suspension, incidents and customer support; review continued need for standing grants.",
+      "notes": "Removal should revoke or disable affected authorisations, not just hide a provider from a list.\n\nThreat overlay (Review or revoke): name who can investigate and suspend access. Evidence: use one permitted and one denied test event to reconstruct the decision and exercise provider suspension.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "WHO"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Management_WHERE",
+      "label": "**How to run it safely**\nReplace access keys and close old connections",
+      "x": 1761,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Rotate client keys, detect configuration drift and review provider isolation/data handling; decommission old routes and test environments.",
+      "notes": "Audit offboarding so a terminated provider cannot still exchange credentials or use undiscovered routes.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "WHERE"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Management_WHEN",
+      "label": "**What to measure**\nHow long it takes for removed access to stop",
+      "x": 2138,
+      "y": 839,
+      "width": 367,
+      "height": 104,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 367,
+        "height": 104
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fdf1e7",
+      "fontColor": "#172e45",
+      "borderColor": "#9daebf",
+      "borderWidth": 1.4,
+      "description": "Measure denial after revocation, permitted in-flight exposure, grant and token expiry, data freshness and detection lag. Show last used and expires in the customer UI.",
+      "notes": "Customer reminder and inactivity rules are product decisions. Set measurable targets and use incident evidence to refine them.\n\nThreat overlay (Review or revoke): measure time to stop new release and agree how to handle in-flight reads. Evidence: the measured cutoff is visible in incident and service reporting.",
+      "attributes": [
+        {
+          "name": "SABSA view",
+          "value": "Management"
+        },
+        {
+          "name": "Question",
+          "value": "WHEN"
+        },
+        {
+          "name": "Design status",
+          "value": "Illustrative read-only proposal"
+        }
+      ]
+    },
+    {
+      "id": "Decisions",
+      "label": "**Four decisions to make before choosing technology**",
+      "x": 0,
+      "y": 964,
+      "width": 2510,
+      "height": 55,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 2510,
+        "height": 55
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#173550",
+      "fontColor": "#ffffff",
+      "borderColor": "#173550",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Grant",
+      "label": "**1  Give only the access needed**\nStart with one task and one eligible account",
+      "x": 0,
+      "y": 1032,
+      "width": 611,
+      "height": 95,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 611,
+        "height": 95
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f1f5fa",
+      "fontColor": "#172e45",
+      "borderColor": "#9aaabe",
+      "borderWidth": 1.5,
+      "description": "An example consent receipt names the agent/client, what it can see, which account, when access ends and how to revoke. Standing access is separately explained and expires. Agree exact default lifetimes with Product and Risk."
+    },
+    {
+      "id": "Revoke",
+      "label": "**2  Decide exactly when access stops**\nCheck that permission is still active before sending data",
+      "x": 633,
+      "y": 1032,
+      "width": 611,
+      "height": 95,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 611,
+        "height": 95
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#fbf1e9",
+      "fontColor": "#172e45",
+      "borderColor": "#9d5435",
+      "borderWidth": 1.5,
+      "description": "Issuer-controlled revoke stops new compliant releases after its defined cut-off; handle in-flight requests explicitly and measure delay. Short token expiry does not deliver revocation by itself. Already disclosed data stays disclosed.",
+      "link": "https://www.rfc-editor.org/rfc/rfc7009.html#section-2.1",
+      "notes": "OAuth Token Revocation illustrates credential revocation. The issuer must separately define how it revokes the business grant, propagates this decision and addresses already disclosed data."
+    },
+    {
+      "id": "Evidence",
+      "label": "**3  Keep it visible to the customer**\nShow connected agents, last use and how to remove access",
+      "x": 1266,
+      "y": 1032,
+      "width": 611,
+      "height": 95,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 611,
+        "height": 95
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f1f5fa",
+      "fontColor": "#172e45",
+      "borderColor": "#9aaabe",
+      "borderWidth": 1.5,
+      "description": "The customer sees the connection and access history, including scope and expiry. The issuer can reconstruct who presented the credential, what grant/version and policy version applied, what was requested, when, and whether release was allowed."
+    },
+    {
+      "id": "Writes",
+      "label": "**4  Start with reads only**\nNo payments, disputes or account changes",
+      "x": 1899,
+      "y": 1032,
+      "width": 611,
+      "height": 95,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 611,
+        "height": 95
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#f1f5fa",
+      "fontColor": "#172e45",
+      "borderColor": "#9aaabe",
+      "borderWidth": 1.5,
+      "description": "Future state changes require a separate authority model and action-specific controls; do not just widen the read scope. No hidden coupling to services with write side effects."
+    },
+    {
+      "id": "Method",
+      "label": "**SABSA source: R101, Table 2**  ·  This is an example design, not a description of a real system.",
+      "x": 0,
+      "y": 1141,
+      "width": 2510,
+      "height": 47,
+      "parentId": null,
+      "shape": "rectangle",
+      "manualSize": {
+        "width": 2510,
+        "height": 47
+      },
+      "textFormat": "markdown",
+      "backgroundColor": "#eaf0f7",
+      "fontColor": "#172e45",
+      "borderColor": "#91a6bb",
+      "borderWidth": 1.5,
+      "description": "Open the official SABSA Institute architecture matrix as reproduced in the publicly accessible copy of its R101 report.",
+      "link": "https://library.select.edu.et/index.php?bid=2765&fid=2456&p=fstream-pdf#page=12"
+    }
+  ],
+  "zones": [],
+  "edges": [],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 19,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "authoredLayout": true
+  }
+}
