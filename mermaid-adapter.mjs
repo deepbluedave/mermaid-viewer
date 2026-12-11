@@ -1,7 +1,7 @@
 import {mermaidIconPacks} from './icons.mjs?v=editor-five-1';
 import {importStyles,classStyles} from './appearance.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=node-links-1';
+import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=imagined-1-node-links-1';
 let renderCount = 0;
 const shapeTypes = { square:'rectangle', rect:'rectangle', round:'rounded', rounded:'rounded', diamond:'diamond', circle:'circle', cylinder:'cylinder', stadium:'stadium',hex:'hexagon',hexagon:'hexagon',doc:'document',document:'document',cloud:'cloud',person:'person' };
 export function initializeMermaid() {
@@ -79,7 +79,7 @@ export async function importMermaid(source, { direction, layout = 'adaptive' } =
 }
 export async function layoutModel(model) {
   const manualRoutes=new Map(model.edges.filter(e=>e.waypoints).map(e=>[e.id,copy(e.waypoints)]));
-  const { toMermaid } = await import('./core.mjs?v=node-links-1');
+  const { toMermaid } = await import('./core.mjs?v=imagined-1-node-links-1');
   const source = `---\nconfig:\n  layout: ${model.settings.layout === 'hierarchical' ? 'elk.mrtree' : 'elk'}\n  themeVariables:\n    fontSize: ${diagramFontSize(model)}px\n---\n${toMermaid(model,{layout:true})}`;
   const id = `layout-${++renderCount}`;
   const { svg:markup } = await mermaid.render(id,source);

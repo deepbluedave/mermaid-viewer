@@ -14,7 +14,7 @@ import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=node-links-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';

@@ -1,6 +1,6 @@
 import {newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=node-links-1';
-import {validateModel} from './core.mjs?v=node-links-1';
+import {validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 
 export const DRAWING_FORMAT='studio-imagined';
 export const MAX_DRAWING_BYTES=524288;

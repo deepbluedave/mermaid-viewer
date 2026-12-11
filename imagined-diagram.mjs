@@ -1,4 +1,4 @@
-import {emptyModel,validateModel} from './core.mjs?v=node-links-1';
+import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';

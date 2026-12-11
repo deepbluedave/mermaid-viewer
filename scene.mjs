@@ -2,7 +2,7 @@ import {iconData,iconBody} from './icons.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
 import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
-import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=node-links-1';
+import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=authored-fold-1-node-links-1';
 import { sidePoint } from './routing.mjs?v=authored-fold-1';
 import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=parallel-label-clearance-1';
 import {sameAuthoredPath} from './authored-path.mjs';

@@ -1,4 +1,4 @@
-import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=node-links-1';
+import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 import {releaseEditedAuthoredPaths} from './routing.mjs?v=authored-fold-1';
 import {chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
