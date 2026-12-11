@@ -1,5 +1,5 @@
 // Convert the rendered diagram to PowerPoint drawing objects, not a slide-sized image.
-import {fitSlide, packPresentation, xmlEscape as esc} from './pptx-export.mjs?v=editable-1';
+import {fitSlide, packPresentation, xmlEscape as esc} from './pptx-export.mjs?v=speaker-notes-1';
 const tags='rect,circle,ellipse,line,polygon,polyline,path,text';
 const rounded=n=>Math.round(n);
 const solid=(rgb,alpha=1)=>rgb?`<a:solidFill><a:srgbClr val="${rgb}">${alpha<1?`<a:alpha val="${rounded(alpha*100000)}"/>`:''}</a:srgbClr></a:solidFill>`:'<a:noFill/>';
@@ -75,7 +75,7 @@ export function measureEditableSlide(svg){
   });
 }
 
-export function editableDiagramPptx(svg){
+export function editableDiagramPptx(svg,{speakerNotes=null}={}){
   return withSvgFrame(svg,(root,win,fit)=>{
     const scale=fit.cx/svg.width,inverse=root.getScreenCTM().inverse();
     const scene=root.querySelector('#diagram-scene');
@@ -149,6 +149,6 @@ export function editableDiagramPptx(svg){
         shapes.push(`<p:grpSp>${nv(name,'GrpSp')}<p:grpSpPr><a:xfrm>${fmtRect(r)}<a:chOff x="${r.x}" y="${r.y}"/><a:chExt cx="${r.w}" cy="${r.h}"/></a:xfrm></p:grpSpPr>${children.join('')}</p:grpSp>`);
       }
     }
-    return packPresentation(shapes.join(''));
+    return packPresentation(shapes.join(''),[],[],speakerNotes);
   });
 }

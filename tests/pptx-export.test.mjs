@@ -32,3 +32,47 @@ test('PowerPoint archive has one slide, embedded SVG and actual PNG fallback',as
  assert.equal(entries.get('ppt/media/diagram.svg').toString(),svg);
  assert.deepEqual(entries.get('ppt/media/diagram.png'),png);
 });
+
+const {collectSpeakerNotes}=await import('../pptx-notes.mjs');
+
+test('speaker notes use visual order, identity labels, export scope and safe links',()=>{
+ const noteNode=(id,label,x,y,extra={})=>({id,label,x,y,width:100,height:100,...extra});
+ const a=noteNode('a','**Node A**',0,0,{textFormat:'markdown',showDescription:true,description:'description',notes:'note',attributes:[{name:'Owner',value:'Team'}],link:'https://example.com/doc?one=1&two=2'});
+ const b=noteNode('b','Node B',70,0,{link:'javascript:void(0)'});
+ const z=noteNode('z','Hidden zone',0,40,{collapsed:true});
+ const aHidden=noteNode('hidden','Never export',0,60,{parentId:'z',notes:'secret'});
+ const model={settings:{authoredLayout:true},nodes:[aHidden,b,a],zones:[z],edges:[]};
+ const all=collectSpeakerNotes(model);
+ assert.deepEqual(all.map(x=>x.label),['Node A','Node B']);
+ assert.deepEqual(all[0],{label:'Node A',description:'description',notes:'note',attributes:[{name:'Owner',value:'Team'}],link:'https://example.com/doc?one=1&two=2'});
+ assert.equal(all[1].link,undefined);
+ assert.deepEqual(collectSpeakerNotes(model,new Set(['b','hidden'])).map(x=>x.label),['Node B']);
+ assert.deepEqual(collectSpeakerNotes(model,new Set(['hidden'])),[]);
+});
+
+test('PowerPoint notes are real OPC notes parts with escaped bullets and validated external links',async()=>{
+ const svg={text:'<svg/>',width:1,height:1},png=Uint8Array.of(137,80,78,71,0,0,0,0);
+ const url='https://example.com/source?a=1&b=2';
+ const entries=[{label:'A < B',description:'First line\nSecond line',notes:'Speaker-only',attributes:[{name:'Owner',value:'Team & ops'}],link:url},{label:'Other',attributes:[],link:url}];
+ const files=async blob=>{
+   const bytes=Buffer.from(await blob.arrayBuffer()),parts=new Map();
+   for(let i=0;bytes.readUInt32LE(i)===0x04034b50;){
+     const n=bytes.readUInt16LE(i+26),start=i+30+n+bytes.readUInt16LE(i+28),end=start+bytes.readUInt32LE(i+18);
+     parts.set(bytes.subarray(i+30,i+30+n).toString(),bytes.subarray(start,end).toString());i=end;
+   }
+   return parts;
+ };
+ const parts=await files(diagramPptx(svg,png,{speakerNotes:entries})),plain=await files(diagramPptx(svg,png));
+ assert.equal(parts.get('ppt/slides/slide1.xml'),plain.get('ppt/slides/slide1.xml'));
+ assert(![...plain.keys()].some(x=>x.includes('notesSlide')||x.includes('notesMaster')));
+ assert.match(parts.get('[Content_Types].xml'),/notesMaster\+xml.*notesSlide\+xml/);
+ assert.match(parts.get('ppt/presentation.xml'),/<p:notesMasterIdLst><p:notesMasterId r:id="rId3"/);
+ assert.match(parts.get('ppt/slides/_rels/slide1.xml.rels'),/rId4[^>]+notesSlide/);
+ const notes=parts.get('ppt/notesSlides/notesSlide1.xml');
+ assert.match(notes,/<p:ph type="body" idx="3"/);
+ assert.equal(notes.match(/<a:buChar char="•"/g).length,2);
+ for(const escaped of ['A &lt; B','First line','Second line','Speaker-only','Owner: ','Team &amp; ops','a=1&amp;b=2'])assert(notes.includes(escaped),escaped);
+ assert.equal(notes.match(/<a:hlinkClick r:id="rId3"/g).length,2);
+ assert.equal(parts.get('ppt/notesSlides/_rels/notesSlide1.xml.rels').match(/TargetMode="External"/g).length,1);
+ assert.match(parts.get('ppt/notesSlides/_rels/notesSlide1.xml.rels'),/https:\/\/example\.com\/source\?a=1&amp;b=2/);
+});

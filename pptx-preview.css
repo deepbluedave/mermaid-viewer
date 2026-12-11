@@ -20,3 +20,6 @@
 .pptx-preview footer small{color:var(--muted,#a7b5c7);flex:1}
 .pptx-preview footer button{margin-left:auto}
 @media(max-width:650px){.pptx-preview{padding:12px}.pptx-preview footer button{margin-left:0}}
+
+.pptx-preview .pptx-notes{padding:.55rem .65rem;border:1px solid #617b9f;border-radius:7px}
+.pptx-preview .pptx-notes input{margin:0 .35rem 0 0;vertical-align:middle}
