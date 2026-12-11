@@ -2,7 +2,7 @@ import {projectContentKey,describeDocument} from './document-state.mjs?v=imagine
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
 import {createGitHubImportDialog} from './github-import-ui.mjs?v=editor-five-1';
-import {validateModel} from './core.mjs?v=imagined-1';
+import {validateModel} from './core.mjs?v=authored-fold-1';
 
 const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];

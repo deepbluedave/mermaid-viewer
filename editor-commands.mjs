@@ -1,5 +1,5 @@
-import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=editor-five-1';
-import {releaseEditedAuthoredPaths} from './routing.mjs?v=imagined-1';
+import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=authored-fold-1';
+import {releaseEditedAuthoredPaths} from './routing.mjs?v=authored-fold-1';
 import {chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 const common=['label','description','notes','textFormat','fontColor'];
@@ -39,7 +39,7 @@ export function applyOperations(original,operations){
    if(op.action==='container')setNodeContainer(model,n.id,op.enabled);else{if(!model.zones.includes(n)&&!n.container)throw new Error('Only containers can collapse.');n.collapsed=op.enabled;}affected.push(n.id);
   }else throw new Error(`Unsupported edit action: ${op.action}.`);
  }
- if(operations.every(op=>op.action==='update'&&Object.keys(op.properties).every(key=>key==='attributes')))return{model:validateModel(model),affected:[...new Set(affected)]};
+ if(operations.every(op=>op.action==='collapse'||op.action==='update'&&Object.keys(op.properties).every(key=>key==='attributes')))return{model:validateModel(model),affected:[...new Set(affected)]};
  pruneAttachmentOrders(model);releaseEditedAuthoredPaths(original,model);validateModel(model);ensureNodeSpacing(model,{preferredIds:new Set(affected)});expandZones(model);releaseEditedAuthoredPaths(original,model);
  return{model:validateModel(model),affected:[...new Set(affected)]};
 }

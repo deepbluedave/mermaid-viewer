@@ -1,5 +1,5 @@
-import {emptyModel,validateModel} from './core.mjs?v=imagined-1';
-import {usableAuthoredPath} from './routing.mjs?v=imagined-1';
+import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1';
+import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';
 
 const shapeNames=['rectangle','rounded','diamond','circle','cylinder','stadium','hexagon','document','cloud','person','icon'];

@@ -1,7 +1,7 @@
 import {iconFrame,cloudIntersection} from './node-shapes.mjs?v=editor-five-1';
-import {presentationModel} from './presentation.mjs?v=editor-five-1';
+import {presentationModel} from './presentation.mjs?v=authored-fold-1';
 // Libavoid routes ordinary edges. Explicitly authored paths bypass route finding.
-import { items } from './core.mjs?v=imagined-1';
+import { items } from './core.mjs?v=authored-fold-1';
 import {waypointConflicts} from './waypoints.mjs?v=editor-five-1';
 import {findJoinRepairs,acceptJoinRepair,sameRoute} from './route-joins.mjs?v=editor-five-1';
 import {attachmentGroups,attachmentCandidates,acceptAttachmentSwap} from './attachments.mjs?v=editor-five-1';
@@ -97,7 +97,9 @@ export class DiagramRouter {
   constructor(avoid) { this.avoid=avoid; this.router=null; this.routes=new Map();this.groups=new Map();this.orders=new Map();this.cacheKey=null;this.terminalArrivals=new Set(); }
   dispose() { if(this.router) this.router.delete(); this.router=null;this.cacheKey=null; }
   route(model,{freezeOrder=false,optimize=true}={}) {
-    model=presentationModel(model);
+    // A fold in an authored layout affects visibility only. Even ordinary
+    // connectors added later route against the same full set of obstacles.
+    if(!model.settings?.authoredLayout)model=presentationModel(model);
     const geometry=JSON.stringify({nodes:[...model.nodes,...model.zones].map(n=>[n.id,n.x,n.y,n.width,n.height,n.shape,n.container,n.iconForm,n.iconPosition,n.iconSize,n._collapsedProxy,n.attachmentOrder]),edges:model.edges.map(e=>[e.id,e.source,e.target,e.routing,e.sourceSide,e.targetSide,e.waypoints,e.authoredPath,e._projected]),freezeOrder,optimize});
     if(geometry===this.cacheKey)return this.routes;
     const objects=new Map(items(model).map(n=>[n.id,n])),authored=new Map();

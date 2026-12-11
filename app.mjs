@@ -7,24 +7,24 @@ import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=imagined-1';
+import {registerWebMCP} from './webmcp.mjs?v=authored-fold-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
-import {presentationModel} from './presentation.mjs?v=editor-five-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=imagined-1';
+import {presentationModel} from './presentation.mjs?v=authored-fold-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=imagined-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
-import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=imagined-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=imagined-1';
+import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=authored-fold-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=imagined-1';
+import {createProjectFiles} from './file-ui.mjs?v=authored-fold-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -300,7 +300,7 @@ function executeControl(command,target,value){
   if(reviewWorkspace&&!reviewCommands.has(command))return;
   const id=target.id,ids=new Set(target.ids||[]),n=object(model,id);
   switch(command){
-    case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
+    case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false,expandContainers:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
     case 'compare-diagram':if(!busy&&!gesture&&!presentDialog.open&&!findDialog.isOpen()&&!files.dialogOpen()&&prepareFileAction())compareDialog.open(target.invoker);break;
     case 'find-diagram':openFind(target.invoker||$('btn-view-menu'));break;
@@ -566,7 +566,7 @@ function renderAttachmentOrder(edge,end){
   const reset=document.createElement('button');reset.id=`btn-reset-${end}-attachment-order`;reset.textContent='Reset side order';reset.disabled=!group.manual;reset.addEventListener('click',()=>executeControl('reset-side-order',{id:edge.id,ids:[edge.id],end}));
   panel.append(row,reset);propertyHost.append(panel);
 }
-function selectAndReveal(id,extend=false){const endpoints=model.edges.includes(object(model,id))?[object(model,id).source,object(model,id).target]:[id],ancestors=new Set();for(const endpoint of endpoints){let parent=object(model,endpoint)?.parentId;while(parent){ancestors.add(parent);parent=object(model,parent)?.parentId;}}if(reviewWorkspace){const hiddenBy=[...ancestors].filter(parent=>object(model,parent).collapsed);if(hiddenBy.length){id=hiddenBy.reduce((outer,parent)=>depth(model,object(model,parent))<depth(model,object(model,outer))?parent:outer);status('Result is inside a collapsed container. Return to Edit to expand it.');}viewport.focus({preventScroll:true});}else if([...ancestors].some(id=>object(model,id).collapsed))mutate('Ancestors expanded.',()=>{for(const ancestor of ancestors)object(model,ancestor).collapsed=false;},{spacing:false});select(id,extend);const n=object(model,id);if(!n)return;const bounds=model.edges.includes(n)?routes.get(id):[{x:n.x,y:n.y},{x:n.x+n.width,y:n.y+n.height}];if(!bounds?.length)return;const x=(Math.min(...bounds.map(p=>p.x))+Math.max(...bounds.map(p=>p.x)))/2,y=(Math.min(...bounds.map(p=>p.y))+Math.max(...bounds.map(p=>p.y)))/2,v=model.settings.view;const sx=x*v.scale+v.x,sy=y*v.scale+v.y;if(sx<40||sx>viewport.clientWidth-40||sy<40||sy>viewport.clientHeight-40){v.x=viewport.clientWidth/2-x*v.scale;v.y=viewport.clientHeight/2-y*v.scale;updateView();}}
+function selectAndReveal(id,extend=false){const endpoints=model.edges.includes(object(model,id))?[object(model,id).source,object(model,id).target]:[id],ancestors=new Set();for(const endpoint of endpoints){let parent=object(model,endpoint)?.parentId;while(parent){ancestors.add(parent);parent=object(model,parent)?.parentId;}}if(reviewWorkspace){const hiddenBy=[...ancestors].filter(parent=>object(model,parent).collapsed);if(hiddenBy.length){id=hiddenBy.reduce((outer,parent)=>depth(model,object(model,parent))<depth(model,object(model,outer))?parent:outer);status('Result is inside a collapsed container. Return to Edit to expand it.');}viewport.focus({preventScroll:true});}else if([...ancestors].some(id=>object(model,id).collapsed))mutate('Ancestors expanded.',()=>{for(const ancestor of ancestors)object(model,ancestor).collapsed=false;},{spacing:false,expandContainers:false});select(id,extend);const n=object(model,id);if(!n)return;const bounds=model.edges.includes(n)?routes.get(id):[{x:n.x,y:n.y},{x:n.x+n.width,y:n.y+n.height}];if(!bounds?.length)return;const x=(Math.min(...bounds.map(p=>p.x))+Math.max(...bounds.map(p=>p.x)))/2,y=(Math.min(...bounds.map(p=>p.y))+Math.max(...bounds.map(p=>p.y)))/2,v=model.settings.view;const sx=x*v.scale+v.x,sy=y*v.scale+v.y;if(sx<40||sx>viewport.clientWidth-40||sy<40||sy>viewport.clientHeight-40){v.x=viewport.clientWidth/2-x*v.scale;v.y=viewport.clientHeight/2-y*v.scale;updateView();}}
 function renderHierarchy(){
   if(panelsSuspended){hierarchyNeedsRefresh=true;return;}hierarchyNeedsRefresh=false;
   const host=$('hierarchy-tree');host.replaceChildren();

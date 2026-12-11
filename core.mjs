@@ -1,6 +1,6 @@
 import {validateAuthoredPath} from './authored-path.mjs';
 import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
-import {presentationModel} from './presentation.mjs?v=editor-five-1';
+import {presentationModel} from './presentation.mjs?v=authored-fold-1';
 import {clearanceTranslation,NODE_GAP,containingZone} from './geometry.mjs?v=editor-five-1';
 import {translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';

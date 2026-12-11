@@ -16,6 +16,8 @@ Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN
 
 An agent can call `llm_imagined_diagram_guide` for the format and two worked layouts. After `get_diagram`, it can call `submit_llm_imagined_diagram` with its own complete geometry: box positions and dimensions, zones and complete orthogonal connector paths. No app-hosted AI, user-facing Generate button, auto-layout, or route solver makes those decisions. Submission validates the data and opens an unsaved, editable tab; it never replaces or saves the current tab. The agent can then use SVG export or route readability checks to review its drawing.
 
+In agent-authored layouts, collapsing a container hides its contents without resizing its outline or changing any visible route. Connections to hidden children reappear unchanged when expanded. Ordinary diagrams keep their compact collapse view.
+
 Exact connector paths are preserved in the Studio JSON project. Portable Mermaid conveys topology, not exact paths. Changing an attachment, explicitly resetting a route, or moving an endpoint so its exact route no longer attaches returns that connector to normal routing. Auto-layout replaces the authored routing. Copy/paste and Insert step also use normal routing for the new connections.
 
 ## Reviewing architecture changes

@@ -1,9 +1,9 @@
 import {iconData,iconBody} from './icons.mjs?v=editor-five-1';
-import {presentationModel} from './presentation.mjs?v=editor-five-1';
+import {presentationModel} from './presentation.mjs?v=authored-fold-1';
 import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
-import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=imagined-1';
-import { sidePoint } from './routing.mjs?v=imagined-1';
+import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=authored-fold-1';
+import { sidePoint } from './routing.mjs?v=authored-fold-1';
 import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=parallel-label-clearance-1';
 import {sameAuthoredPath} from './authored-path.mjs';
 import { bridgedPaths } from './bridges.mjs?v=editor-five-1';
@@ -13,6 +13,7 @@ const ns='http://www.w3.org/2000/svg';
 export const svgElement=(tag,attributes={},text=null)=>{const element=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))if(value!==null&&value!==undefined)element.setAttribute(key,String(value));if(text!==null)element.textContent=text;return element;};
 export const sceneStyle=`.diagram-zone>rect{fill:#eef2f6;fill-opacity:.8;stroke:var(--zone-border,#94a3b8);stroke-width:1;stroke-dasharray:3 3}.diagram-zone>.zone-header{fill:#e2e8f0;fill-opacity:.7;stroke:none}.zone-title>.zone-label-backing{fill:#e2e8f0;fill-opacity:.72;stroke:none}.zone-label{fill:#475569;font:12px system-ui,sans-serif}.diagram-node>.node-shape{fill:#fff;stroke:var(--diagram-ink,#64748b);stroke-width:1.3}.diagram-node text{fill:#1e293b;font:13px system-ui,sans-serif}.edge-line{fill:none;stroke:var(--diagram-ink,#64748b);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.edge-label rect{fill:var(--label-fill,#fff);stroke:var(--label-border,#e2e8f0);stroke-width:.7}.edge-label text{fill:var(--label-text,#475569);font:11px system-ui,sans-serif}.node-container-title text{font-family:system-ui,sans-serif}`;
 export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix='',exportIds=null}={}) {
+  const fixedLayout=model.settings?.authoredLayout?model:null;
   model=presentationModel(model);
   if(exportIds){
     const include=x=>exportIds.has(x.id);
@@ -24,7 +25,7 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
   const scene=svgElement('g',{id:idPrefix+'diagram-scene','data-theme':theme.id,style:`--diagram-ink:${theme.ink};--zone-border:${theme.zoneBorder};--label-border:${theme.labelBorder};--label-fill:${theme.node};--label-text:${theme.zoneText}`});
   const defs=svgElement('defs');const marker=svgElement('marker',{id:idPrefix+'arrowhead',viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});marker.append(svgElement('path',{d:'M0,0 L10,5 L0,10 Z',fill:theme.ink}));defs.append(marker);scene.append(defs);
   const zoneLayer=svgElement('g'),edgeLayer=svgElement('g'),labelLayer=svgElement('g'),zoneTitleLayer=svgElement('g',{class:'zone-titles'}),nodeLayer=svgElement('g'),manualLabelLayer=svgElement('g',{class:'manual-labels'}),controlLayer=svgElement('g',{class:'editor-only'});scene.append(zoneLayer,edgeLayer,labelLayer,zoneTitleLayer,nodeLayer,manualLabelLayer);if(controls)scene.append(controlLayer);
-  const edgeLabels=layoutEdgeLabels(model,routes),bridges=bridgedPaths(model.edges,routes);
+  const edgeLabels=layoutEdgeLabels(fixedLayout||model,routes),bridges=bridgedPaths((fixedLayout||model).edges,routes);
   for(const z of [...model.zones].sort((a,b)=>depth(model,a)-depth(model,b))) {
     const colors=objectColors(model,z);
     const group=svgElement('g',{class:`diagram-zone${selection.has(z.id)?' selected':''}${connectSource===z.id?' connect-source':''}${connectTarget===z.id?' connect-target':''}${dropTarget===z.id?' drop-target':''}`,'data-object-id':z.id,'data-kind':'zone',tabindex:controls?0:null,role:controls?'graphics-symbol':null,'aria-label':`Zone: ${identityText(z)}`});

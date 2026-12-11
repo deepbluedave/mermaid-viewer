@@ -1,13 +1,13 @@
-import {imaginedDiagramSchema,imaginedTitleSchema,imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=imagined-1';
+import {imaginedDiagramSchema,imaginedTitleSchema,imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=authored-fold-1';
 import {compareDiagrams, readCompareProject} from './compare-model.mjs?v=imagined-1';
 import {designPurposes,designCategories,exploreDesigns} from './design-examples.mjs?v=gallery-business-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {findInDiagram} from './diagram-find.mjs?v=editor-five-1';
 import {describeGitHubResult,readGitHubDiagram} from './github-import.mjs?v=editor-five-1';
 import {shapes} from './node-shapes.mjs?v=editor-five-1';
-import {copy,toMermaid} from './core.mjs?v=imagined-1';
+import {copy,toMermaid} from './core.mjs?v=authored-fold-1';
 import {iconPacks} from './icons.mjs?v=editor-five-1';
-import {applyOperations} from './editor-commands.mjs?v=imagined-1';
+import {applyOperations} from './editor-commands.mjs?v=authored-fold-1';
 import {traceFlow} from './trace-flow.mjs?v=architecture-review-1';
 const string={type:'string'},number={type:'number'},boolean={type:'boolean'},ids={type:'array',items:string,minItems:1,maxItems:500},properties={type:'object',additionalProperties:true};
 const operation=(action,fields,required=[])=>({type:'object',additionalProperties:false,properties:{action:{const:action},...fields},required:['action',...required]});
