@@ -81,3 +81,24 @@ test('standalone schema agrees with runtime, requiring points and not allowing b
  assert.ok(edge.required.includes('points'));
  assert.ok(!Object.hasOwn(edge.properties,'bends'));
 });
+
+test('every browser example has an identical standalone layout in the Markdown guide',async()=>{
+ const {agentExample}=await import('../agent-examples.mjs');
+ const html=await readFile(new URL('../agent.html',import.meta.url),'utf8');
+ const md=await readFile(new URL('../agent.md',import.meta.url),'utf8');
+ const ids=[...html.match(/<select id="agent-example">([\s\S]*?)<\/select>/)[1].matchAll(/<option value="([^"]+)"/g)].map(m=>m[1]);
+ assert.ok(ids.length>=5);
+ for(const id of ids){
+   const path='diagrams/examples/agent-'+id+'.imagined.json';
+   assert.ok(md.includes('https://deepbluedave.github.io/mermaid-viewer/'+path));
+   const file=JSON.parse(await readFile(new URL('../'+path,import.meta.url),'utf8'));
+   assert.deepEqual(file,expandImagineShortcuts(agentExample(id)));
+   assert.ok(file.diagram.connections.every(e=>e.points.length>=2&&!Object.hasOwn(e,'bends')));
+   assert.equal(openDrawingEnvelope(file).model.edges.length,file.diagram.connections.length);
+ }
+ for(const name of ['aws-multi-az','kanban-invoice-exceptions']){
+   const path='diagrams/examples/'+name+'.mermaid-project.json';
+   assert.ok(md.includes('https://deepbluedave.github.io/mermaid-viewer/'+path));
+   assert.ok(JSON.parse(await readFile(new URL('../'+path,import.meta.url),'utf8')).nodes.length>3);
+ }
+});

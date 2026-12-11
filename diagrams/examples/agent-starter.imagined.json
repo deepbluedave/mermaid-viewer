@@ -1,0 +1,17 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Agent reviews a document",
+  "diagram": {
+    "zones": [
+      {"id":"Ops","label":"Operations","x":0,"y":0,"width":520,"height":220}
+    ],
+    "nodes": [
+      {"id":"Request","label":"Review agent","x":40,"y":86,"width":150,"height":108,"parentId":"Ops","shape":"icon","icon":"studio:agent","iconPosition":"bottom","description":"Checks the supplied request before handing it to a reviewer.","attributes":[{"name":"Access","value":"Read only"}]},
+      {"id":"Review","label":"Case document","x":315,"y":86,"width":150,"height":108,"parentId":"Ops","shape":"icon","icon":"lucide:file-text","iconPosition":"bottom","notes":"Illustrative document; verify the data classification for your deployment."}
+    ],
+    "connections": [
+      {"id":"Send","source":"Request","target":"Review","sourceSide":"east","targetSide":"west","points":[{"x":139,"y":118},{"x":366,"y":118}]}
+    ]
+  }
+}

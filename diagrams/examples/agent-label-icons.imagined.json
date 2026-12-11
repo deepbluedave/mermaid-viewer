@@ -1,0 +1,15 @@
+{
+  "format": "studio-imagined",
+  "version": 1,
+  "title": "Repository review",
+  "diagram": {
+    "zones": [],
+    "nodes": [
+      {"id":"Repo","label":"GitHub repository","shape":"rounded","x":40,"y":60,"width":190,"height":60,"labelIcon":"logos:github-icon"},
+      {"id":"Agent","label":"Review agent","shape":"rounded","x":360,"y":60,"width":190,"height":60,"labelIcon":"studio:agent"}
+    ],
+    "connections": [
+      {"id":"Review","source":"Repo","target":"Agent","sourceSide":"east","targetSide":"west","label":"Proposed change","points":[{"x":230,"y":90},{"x":360,"y":90}]}
+    ]
+  }
+}
