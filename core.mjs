@@ -408,6 +408,7 @@ export function validateModel(input) {
   }
   if (!directions.includes(model.settings?.direction) || !['adaptive','hierarchical'].includes(model.settings.layout) || typeof model.settings.grid !== 'boolean') throw new Error('Invalid layout settings.');
   if(model.settings.fontSize!==undefined&&(!Number.isInteger(model.settings.fontSize)||model.settings.fontSize<10||model.settings.fontSize>48))throw new Error('Choose a diagram font size between 10 and 48.');
+  if(model.settings.manualPlacement!==undefined&&typeof model.settings.manualPlacement!=='boolean')throw new Error('Invalid manual placement setting.');
   if(model.settings.authoredLayout!==undefined&&typeof model.settings.authoredLayout!=='boolean')throw new Error('Invalid authored layout setting.');
   if(model.settings.guides!==undefined&&typeof model.settings.guides!=='boolean')throw new Error('Invalid alignment guide setting.');
   if(model.settings.theme!==undefined&&!themes.some(t=>t.id===model.settings.theme))throw new Error('Choose a supported diagram theme.');
