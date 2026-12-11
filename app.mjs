@@ -4,7 +4,7 @@ import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawin
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
-import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
+import {createPptxPreview} from './pptx-preview.mjs?v=speaker-notes-1';
 import {createCompareDialog} from './compare-ui.mjs?v=imagined-1-collapse-option-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
@@ -26,7 +26,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=html-review-1'
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=html-review-1';
+import {createEditingControls} from './controls.mjs?v=speaker-notes-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=batch-open-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
@@ -882,7 +882,7 @@ const pptxPreview=createPptxPreview({
     await ensureIconPacks(modelIconReferences(exported));
     return exportSvg(exported,routes,ids);
   },
-  generate:async svg=>(await import('./pptx-shapes.mjs?v=slide-preview-1')).editableDiagramPptx(svg),
+  generate:(svg,{format,title,speakerNotes})=>makePowerPoint(svg,{format,title,speakerNotes}),
   download,report:status,
 });
 function openPptxPreview(){
@@ -930,16 +930,22 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
     download(await exportDiagramPdf(svg.text,{links,title}),title+'.pdf');
     status('PDF exported on one fitted page with clickable node links.');return;
   }
-  if(type==='pptx-editable'){
-    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=slide-preview-1');
-    download(editableDiagramPptx(svg),powerPointTitle()+'-editable.pptx');
-    status('PowerPoint exported as editable shapes.');return;
+  if(type==='pptx-editable'||type==='pptx'){
+    const format=type==='pptx-editable'?'editable':'picture';
+    download(await makePowerPoint(svg,{format,title}),title+(format==='editable'?'-editable':'')+'.pptx');
+    status(format==='editable'?'PowerPoint exported as editable shapes.':'PowerPoint exported as one widescreen slide.');return;
   }
   if(type==='svg'){download(blob,'diagram.svg');status('SVG exported with the current arrangement.');return;}
+  const raster=await rasterizeDiagram(svg,type==='jpeg');
+  if(type==='jpeg'){download(raster,title+'.jpg');status('High-quality JPEG exported with the current arrangement.');return;}
+  download(raster,'diagram.png');status('PNG exported with the current arrangement.');
+}catch(e){error(e)}}
+async function rasterizeDiagram(svg,jpeg=false){
+  const blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   const url=URL.createObjectURL(blob);
   try{
     const image=new Image();image.src=url;await image.decode();
-    const output=document.createElement('canvas'),jpeg=type==='jpeg';
+    const output=document.createElement('canvas');
     // Render small diagrams at 3× for clean text. Bound the longest side and
     // total pixel count for large canvases, without changing their proportions.
     const factor=jpeg?Math.min(3,8192/Math.max(svg.width,svg.height),Math.sqrt(24000000/(svg.width*svg.height))):Math.min(2,16000/Math.max(svg.width,svg.height));
@@ -951,20 +957,22 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
     const mime=jpeg?'image/jpeg':'image/png';
     const raster=await new Promise(resolve=>output.toBlob(resolve,mime,jpeg ? 0.96 : undefined));
     if(!raster||raster.type!==mime)throw new Error((jpeg?'JPEG':'PNG')+' generation failed.');
-    if(jpeg){download(raster,title+'.jpg');status('High-quality JPEG exported with the current arrangement.');return;}
-
-  if(type==='pptx'){
-    const {diagramPptx}=await import('./pptx-export.mjs?v=editable-1');
-    const title=powerPointTitle();
-    // Set a font explicitly for Office SVG renderers that do not resolve system-ui.
-    const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
-    for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}
-    const vector={...svg,text:new XMLSerializer().serializeToString(tree)};
-    download(diagramPptx(vector,new Uint8Array(await raster.arrayBuffer()),{name:title}),title+'.pptx');
-    status('PowerPoint exported as one widescreen slide.');return;
+    return raster;
+  }finally{URL.revokeObjectURL(url);}
+}
+async function makePowerPoint(svg,{format,title,speakerNotes=null}){
+  if(format==='editable'){
+    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=speaker-notes-1');
+    return editableDiagramPptx(svg,{speakerNotes});
   }
-  download(raster,'diagram.png');status('PNG exported with the current arrangement.');}finally{URL.revokeObjectURL(url);}
-}catch(e){error(e)}}
+  const {diagramPptx}=await import('./pptx-export.mjs?v=speaker-notes-1');
+  const raster=await rasterizeDiagram(svg);
+  // Set a font explicitly for Office SVG renderers that do not resolve system-ui.
+  const tree=new DOMParser().parseFromString(svg.text,'image/svg+xml');
+  for(const label of tree.querySelectorAll('text')){label.setAttribute('font-family','Arial');label.style.fontFamily='Arial, sans-serif';}
+  const vector={...svg,text:new XMLSerializer().serializeToString(tree)};
+  return diagramPptx(vector,new Uint8Array(await raster.arrayBuffer()),{name:title,speakerNotes});
+}
 editor.addEventListener('input',()=>{sourceDirty=true;syncSource();status('Source draft edited. Apply it when ready.');files.changed();});
 $('btn-apply').addEventListener('click',applySource);$('btn-discard').addEventListener('click',()=>{syncSource(true);files.changed();status('Source draft discarded.');});
 $('btn-new').addEventListener('click',()=>files.newDiagram());$('btn-open').addEventListener('click',()=>files.open());$('btn-save').addEventListener('click',saveProject);$('btn-export').addEventListener('click',exportDiagram);

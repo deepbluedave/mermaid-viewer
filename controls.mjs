@@ -205,7 +205,7 @@ export function createEditingControls(api) {
       row('route-audit','Check route readability','Review','connector warnings border inspect zone issues',{safe:true}),
       row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
       row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
-      row('preview-pptx','Preview PowerPoint slide','Export','pptx slide legibility preflight selection traced flow editable shapes',{safe:true}),
+      row('preview-pptx','Preview PowerPoint slide','Export','pptx slide legibility preflight selection traced flow editable shapes speaker notes node details metadata source links',{safe:true}),
       row('export-pptx-editable','Export editable PowerPoint','Export','pptx slide native shapes office',{safe:true}),
       row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
       row('export-drawio','Export editable draw.io','Export','diagrams.net drawio editable shapes connectors',{safe:true}),

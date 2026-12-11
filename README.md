@@ -143,6 +143,7 @@ Both PowerPoint entries under **File → Export** fit the diagram on one 16:9 sl
 
 - **PowerPoint – editable shapes** exports native shapes, grouped node parts, text boxes and editable freeform connection paths. Edit the labels and colors in PowerPoint. Paths are not attached to the nodes for automatic rerouting; complex curves and icons may be simplified.
 - **PowerPoint – exact picture** embeds one vector picture with a PNG fallback. Choose this to preserve the exact appearance.
+- **Preview PowerPoint slide…** supports both formats and can include optional **speaker notes**. Check **Include node details in speaker notes** to add the visible nodes’ descriptions, notes, attributes, and source links. The notes follow the chosen export scope and exclude folded descendants. Quick exports stay visual-only. Check the notes before sharing: they may contain details that are not printed on the slide.
 
 ## Example designs for people and agents
 

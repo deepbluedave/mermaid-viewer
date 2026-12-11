@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="drawing-skill.css?v=imagine-icons-1">
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
   <link rel="stylesheet" href="studio.css?v=node-links-1">
-  <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
+  <link rel="stylesheet" href="pptx-preview.css?v=speaker-notes-1">
 </head>
 <body>
   <header class="topbar">
@@ -136,7 +136,8 @@
       <option value="all">Entire diagram</option>
       <option value="selection">Selection</option>
       <option value="trace">Traced flow</option>
-    </select><small>One widescreen slide · 13⅓ × 7½ in</small></div>
+    </select><label for="pptx-format">Format</label><select id="pptx-format"><option value="editable">Editable shapes</option><option value="picture">Exact picture</option></select><small>One widescreen slide · 13⅓ × 7½ in</small></div>
+    <div class="pptx-controls pptx-notes"><label><input type="checkbox" id="pptx-include-notes" aria-describedby="pptx-note-count"> Include node details in speaker notes</label><small id="pptx-note-count"></small></div>
     <div id="pptx-slide" class="pptx-slide"><img alt="Diagram placement on the widescreen slide" hidden></div>
     <p id="pptx-stats"></p><p id="pptx-legibility" role="status"></p>
     <footer><small>Preview shows the fit and artwork. Text sizes are measured from the editable export; Office rendering can differ.</small><button id="pptx-save" type="button" disabled>Download editable PowerPoint</button></footer>
@@ -285,6 +286,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=batch-open-1"></script>
+  <script type="module" src="./app.mjs?v=speaker-notes-1"></script>
 </body>
 </html>

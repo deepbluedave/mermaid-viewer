@@ -1,6 +1,8 @@
-import {measureEditableSlide} from './pptx-shapes.mjs?v=slide-preview-1';
-import {fitSlide} from './pptx-export.mjs?v=editable-1';
+import {measureEditableSlide} from './pptx-shapes.mjs?v=speaker-notes-1';
+import {fitSlide} from './pptx-export.mjs?v=speaker-notes-1';
 import {traceVisibleObjects} from './trace-flow.mjs?v=editor-five-1';
+
+import {collectSpeakerNotes} from './pptx-notes.mjs';
 
 const slideWidth=12192000,slideHeight=6858000,recommendedPt=18;
 export function scopedExportIds(model, scope, selected, trace) {
@@ -24,13 +26,19 @@ export function scopedExportIds(model, scope, selected, trace) {
 export function createPptxPreview({dialog,read,renderDiagram,generate,download,report}) {
   const choose=dialog.querySelector('#pptx-scope'), slide=dialog.querySelector('#pptx-slide'),
     img=slide.querySelector('img'), metric=dialog.querySelector('#pptx-legibility'), downloadButton=dialog.querySelector('#pptx-save'),
-    stats=dialog.querySelector('#pptx-stats');
+    stats=dialog.querySelector('#pptx-stats'),format=dialog.querySelector('#pptx-format'),
+    includeNotes=dialog.querySelector('#pptx-include-notes'),notesCount=dialog.querySelector('#pptx-note-count');
   let snapshot=null,current=null,url=null,version=0,initialFocus=null;
   function clearUrl(){img.removeAttribute('src');img.hidden=true;if(url)URL.revokeObjectURL(url);url=null;}
   function message(text,state=''){metric.textContent=text;metric.dataset.state=state;}
+  function updateControls(){
+    downloadButton.textContent=format.value==='editable'?'Download editable PowerPoint':'Download PowerPoint picture';
+    includeNotes.disabled=!current?.notes.length;
+    notesCount.textContent=current?.notes.length?`${current.notes.length} visible ${current.notes.length===1?'node':'nodes'}; notes may include details not shown on the slide.`:'No visible nodes in this scope.';
+  }
   async function update(){
     const token=++version,scope=choose.value;
-    clearUrl();current=null;downloadButton.disabled=true;stats.textContent='';
+    clearUrl();current=null;downloadButton.disabled=true;stats.textContent='';updateControls();
     message('Preparing the slide preview…');
     try{
       const ids=scopedExportIds(snapshot.model,scope,snapshot.selected,snapshot.trace);
@@ -49,22 +57,23 @@ export function createPptxPreview({dialog,read,renderDiagram,generate,download,r
       }
       else if(labelCount)message(`All label text is at least ${recommendedPt} pt in the exported file. Check legibility at the distance people will view it.`,'good');
       else message('This scope exports graphics without text.');
-      current={svg,scope};downloadButton.disabled=false;
+      current={svg,scope,notes:collectSpeakerNotes(snapshot.model,ids)};updateControls();downloadButton.disabled=false;
     }catch(e){if(token===version)message(e.message||'Could not prepare the preview.','warning');}
   }
   choose.addEventListener('change',update);
+  format.addEventListener('change',updateControls);
   dialog.querySelector('#pptx-close').addEventListener('click',()=>dialog.close());
   dialog.addEventListener('close',()=>{if(dialog.open)return;++version;clearUrl();snapshot=null;current=null;initialFocus?.focus?.();});
   downloadButton.addEventListener('click',async()=>{
     if(!current||!snapshot)return;
-    const job=current,doc=snapshot,generation=version;
+    const job=current,doc=snapshot,generation=version,kind=format.value,speakerNotes=includeNotes.checked&&job.notes.length?job.notes:null;
     downloadButton.disabled=true;
     try{
-      const file=await generate(job.svg);
+      const file=await generate(job.svg,{format:kind,title:doc.title,speakerNotes});
       if(version!==generation||!dialog.open)return;
       const suffix=job.scope==='all'?'':job.scope==='trace'?'-trace':'-selection';
-      download(file,`${doc.title}${suffix}-editable.pptx`);
-      report('PowerPoint exported as editable shapes.');dialog.close();
+      download(file,`${doc.title}${suffix}${kind==='editable'?'-editable':''}${speakerNotes?'-with-notes':''}.pptx`);
+      report(speakerNotes?'PowerPoint exported with speaker notes.':kind==='editable'?'PowerPoint exported as editable shapes.':'PowerPoint exported as one widescreen slide.');dialog.close();
     }catch(e){if(version===generation){message(e.message||'Could not export the slide.','warning');downloadButton.disabled=false;}}
   });
   return {open(invoker){
@@ -72,7 +81,7 @@ export function createPptxPreview({dialog,read,renderDiagram,generate,download,r
     snapshot=read();initialFocus=invoker?.isConnected?invoker:null;
     choose.querySelector('[value="selection"]').disabled=!snapshot.selected.size;
     choose.querySelector('[value="trace"]').disabled=!snapshot.trace?.found;
-    choose.value='all';
+    choose.value='all';format.value='editable';includeNotes.checked=false;
     dialog.showModal();choose.focus();update();
   },isOpen:()=>dialog.open};
 }
