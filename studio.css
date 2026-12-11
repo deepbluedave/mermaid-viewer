@@ -558,3 +558,7 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 .diagram-tab-open svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;vertical-align:middle}
 .diagram-tabs button:focus-visible{outline-offset:-2px}
 @media(max-width:850px){.source-panel{top:154px}.diagram-tabs{padding-left:8px;padding-right:8px}}
+.node-link{cursor:pointer;outline:none;pointer-events:auto}
+.node-link rect{fill:#e0f2fe;stroke:#0369a1;stroke-width:1.4}
+.node-link path{fill:none;stroke:#075985;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.node-link:hover rect,.node-link:focus-visible rect{fill:#bae6fd;stroke:#075985;stroke-width:2.25}

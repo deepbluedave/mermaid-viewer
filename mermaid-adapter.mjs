@@ -1,7 +1,7 @@
 import {mermaidIconPacks} from './icons.mjs?v=editor-five-1';
 import {importStyles,classStyles} from './appearance.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=imagined-1';
+import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=node-links-1';
 let renderCount = 0;
 const shapeTypes = { square:'rectangle', rect:'rectangle', round:'rounded', rounded:'rounded', diamond:'diamond', circle:'circle', cylinder:'cylinder', stadium:'stadium',hex:'hexagon',hexagon:'hexagon',doc:'document',document:'document',cloud:'cloud',person:'person' };
 export function initializeMermaid() {
@@ -79,7 +79,7 @@ export async function importMermaid(source, { direction, layout = 'adaptive' } =
 }
 export async function layoutModel(model) {
   const manualRoutes=new Map(model.edges.filter(e=>e.waypoints).map(e=>[e.id,copy(e.waypoints)]));
-  const { toMermaid } = await import('./core.mjs?v=imagined-1');
+  const { toMermaid } = await import('./core.mjs?v=node-links-1');
   const source = `---\nconfig:\n  layout: ${model.settings.layout === 'hierarchical' ? 'elk.mrtree' : 'elk'}\n  themeVariables:\n    fontSize: ${diagramFontSize(model)}px\n---\n${toMermaid(model,{layout:true})}`;
   const id = `layout-${++renderCount}`;
   const { svg:markup } = await mermaid.render(id,source);
@@ -109,7 +109,7 @@ export function mergeSource(previous, incoming) {
   for (const n of [...incoming.nodes,...incoming.zones]) {
     const old = [...previous.nodes,...previous.zones].find(o=>o.id===n.id);
     if (old) {
-      n.description??=old.description||'';n.notes=old.notes||'';if(incoming.nodes.includes(n)&&old.attributes)n.attributes=copy(old.attributes);
+      n.description??=old.description||'';n.notes=old.notes||'';if(incoming.nodes.includes(n)){if(old.attributes)n.attributes=copy(old.attributes);if(old.link)n.link=old.link;}
       for(const key of ['backgroundColor','fontColor','borderColor','borderWidth','borderStyle','manualSize','attachmentOrder','showDescription','collapsed'])if(n[key]===undefined&&old[key]!==undefined&&(key!=='collapsed'||n.container||incoming.zones.includes(n)))n[key]=copy(old[key]);
       if(incoming.zones.includes(n)&&previous.zones.includes(old)&&old.padding!==undefined)n.padding=copy(old.padding);
       if(n.container&&old.containerSize)n.containerSize=copy(old.containerSize);

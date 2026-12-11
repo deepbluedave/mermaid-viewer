@@ -12,7 +12,7 @@ const stable=value=>JSON.stringify(canonical(value));
 const groups={
  content:['label','parentId','container'],
  flow:['source','target','direction'],
- metadata:['description','notes','attributes'],
+ metadata:['description','notes','attributes','link'],
  appearance:['shape','icon','iconForm','iconPosition','iconSize','backgroundColor','fontColor','borderColor','borderStyle','borderWidth','color','labelBackgroundColor','style','textFormat','showDescription','collapsed','theme','fontSize','overrideCustomColors'],
  routing:['authoredPath','routing','sourceSide','targetSide','waypoints','attachmentOrder','labelPosition'],
  layout:['x','y','width','height','manualSize','containerSize','padding','layout','grid','guides','order']

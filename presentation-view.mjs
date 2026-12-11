@@ -35,7 +35,7 @@ export function createPresentationView({dialog,canvas,world}){
   const midpoint=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2});
   const distance=(a,b)=>Math.max(1,Math.hypot(a.x-b.x,a.y-b.y));
   canvas.addEventListener('pointerdown',event=>{
-    if(event.button!==0||pointers.size>=2)return;
+    if(event.button!==0||pointers.size>=2||event.target.closest('[data-node-link]'))return;
     canvas.focus({preventScroll:true});canvas.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId,point(event));canvas.dataset.panning='';
   });

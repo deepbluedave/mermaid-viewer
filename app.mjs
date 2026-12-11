@@ -1,31 +1,32 @@
+import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
 import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
 import {createCompareDialog} from './compare-ui.mjs?v=imagined-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
-import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
+import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=authored-fold-1';
+import {registerWebMCP} from './webmcp.mjs?v=node-links-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=node-links-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
-import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=imagined-1';
+import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=authored-fold-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-links-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=portable-skill-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=portable-skill-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=portable-skill-1';
+import {createProjectFiles} from './file-ui.mjs?v=node-links-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=node-links-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -210,7 +211,7 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true}={}) {
@@ -444,6 +445,19 @@ function renderSharedProperties(){
   }
   propertyHost=properties;
 }
+function renderNodeLink(n){
+  const input=document.createElement('input');input.type='text';input.inputMode='url';input.autocomplete='off';input.spellcheck=false;input.maxLength=MAX_NODE_LINK_LENGTH;input.placeholder='https://example.com/…';input.value=n.link||'';
+  field('Link',input);
+  const hint=document.createElement('p');hint.className='small-note';hint.id='property-link-hint';hint.textContent='The ↗ on this node opens the link in a new tab. Leave blank to remove.';input.setAttribute('aria-describedby',hint.id);input.parentElement.append(hint);
+  input.addEventListener('input',()=>input.setCustomValidity(''));
+  input.addEventListener('change',()=>{
+    const value=input.value.trim();
+    try{if(value)validateNodeLink(value);}catch(e){input.setCustomValidity(e.message);input.reportValidity();return;}
+    if(value===(n.link||''))return;
+    changeAppearance(value?'Node link updated.':'Node link removed.',()=>{if(value)n.link=value;else delete n.link;});
+  });
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();input.blur();}});
+}
 function renderProperties(){
   propertiesNeedRefresh=false;
   propertyHost=properties;
@@ -469,6 +483,7 @@ function renderProperties(){
   label.addEventListener('input',()=>{fitTextArea(label);previewPropertyEdit({id,value:label.value});});
   label.addEventListener('change',()=>{queuePropertyEdit({id,value:label.value});flushPropertyEdit();});label.addEventListener('blur',flushPropertyEdit);
   selectControl('Text format',n.textFormat||'plain',[['plain','Plain text'],['markdown','Markdown: bold / italic']],value=>mutate('Text format updated.',()=>applyPropertyValue(id,'textFormat',value)));
+  if(model.nodes.includes(n))renderNodeLink(n);
   if(n.textFormat==='markdown'){const hint=document.createElement('p');hint.className='small-note';hint.textContent='Use **bold**, *italic* or ***both***. Line breaks and escaped markers are supported.';propertyHost.append(hint);}
   if(model.edges.includes(n)){
     propertyGroup('Connection label');
@@ -698,7 +713,7 @@ function suggestedConnectionPoint(source,side){
   return {x:anchor.x+x,y:anchor.y+y};
 }
 function beginPointer(event){
-  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice'))return;
+  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice,[data-node-link]'))return;
   if(editingControls&&!editingControls.beforeAction())return;
   $('error-banner').hidden=true;
   const point=diagramPoint(event),target=event.target;
@@ -950,7 +965,7 @@ panelMedia.addEventListener('change',()=>{if(panelMedia.matches&&reviewWorkspace
 function openPresentation(invoker){
   if(!prepareFileAction()||files.dialogOpen()||findDialog.isOpen()||examplesDialog.open)return;
   try{
-    const scene=createScene(model,routes,new Set(),{controls:false,idPrefix:'present-'});
+    const scene=createScene(model,routes,new Set(),{controls:false,interactiveLinks:true,idPrefix:'present-'});
     presentView.show(scene,powerPointTitle(),invoker?.isConnected?invoker:$('btn-view-menu'));
   }catch(e){if(presentDialog.open)presentDialog.close();error(e);}
 }
@@ -968,7 +983,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(event.target.closest?.('[data-node-link]')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
   if(tracePanel.picking()&&event.target.closest?.('#viewport')){
     if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
     if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}

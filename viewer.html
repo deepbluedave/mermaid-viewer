@@ -9,7 +9,7 @@
   <title>Mermaid Diagram Studio</title>
   <link rel="stylesheet" href="drawing-skill.css?v=portable-skill-1">
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
-  <link rel="stylesheet" href="studio.css?v=diagram-tabs-1">
+  <link rel="stylesheet" href="studio.css?v=node-links-1">
   <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
 </head>
 <body>
@@ -153,7 +153,7 @@
         <button id="present-exit" type="button">Back to editor</button>
       </div>
     </header>
-    <svg id="present-canvas" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Read-only diagram. Drag or use the arrow keys to pan. Scroll or pinch to zoom." tabindex="0"><g id="present-world"></g></svg>
+    <svg id="present-canvas" xmlns="http://www.w3.org/2000/svg" role="graphics-document" aria-label="Read-only diagram. Pan, zoom, or open node links." tabindex="0"><g id="present-world"></g></svg>
   </dialog>
   <dialog class="examples-dialog" id="examples-dialog" aria-labelledby="examples-title" aria-describedby="examples-help">
     <div class="examples-heading"><div><h2 id="examples-title">Example designs</h2><p id="examples-help">Open a category to see its diagrams, then make an editable copy.</p></div><button id="examples-close" type="button">Close</button></div>
@@ -188,6 +188,7 @@
         <label><input id="drawing-skill-current" type="checkbox"> Include current Imagined Layout geometry using anonymous IDs</label>
         <label><input id="drawing-skill-labels" type="checkbox" disabled> Include real labels</label>
         <label><input id="drawing-skill-notes" type="checkbox" disabled> Include descriptions and notes</label>
+        <label><input id="drawing-skill-links" type="checkbox" disabled> Include node links</label>
       </fieldset>
       <label for="drawing-skill-template">Preview of what will be copied</label>
       <textarea id="drawing-skill-template" rows="11" readonly spellcheck="false"></textarea>
@@ -225,6 +226,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=portable-skill-1"></script>
+  <script type="module" src="./app.mjs?v=node-links-1"></script>
 </body>
 </html>

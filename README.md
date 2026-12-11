@@ -88,6 +88,11 @@ WebMCP's read-only `trace_flow` accepts `sourceId` and `targetId`. It returns
 diagram revision. It uses the same rules as the editor and does not enumerate
 individual paths.
 
+### Node links
+Select any node and enter an HTTP or HTTPS address in **Properties → Link**. The small ↗ opens the site in a new tab without sending a referrer; clicking anywhere else still selects the node. Follow a link with Enter when it has keyboard focus. Links also work in Review and Presentation. Studio does not visit or preview links until you open them. Clear the field to remove the link.
+
+Links are kept in native projects and supported by the Drawing Skill and WebMCP (`link` on nodes only). **Copy Drawing Skill** will not include existing link destinations unless you select **Include node links**. Matching nodes in a private local revision keep their links even when excluded. Mermaid source and static image exports don't embed Studio node links.
+
 ### Find and node attributes
 
 Use **View → Find in diagram** or **Ctrl/Cmd+Shift+F** to search labels, descriptions, notes and node attributes. Click a match to see it on the canvas, even inside a collapsed container. Closing Find restores the prior view; **Select in editor** opens that object for editing, and **Expand and select** explicitly expands its ancestors when needed.
