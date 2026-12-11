@@ -210,7 +210,8 @@ export function createEditingControls(api) {
       row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
       row('export-drawio','Export editable draw.io','Export','diagrams.net drawio editable shapes connectors',{safe:true}),
       row('export-pdf','Export PDF','Export','pdf print A4 document share',{safe:true}),
-      row('export-html','Export view-only HTML','Export','html offline web page static snapshot stakeholder share',{safe:true}),
+      row('export-html','Export view-only HTML','Export','html offline web page static visual snapshot stakeholder share',{safe:true}),
+      row('export-html-review','Export HTML with links and full context','Export','html review project json diagram notes metadata source links stakeholder AI',{safe:true}),
       row('export-svg','Export SVG','Export','vector image',{safe:true}),
       row('export-png','Export PNG','Export','raster image',{safe:true}),
       row('export-jpeg','Export high-quality JPEG','Export','jpg jpeg raster image',{safe:true}),
@@ -393,7 +394,7 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-html',label:'HTML (view-only)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-html',label:'HTML (view-only)'},{command:'export-html-review',label:'HTML (with links and full context)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');

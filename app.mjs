@@ -22,11 +22,11 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1-collapse-option-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-links-1-collapse-option-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=html-review-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=portable-skill-1-export-docs-1-jpeg-1-collapse-option-1';
+import {createEditingControls} from './controls.mjs?v=html-review-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=metadata-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=metadata-1';
@@ -35,12 +35,13 @@ import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboar
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
 const $=id=>document.getElementById(id);
 $('export-format').add(new Option('HTML (view-only)','html'));
+$('export-format').add(new Option('HTML (with links and full context)','html-review'));
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-html','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -363,7 +364,7 @@ function executeControl(command,target,value){
     case 'undo':undo();break;
     case 'redo':undo(true);break;
     case 'preview-pptx': openPptxPreview(); break;
-    case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-html':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-html':case 'export-html-review':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -865,6 +866,7 @@ async function applySource(){flushPropertyEdit();const draft=editor.value;if(!dr
 async function loadExample(name){if(!name)return;try{const response=await fetch(`./diagrams/${name}.mmd`);if(!response.ok)throw new Error('The local example could not be loaded.');await files.load(new File([await response.text()],name+'.mmd',{type:'text/plain'}));}catch(e){error(e);}finally{$('example').value='';}}
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function saveProject(){return files.save();}
+function workingProjectSnapshot(){return reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:controlEdit?.before||gesture?.before||model;}
 
 function diagramDocumentTitle(){
     const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').trim();
@@ -890,8 +892,8 @@ function openPptxPreview(){
 async function exportDiagram(){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();try{
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
-  const exported=copy(model),exportRoutes=new Map(routes),title=powerPointTitle();
-  if((type==='pdf'||type==='html'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
+  const exported=copy(type==='html-review'?workingProjectSnapshot():model),exportRoutes=new Map(routes),documentTitle=diagramDocumentTitle(),title=powerPointTitle();
+  if((type==='pdf'||type==='html'||type==='html-review'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
   await ensureIconPacks(modelIconReferences(exported));
   if(type==='drawio'){
     const {exportDrawio}=await import('./drawio-export.mjs?v=export-docs-1');
@@ -911,8 +913,13 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='html'){
     const {diagramHtml}=await import('./html-export.mjs?v=1');
-    download(new Blob([diagramHtml(svg,diagramDocumentTitle())],{type:'text/html;charset=utf-8'}),title+'.html');
+    download(new Blob([diagramHtml(svg,documentTitle)],{type:'text/html;charset=utf-8'}),title+'.html');
     status('View-only HTML exported. The diagram is embedded in one file.');return;
+  }
+  if(type==='html-review'){
+    const {diagramHtmlWithContext}=await import('./html-export.mjs?v=review-1');
+    download(new Blob([diagramHtmlWithContext(svg,documentTitle,exported)],{type:'text/html;charset=utf-8'}),title+'-with-context.html');
+    status('HTML exported with clickable links and full project JSON, including hidden notes.');return;
   }
   if(type==='pdf'){
     const {exportDiagramPdf}=await import('./pdf-export.mjs?v=export-docs-1');
@@ -1089,7 +1096,7 @@ function showExamples(invoker){if(!files.dialogOpen()&&prepareFileAction())examp
 $('btn-examples').addEventListener('click',event=>showExamples(event.currentTarget));
 function prepareFileAction(){if(presentDialog.open||busy||gesture||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return false;flushPropertyEdit();try{validateModel(model);return true;}catch(e){error(e);return false;}}
 files=createProjectFiles({
-  snapshot:()=>reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:controlEdit?.before||gesture?.before||model,
+  snapshot:workingProjectSnapshot,
   sourceDraft:()=>sourceDirty?editor.value:null,
   restoreDraft(draft){if(typeof draft==='string'){editor.value=draft;sourceDirty=true;syncSource();}},
   prepare:prepareFileAction,update:updateControls,status,error,download,lock:loading,fit,
