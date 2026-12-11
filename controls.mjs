@@ -205,14 +205,10 @@ export function createEditingControls(api) {
       row('route-audit','Check route readability','Review','connector warnings border inspect zone issues',{safe:true}),
       row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
       row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
-      row('pptx-deck','PowerPoint deck from tabs','Export','pptx multiple slides all open diagram tabs presentation',{safe:true}),
-      row('preview-pptx','Preview PowerPoint slide','Export','pptx slide legibility preflight selection traced flow editable shapes speaker notes node details metadata source links',{safe:true}),
-      row('export-pptx-editable','Export editable PowerPoint','Export','pptx slide native shapes office',{safe:true}),
-      row('export-pptx','Export PowerPoint picture','Export','pptx slide image exact rendering',{safe:true}),
+      row('preview-pptx','Export PowerPoint…','Export','pptx preview slide deck multiple tabs legibility selection traced flow editable shapes exact picture speaker notes node details',{safe:true}),
       row('export-drawio','Export editable draw.io','Export','diagrams.net drawio editable shapes connectors',{safe:true}),
       row('export-pdf','Export PDF','Export','pdf print A4 document share',{safe:true}),
-      row('export-html','Export view-only HTML','Export','html offline web page static visual snapshot stakeholder share',{safe:true}),
-      row('export-html-review','Export HTML with links and full context','Export','html review project json diagram notes metadata source links stakeholder AI',{safe:true}),
+      row('html-exports','Export HTML…','Export','html offline web page snapshot view-only rich review full context project json links notes metadata stakeholder share',{safe:true}),
       row('export-svg','Export SVG','Export','vector image',{safe:true}),
       row('export-png','Export PNG','Export','raster image',{safe:true}),
       row('export-jpeg','Export high-quality JPEG','Export','jpg jpeg raster image',{safe:true}),
@@ -336,7 +332,7 @@ export function createEditingControls(api) {
   function anchorFor(invoker) { const b = invoker.getBoundingClientRect(); return {x: b.left, y: b.bottom + 6, element: true}; }
   function menu(target, anchor, invoker, entries = definitions(target), title = 'Actions',parentMenu=null) {
     if (!beforeAction()) return;
-    if(parentMenu?.element){overlay=document.createElement('div');overlay.className='editing-overlay menu-popover menu-flyout';overlay.setAttribute('role','menu');overlay.setAttribute('aria-label',title);overlay.id='editing-flyout';document.body.append(overlay);open={type:'menu',target,anchor,invoker,element:overlay};invoker?.setAttribute('aria-expanded','true');}
+    if(parentMenu?.element){overlay=document.createElement('div');overlay.className='editing-overlay menu-popover menu-flyout';overlay.setAttribute('role','menu');overlay.setAttribute('aria-label',title);overlay.id=parentMenu.parentMenu?'editing-flyout-nested':'editing-flyout';document.body.append(overlay);open={type:'menu',target,anchor,invoker,element:overlay};invoker?.setAttribute('aria-expanded','true');}
     else show('menu', target, anchor, invoker, title);
     open.entries=entries;open.title=title;open.parentMenu=parentMenu;menuSearch='';
     for (const entry of entries) {
@@ -394,7 +390,22 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'pptx-deck',label:'PowerPoint deck from tabs…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-html',label:'HTML (view-only)'},{command:'export-html-review',label:'HTML (with links and full context)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[
+      {command:'preview-pptx',label:'PowerPoint…'},
+      {command:'html-exports',label:'HTML',submenu:true},
+      {command:'export-pdf',label:'PDF (one page)'},
+      {command:'export-svg',label:'SVG image',separated:true},
+      {command:'export-png',label:'PNG image'},
+      {command:'export-jpeg',label:'JPEG image (high quality)'},
+      {command:'export-drawio',label:'Editable draw.io',separated:true},
+      {command:'export-mermaid',label:'Mermaid source'},
+      {command:'export-mermaid-portable',label:'Portable Mermaid'}
+    ],'Export',parentMenu('export'));
+    if (command === 'html-exports') return menu(target,anchor,invoker,[
+      {command:'export-html',label:'View-only page'},
+      {command:'export-html-review',label:'Page with links and details'}
+    ],'HTML export',parentMenu('html-exports'));
+    if (['preview-pptx','export-html','export-html-review'].includes(command)) invoker=rootMenu()?.invoker||invoker;
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');

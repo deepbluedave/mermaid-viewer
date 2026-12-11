@@ -61,6 +61,7 @@ const {chromium}=require('playwright');
 
   const send=async(id,name)=>{
    await page.locator('#btn-quick-export').click();
+   if(id.startsWith('export-html'))await page.locator('[data-command=html-exports]:visible').press('ArrowRight');
    const download=page.waitForEvent('download');
    await page.locator('[data-command="'+id+'"]:visible').click();
    const file=path.join(temp,name);await (await download).saveAs(file);return file;
