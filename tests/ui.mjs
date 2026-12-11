@@ -404,6 +404,24 @@ await test('Fit to label lets existing AWS icons sit closer without changing sav
  await newForTest();await openFixture(packed);assert((await saved()).nodes.every((n,i)=>n.x===packed.nodes[i].x&&n.width===packed.nodes[i].width),'reopen preserves the compact positions');
 });
 
+await test('Option/Alt-arrow nudges selected nodes and zones by one unit with Snap grid on',async()=>{
+ await newForTest();const m=await saved();
+ m.settings.grid=true;m.settings.authoredLayout=true;
+ m.zones=[{id:'ZoneFine',label:'Fine zone',x:20,y:40,width:270,height:230,parentId:null}];
+ m.nodes=[rect('ChildFine',60,100,'ZoneFine'),rect('OtherFine',320,100),rect('FixedFine',530,120)];
+ await openFixture(m);
+ doc.querySelector('[data-tree-id="ZoneFine"] .tree-object').click();hitNode('OtherFine',true);
+ const before=await saved();key('ArrowRight',{altKey:true});
+ const after=await saved();
+ assert(after.zones[0].x===before.zones[0].x+1,'zone moves one unit');
+ assert(after.nodes[0].x===before.nodes[0].x+1&&after.nodes[1].x===before.nodes[1].x+1,'child and second selected object move one unit');
+ assert(after.nodes[2].x===before.nodes[2].x&&after.settings.grid,'stationary node and Snap grid unchanged');
+ click('btn-undo');assert(JSON.stringify((await saved()).nodes)===JSON.stringify(before.nodes),'Undo restores exact positions');
+ click('btn-redo');assert(JSON.stringify((await saved()).nodes)===JSON.stringify(after.nodes),'Redo restores one-unit steps');
+ key('ArrowRight');assert((await saved()).nodes[1].x===after.nodes[1].x+20,'ordinary grid nudge unchanged');
+ key('ArrowRight',{shiftKey:true});assert((await saved()).nodes[1].x===after.nodes[1].x+70,'larger nudge unchanged');
+});
+
 out.dataset.complete='true';out.dataset.passed=String(results.every(r=>r.pass));out.textContent=JSON.stringify({passed:results.filter(r=>r.pass).length,total:results.length,results},null,2);
 
 // Leave no unsaved harness recovery record after this test run.

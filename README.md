@@ -70,7 +70,7 @@ The [hosted editor](https://deepbluedave.github.io/mermaid-viewer/) uses GitHub 
 - Background dragging pans. Scroll zooms; **Fit diagram** includes the complete current diagram. **Snap grid** enables a 20-unit grid. Grid dots follow pan and zoom; distant views show coarser multiples of the same grid.
 - Direction and layout preferences take effect through **Auto layout**. Mermaid/ELK factors in zones and node containers; a final clearance pass accounts for expanded shapes/titles and keeps unrelated sibling objects at least 24 units from container borders. Ordinary edits retain manual placement. Moves, structural edits, source application, and automatic layout support Undo/Redo.
 
-Shortcuts: **V** Select, **H** Pan, **N** Node, **C** Connect, **Z** Zone; hold **Space** on the canvas to pan. Arrow keys nudge by 10 units (20 with snapping), Shift+arrow by 50. **Escape** cancels a gesture/tool, **Delete** removes the selection, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+Shift+Z** redoes, **Ctrl/Cmd+C/V** copies/pastes diagram selections, and **Ctrl/Cmd+S** saves. Text fields keep their usual clipboard behaviour.
+Shortcuts: **V** Select, **H** Pan, **N** Node, **C** Connect, **Z** Zone; hold **Space** on the canvas to pan. Arrow keys nudge by 10 units (20 with snapping), Shift+arrow by 50. **Option/Alt+arrow** moves selected nodes and zones by 1 diagram unit, even with Snap grid on. **Escape** cancels a gesture/tool, **Delete** removes the selection, **Ctrl/Cmd+Z** undoes, **Ctrl/Cmd+Shift+Z** redoes, **Ctrl/Cmd+C/V** copies/pastes diagram selections, and **Ctrl/Cmd+S** saves. Text fields keep their usual clipboard behaviour.
 
 ## Trace a flow
 
