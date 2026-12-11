@@ -1,13 +1,13 @@
 import {validateNodeLink} from './node-links.mjs';
 import {validateAuthoredPath} from './authored-path.mjs';
 import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
-import {presentationModel} from './presentation.mjs?v=authored-fold-1';
+import {presentationModel} from './presentation.mjs?v=label-icons-1';
 import {clearanceTranslation,NODE_GAP,containingZone} from './geometry.mjs?v=editor-five-1';
 import {translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {diagramTheme,zoneThemeColor,readableColor,themes} from './themes.mjs?v=editor-five-1';
 export {NODE_GAP} from './geometry.mjs?v=editor-five-1';
-import {shapes} from './node-shapes.mjs?v=editor-five-1';
+import {shapes} from './node-shapes.mjs?v=label-icons-1';
 import {formattedText,lineRuns,validateMarkdown,rawDisplayText} from './rich-text.mjs?v=editor-five-1';
 export {shapes};
 export const directions = ['TD', 'LR', 'BT', 'RL'];
@@ -68,6 +68,9 @@ function shapeTextCandidates(node,fontSize,requestedWidth) {
 }
 // Icon nodes do not have a full-width visible body. Keep a small safety
 // inset around the glyph and caption rather than the rectangle's 120-unit floor.
+export const supportsLabelIcon=n=>['rectangle','rounded'].includes(n.shape);
+export const labelIconSize=(n,fontSize)=>n.labelIcon&&supportsLabelIcon(n)?Math.max(18,Math.min(36,Math.round(fontSize*1.35))):0;
+const labelIconSpace=(n,fontSize)=>labelIconSize(n,fontSize)?labelIconSize(n,fontSize)+8:0;
 const iconContentWidth=(node,textW)=>Math.max((node.iconSize||48)+8,textW+32);
 export function nodeMetrics(node,fontSize=13) {
   if(node.container){const width=Math.max(minimumTitleWidth(node,fontSize),node.width,node.manualSize?.width||0),height=Math.max(100,node.height,node.manualSize?.height||0),n={...node,width,height};if(node.shape==='circle')n.width=n.height=Math.max(width,height);return{...containerTitleMetrics(n,fontSize),width:n.width,height:n.height};}
@@ -80,7 +83,8 @@ export function nodeMetrics(node,fontSize=13) {
     });
     const fits=candidates.filter(c=>c.growth<=1+1e-7),narrow=node.shape==='diamond'?candidates.filter(c=>c.width<=w+1e-7):[],options=narrow.length?narrow:candidates,best=(fits.length?fits.sort((a,b)=>a.lines.length-b.lines.length||a.growth-b.growth):options.sort((a,b)=>a.growth-b.growth||a.lines.length-b.lines.length))[0];return{lines:best.lines,lineHeight,width:best.width,height:best.height};
   }
-  const lines=node.textFormat==='markdown'?wrapObjectText(node,manual?Math.max(48,manual.width-32):fontSize*14,fontSize):manual?wrapText(displayText(node),Math.max(48,manual.width-32),fontSize):labelLines(displayText(node)),textW=Math.max(0,...lines.map(l=>objectTextWidth(node,l,fontSize))),textH=lines.length*lineHeight;
+  const iconSpace=labelIconSpace(node,fontSize),reserved=iconSpace&&node.link?10:0;
+  const lines=node.textFormat==='markdown'?wrapObjectText(node,manual?Math.max(iconSpace?12:48,manual.width-32-iconSpace-reserved):fontSize*14,fontSize):manual?wrapText(displayText(node),Math.max(iconSpace?12:48,manual.width-32-iconSpace-reserved),fontSize):labelLines(displayText(node)),textW=Math.max(0,...lines.map(l=>objectTextWidth(node,l,fontSize)))+iconSpace+reserved,textH=Math.max(lines.length*lineHeight,labelIconSize(node,fontSize));
   if(node.shape==='icon'){const size=node.iconSize||48;return{lines,lineHeight,width:Math.max(iconContentWidth(node,textW),manual?.width||0),height:Math.max(size+24+textH,manual?.height||0)};}
   const w=Math.max(120,textW+32),h=Math.max(54,textH+28);let width=w,height=h;
   if(node.shape==='circle')width=height=Math.hypot(w,h)+12;
@@ -105,8 +109,8 @@ export function setContainerCollapsible(model,n,enabled){
 export function isAncestor(model,id,childId){let parent=object(model,childId)?.parentId;const seen=new Set();while(parent&&!seen.has(parent)){if(parent===id)return true;seen.add(parent);parent=object(model,parent)?.parentId;}return false;}
 export const related=(model,a,b)=>a.id===b.id||isAncestor(model,a.id,b.id)||isAncestor(model,b.id,a.id);
 const insetRatio=n=>n.shape==='circle'?.2:n.shape==='diamond'?.26:['cloud','hexagon'].includes(n.shape)?.15:0;
-function minimumTitleWidth(n,fontSize){const wordWidth=Math.max(0,...String(displayText(n)).split(/\s+/).map(word=>objectTextWidth(n,word,fontSize)));return Math.max(160,(wordWidth+32)/(1-2*insetRatio(n)));}
-export function containerTitleMetrics(n,fontSize=13){const ratio=insetRatio(n),lines=wrapObjectText(n,Math.max(fontSize,n.width*(1-2*ratio)-(['icon','person'].includes(n.shape)?80:48)),fontSize),lineHeight=Math.ceil(fontSize*1.35);return{lines,lineHeight,height:Math.max(['icon','person'].includes(n.shape)?44:30,lines.length*lineHeight+14)};}
+function minimumTitleWidth(n,fontSize){const wordWidth=Math.max(0,...String(displayText(n)).split(/\s+/).map(word=>objectTextWidth(n,word,fontSize)));return Math.max(160,(wordWidth+32+labelIconSpace(n,fontSize))/(1-2*insetRatio(n)));}
+export function containerTitleMetrics(n,fontSize=13){const ratio=insetRatio(n),lines=wrapObjectText(n,Math.max(fontSize,n.width*(1-2*ratio)-(['icon','person'].includes(n.shape)?80:48)-labelIconSpace(n,fontSize)),fontSize),lineHeight=Math.ceil(fontSize*1.35);return{lines,lineHeight,height:Math.max(['icon','person'].includes(n.shape)?44:30,Math.max(lines.length*lineHeight,labelIconSize(n,fontSize))+14)};}
 export function containerTitleBox(model,n){const ratio=insetRatio(n),height=model.zones.includes(n)?zoneHeaderHeight(model,n):containerTitleMetrics(n,diagramFontSize(model)).height;return{x:n.x+n.width*ratio,y:n.y+n.height*ratio+(n.shape==='cylinder'?12:0),width:n.width*(1-2*ratio),height};}
 export const DEFAULT_ZONE_PADDING=Object.freeze({top:14,right:20,bottom:20,left:20});
 export const MAX_ZONE_PADDING=1000;
@@ -161,7 +165,7 @@ export function ensureLabelFit(model){
     const metrics=nodeMetrics(node,diagramFontSize(model));
     const textW=Math.max(0,...metrics.lines.map(line=>textWidth(line,diagramFontSize(model)))),textH=metrics.lines.length*metrics.lineHeight;
     const fits=node.container?textW+32<=node.width*(1-2*insetRatio(node))+1e-7:node.shape==='circle'?Math.hypot(textW+24,textH+24)+8<=Math.min(node.width,node.height)+1e-7:node.shape==='diamond'?(textW+24)/node.width+(textH+20)/node.height<=.94+1e-7:(node.shape==='icon'?iconContentWidth(node,textW):textW+32)<=node.width+1e-7&&textH+28+(node.shape==='cylinder'?16:0)<=node.height+1e-7;
-    if(fits)continue;
+    if(fits&&(!labelIconSize(node,diagramFontSize(model))||(node.width>=metrics.width-1e-7&&node.height>=metrics.height-1e-7)))continue;
     const width=Math.max(node.width,metrics.width),height=Math.max(node.height,metrics.height),diameter=Math.max(width,height);
     const nextWidth=node.shape==='circle'?diameter:width,nextHeight=node.shape==='circle'?diameter:height;
     node.x-=(nextWidth-node.width)/2;node.y-=(nextHeight-node.height)/2;node.width=nextWidth;node.height=nextHeight;
@@ -322,7 +326,7 @@ export function toMermaid(model,{portable=false,layout=false}={}) {
     const colors=objectColors(model,n),appearanceDefaults={};
     for(const [key,value]of [['backgroundColor',colors.background],['fontColor',colors.font],['borderColor',model.zones.includes(n)?theme.zoneBorder:theme.ink],['borderWidth',model.zones.includes(n)?1:1.3]])if(n[key]===undefined)appearanceDefaults[key]=value;
     const metadata={id:n.id,appearanceDefaults,textFormat:n.textFormat||'plain',displayText:rawDisplayText(n)};
-    for(const key of ['icon','iconForm','iconPosition','iconSize','textFormat','collapsed','collapsible','showDescription','description'])if(n[key]!==undefined)metadata[key]=n[key];
+    for(const key of ['icon','iconForm','iconPosition','iconSize','labelIcon','textFormat','collapsed','collapsible','showDescription','description'])if(n[key]!==undefined)metadata[key]=n[key];
     if(n.showDescription)metadata.label=n.label;
     if(portable)metadata.shape=n.shape;
     source.push('  %% diagram-studio-object '+JSON.stringify(metadata));
@@ -372,6 +376,7 @@ export function validateModel(input) {
     if(n.collapsed&&n.collapsible===false)throw new Error('A non-collapsible container must be expanded.');
     if(n.collapsed!==undefined&&(typeof n.collapsed!=='boolean'||!isContainer(model,n)))throw new Error('Only containers can collapse.');
     if(n.shape==='icon'){if(!/^[A-Za-z][\w-]*:[A-Za-z0-9][\w-]*$/.test(n.icon||'studio:human'))throw new Error('Use an icon reference such as studio:agent.');if(!['none','square','circle','rounded'].includes(n.iconForm||'none')||!['top','bottom'].includes(n.iconPosition||'bottom')||!Number.isFinite(n.iconSize||48)||(n.iconSize||48)<48||(n.iconSize||48)>256)throw new Error('Invalid icon form, label position or size (48–256).');}
+    if(n.labelIcon!==undefined&&(!model.nodes.includes(n)||typeof n.labelIcon!=='string'||n.labelIcon.length>96||!/^[A-Za-z][\w-]*:[A-Za-z0-9][\w-]*$/.test(n.labelIcon)))throw new Error('Use a label icon reference such as studio:agent on a node.');
     if(n.showDescription!==undefined&&typeof n.showDescription!=='boolean')throw new Error('Invalid description display setting.');
     for(const field of ['backgroundColor','fontColor'])if(n[field]!==undefined&&(typeof n[field]!=='string'||!/^#[\da-f]{6}$/i.test(n[field])))throw new Error('Use a six-digit hex color, such as #3b82f6.');
     for (const field of ['x', 'y', 'width', 'height']) if (!Number.isFinite(n[field]) || Math.abs(n[field]) > 1e6) throw new Error('Invalid object geometry.');

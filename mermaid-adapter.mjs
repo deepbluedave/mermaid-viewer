@@ -1,7 +1,7 @@
 import {mermaidIconPacks} from './icons.mjs?v=editor-five-1';
 import {importStyles,classStyles} from './appearance.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=imagined-1-node-links-1-collapse-option-1';
+import { emptyModel, resizeNode, expandZones, validateModel, configureTextMeasure, textWidth,ensureNodeSpacing,diagramFontSize,copy,shapes,ensureLayoutSpacing } from './core.mjs?v=label-icons-1';
 let renderCount = 0;
 const shapeTypes = { square:'rectangle', rect:'rectangle', round:'rounded', rounded:'rounded', diamond:'diamond', circle:'circle', cylinder:'cylinder', stadium:'stadium',hex:'hexagon',hexagon:'hexagon',doc:'document',document:'document',cloud:'cloud',person:'person' };
 export function initializeMermaid() {
@@ -69,7 +69,7 @@ export async function importMermaid(source, { direction, layout = 'adaptive' } =
     for(const [key,value]of Object.entries(metadata.appearanceDefaults||{}))if(['backgroundColor','fontColor','borderColor','borderWidth'].includes(key)&&(typeof n[key]==='string'?n[key].toLowerCase()===String(value).toLowerCase():n[key]===value))delete n[key];
     if(metadata.textFormat==='plain'&&['icon','person','cloud','document','hexagon'].includes(n.shape))n.label=n.label.replace(/\\([\\*_])/g,'$1');
     const displayed=n.label,sourceChanged=metadata.displayText!==undefined&&displayed!==metadata.displayText;
-    for(const key of ['icon','iconForm','iconPosition','iconSize','textFormat','collapsed','collapsible','showDescription','description'])if(metadata[key]!==undefined&&(key!=='textFormat'||!sourceChanged)&&(key!=='collapsed'||n.collapsed===undefined))n[key]=metadata[key];
+    for(const key of ['icon','iconForm','iconPosition','iconSize','labelIcon','textFormat','collapsed','collapsible','showDescription','description'])if(metadata[key]!==undefined&&(key!=='textFormat'||!sourceChanged)&&(key!=='collapsed'||n.collapsed===undefined))n[key]=metadata[key];
     if(metadata.shape!==undefined&&model.nodes.includes(n))n.shape=metadata.shape;
     if(metadata.showDescription&&typeof metadata.label==='string'){if(sourceChanged)n.description=displayed;n.label=metadata.label;}
   }
@@ -79,7 +79,7 @@ export async function importMermaid(source, { direction, layout = 'adaptive' } =
 }
 export async function layoutModel(model) {
   const manualRoutes=new Map(model.edges.filter(e=>e.waypoints).map(e=>[e.id,copy(e.waypoints)]));
-  const { toMermaid } = await import('./core.mjs?v=imagined-1-node-links-1-collapse-option-1');
+  const { toMermaid } = await import('./core.mjs?v=label-icons-1');
   const source = `---\nconfig:\n  layout: ${model.settings.layout === 'hierarchical' ? 'elk.mrtree' : 'elk'}\n  themeVariables:\n    fontSize: ${diagramFontSize(model)}px\n---\n${toMermaid(model,{layout:true})}`;
   const id = `layout-${++renderCount}`;
   const { svg:markup } = await mermaid.render(id,source);

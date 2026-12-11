@@ -1,9 +1,9 @@
-import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,setContainerCollapsible,isContainer,isCollapsible,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=authored-fold-1-node-links-1-collapse-option-1';
+import {copy,object,items,nextId,resizeNode,diagramFontSize,moveSelection,reparent,deleteSelection,setNodeContainer,setContainerCollapsible,isContainer,isCollapsible,expandZones,ensureNodeSpacing,validateModel} from './core.mjs?v=label-icons-1';
 import {releaseEditedAuthoredPaths} from './routing.mjs?v=authored-fold-1';
 import {chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 const common=['label','description','notes','textFormat','fontColor'];
-const nodeFields=[...common,'shape','backgroundColor','borderColor','borderWidth','borderStyle','showDescription','collapsible','icon','iconForm','iconPosition','iconSize','attributes','link'];
+const nodeFields=[...common,'shape','backgroundColor','borderColor','borderWidth','borderStyle','showDescription','collapsible','icon','iconForm','iconPosition','iconSize','labelIcon','attributes','link'];
 const edgeFields=[...common,'source','target','style','direction','routing','sourceSide','targetSide','color','borderWidth','labelBackgroundColor'];
 const keys=(value,allowed)=>{if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>!allowed.includes(k)))throw new Error('Unsupported operation or property.');};
 const finite=(...values)=>{if(!values.every(v=>Number.isFinite(v)&&Math.abs(v)<=1e6))throw new Error('Use finite canvas coordinates.');};
@@ -25,7 +25,7 @@ export function applyOperations(original,operations){
    if(op.properties){keys(op.properties,edgeFields);Object.assign(edge,op.properties);}model.edges.push(edge);affected.push(id);
   }else if(op.action==='update'){
    keys(op,['action','id','properties']);const n=object(model,op.id);if(!n)throw new Error(`Unknown object ${op.id}.`);
-   keys(op.properties,model.edges.includes(n)?edgeFields:nodeFields.filter(k=>model.nodes.includes(n)||!['shape','icon','iconForm','iconPosition','iconSize','attributes','link'].includes(k)));
+   keys(op.properties,model.edges.includes(n)?edgeFields:nodeFields.filter(k=>model.nodes.includes(n)||!['shape','icon','iconForm','iconPosition','iconSize','labelIcon','attributes','link'].includes(k)));
    for(const [key,value]of Object.entries(op.properties)){if(key==='collapsible'){setContainerCollapsible(model,n,value===null?true:value);continue;}if(value===null){delete n[key];continue;}if(key==='shape')chooseShape(n,value);else n[key]=value;}
    if(model.nodes.includes(n)&&Object.keys(op.properties).some(k=>!['attributes','link','collapsible'].includes(k)))resizeNode(n,diagramFontSize(model));affected.push(n.id);
   }else if(op.action==='move'){

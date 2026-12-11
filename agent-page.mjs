@@ -1,7 +1,7 @@
 import {playbookExample} from './drawing-playbook.mjs?v=1';
-import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=playbook-1';
+import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=label-icons-1';
 import {createImagineIconLibrary} from './imagine-icons.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=source-preflight-1';
+import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=label-icons-1';
 
 const $=id=>document.getElementById(id), channel='studio-agent-local-v1';
 const form=$('agent-form'),input=$('diagram-json'),submit=$('submit-diagram'),status=$('submission-status');
@@ -12,8 +12,12 @@ const exampleFile=imagineExample('icons');
 exampleFile.diagram.nodes[0].description='Checks the supplied request before handing it to a reviewer.';
 exampleFile.diagram.nodes[0].attributes=[{name:'Access',value:'Read only'}];
 exampleFile.diagram.nodes[1].notes='Illustrative document; verify the data classification for your deployment.';
+const labelIconExample={format:'studio-imagined',version:1,title:'Repository review',diagram:{zones:[],nodes:[
+  {id:'Repo',label:'GitHub repository',shape:'rounded',x:40,y:60,width:190,height:60,labelIcon:'logos:github-icon'},
+  {id:'Agent',label:'Review agent',shape:'rounded',x:360,y:60,width:190,height:60,labelIcon:'studio:agent'}
+],connections:[{id:'Review',source:'Repo',target:'Agent',sourceSide:'east',targetSide:'west',label:'Proposed change'}]}};
 const chooser=$('agent-example');
-function renderExample(){example.textContent=formatImagineJSON(chooser.value==='starter'?exampleFile:playbookExample(chooser.value));}
+function renderExample(){example.textContent=formatImagineJSON(chooser.value==='starter'?exampleFile:chooser.value==='label-icons'?labelIconExample:playbookExample(chooser.value));}
 chooser.addEventListener('change',renderExample);
 renderExample();
 $('use-example').addEventListener('click',()=>{input.value=example.textContent;input.removeAttribute('aria-invalid');input.focus();});

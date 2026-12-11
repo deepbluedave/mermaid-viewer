@@ -45,3 +45,15 @@ test('compact icons respect captions, large glyphs and saved geometry',()=>{
  legacy.iconSize=148;ensureLabelFit(model);
  assert.equal(legacy.width,156);assert.equal(legacy.height,190);
 });
+
+test('a label icon reserves space while the node stays rectangular and portable',()=>{
+ const m=emptyModel(),n={id:'Repo',label:'GitHub repository',shape:'rounded',x:25,y:30,width:220,height:62,parentId:null,manualSize:{width:220,height:62}};
+ m.nodes=[n];const original=nodeMetrics(n);
+ n.labelIcon='logos:github-icon';
+ validateModel(m);assert.equal(n.shape,'rounded');
+ assert.deepEqual(nodeMetrics(n),original,'spacious box needs no geometry change');
+ assert.match(toMermaid(m),/"labelIcon":"logos:github-icon"/);
+ assert.doesNotMatch(toMermaid(m),/Repo@\{/);
+ n.manualSize.width=105;n.width=105;assert.ok(nodeMetrics(n).lines.length>1,'label wraps beside icon');
+ assert.throws(()=>validateModel({...m,nodes:[{...n,labelIcon:'https://example.test/a.svg'}]}),/label icon reference/);
+});

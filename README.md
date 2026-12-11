@@ -250,6 +250,8 @@ The [Southartica architecture diagram](diagrams/architecture/README.md) maps the
 
 Human and Agent actor presets use the local `studio` icon pack. The Shape menu also
 includes stadium, hexagon, document, cloud, Mermaid person and configurable icons.
+For a rectangle or rounded rectangle, use **Properties → Appearance → Icon beside label**. Choose a bundled icon or remove it without replacing the box or its attachment points.
+
 Choose **Shape → Icon**, then click the icon preview in Properties to open the
 searchable picker. Browse all packs or filter Studio, Tabler, Lucide, Carbon, Phosphor,
 Fluent Color and SVG Logos. The six full Iconify packs provide 23,729 icons, alongside

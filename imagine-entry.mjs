@@ -1,7 +1,7 @@
 import {createImagineIconLibrary,imagineIconFields} from './imagine-icons.mjs?v=agent-page-1';
-import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=playbook-1';
+import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=label-icons-1';
 import {sidePoint,usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
-import {imaginedGuide} from './imagined-diagram.mjs?v=metadata-1';
+import {imaginedGuide} from './imagined-diagram.mjs?v=label-icons-1';
 const $=id=>document.getElementById('imagine-'+id);
 
 export function imagineExample(id='intro'){

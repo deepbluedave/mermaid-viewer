@@ -2,7 +2,7 @@ import {iconData,iconBody} from './icons.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
 import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
-import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics } from './core.mjs?v=authored-fold-1-node-links-1';
+import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics,labelIconSize } from './core.mjs?v=label-icons-1';
 import { sidePoint } from './routing.mjs?v=authored-fold-1';
 import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=parallel-label-clearance-1';
 import {sameAuthoredPath} from './authored-path.mjs';
@@ -80,14 +80,21 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
     if(n.shape==='icon'||n.container&&n.shape==='person'){
       const frame=n.container?{x:12,y:9,width:24,height:24}:iconFrame(n),reference=n.icon||'studio:human',glyph=svgElement('svg',{class:'actor-icon',...frame,viewBox:iconData(reference).viewBox,'data-icon':reference,'pointer-events':'none',style:`color:${colors.font}`});glyph.innerHTML=iconBody(reference);group.append(glyph);
     }
-    const {lines,lineHeight}=nodeMetrics(n,fontSize),text=svgElement('text',{'text-anchor':'middle',style:`fill:${colors.font};font-size:${fontSize}px`});
+    const size=labelIconSize(n,fontSize),labelX=size?16+size+8:w/2;
+    const addLabelIcon=(layer,cy)=>{
+      if(!size)return;
+      const glyph=svgElement('svg',{class:'label-icon',x:16,y:cy-size/2,width:size,height:size,viewBox:iconData(n.labelIcon).viewBox,'data-icon':n.labelIcon,'aria-hidden':'true','pointer-events':'none',style:`color:${colors.font}`});
+      glyph.innerHTML=iconBody(n.labelIcon);layer.append(glyph);
+    };
+    const {lines,lineHeight}=nodeMetrics(n,fontSize),text=svgElement('text',{'text-anchor':size?'start':'middle',style:`fill:${colors.font};font-size:${fontSize}px`});
     if(n.container){
       const box=containerTitleBox(model,n),title=svgElement('g',{class:'node-container-title','data-object-id':n.id,'data-kind':'node',transform:`translate(${n.x},${n.y})`});
       const clip=svgElement('clipPath',{id:`${idPrefix}container-outline-${n.id}`,clipPathUnits:'userSpaceOnUse'});for(const shape of group.querySelectorAll('.node-shape')){const outline=shape.cloneNode(true);outline.removeAttribute('class');outline.removeAttribute('style');outline.setAttribute('fill','#000');outline.setAttribute('stroke','none');clip.append(outline);}defs.append(clip);title.setAttribute('clip-path',`url(#${idPrefix}container-outline-${n.id})`);
       title.append(svgElement('rect',{class:'node-title-backing',x:box.x-n.x,y:box.y-n.y,width:box.width,height:box.height,rx:3,style:`fill:${colors.header};fill-opacity:.78;stroke:none`}));
-      appendTextLines(text,n,lines,i=>({x:w/2,y:box.y-n.y+box.height/2-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));title.append(text);zoneTitleLayer.append(title);
+      addLabelIcon(title,box.y-n.y+box.height/2);
+      appendTextLines(text,n,lines,i=>({x:labelX,y:box.y-n.y+box.height/2-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));title.append(text);zoneTitleLayer.append(title);
       const next=[...zoneLayer.children].find(g=>{const other=[...model.zones,...model.nodes].find(n=>n.id===g.dataset.objectId);return other&&depth(model,other)>depth(model,n);});zoneLayer.insertBefore(group,next||null);
-    }else{appendTextLines(text,n,lines,i=>({x:w/2,y:(n.shape==='icon'?(n.iconPosition==='top'?8+lines.length*lineHeight/2:h-lines.length*lineHeight/2-8):n.shape==='person'?h/2+20:h/2)-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));group.append(text);nodeLayer.append(group);}
+    }else{addLabelIcon(group,h/2);appendTextLines(text,n,lines,i=>({x:labelX,y:(n.shape==='icon'?(n.iconPosition==='top'?8+lines.length*lineHeight/2:h-lines.length*lineHeight/2-8):n.shape==='person'?h/2+20:h/2)-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));group.append(text);nodeLayer.append(group);}
     if(interactiveLinks&&n.link)appendNodeLink(linkLayer,n);
     if(controls&&n.collapsible!==false&&(n.container||n.collapsed))appendCollapse(controlLayer,n,model.settings.view.scale);
     if(controls&&!n.collapsed&&tool==='select'&&selection.has(n.id)){controlLayer.append(svgElement('rect',{class:'resize-outline',x:n.x,y:n.y,width:w,height:h}));appendResizeHandles(controlLayer,n,model.settings.view.scale);}
