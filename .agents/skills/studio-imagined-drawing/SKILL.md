@@ -9,7 +9,7 @@ Return a complete `.imagined.json` file, or one JSON block if you cannot attach 
 
 ## Think on graph paper
 
-The diagram is editable geometry, not an image. Reason directly about boxes, boundaries and routes. Studio draws the coordinates you supply; it does not choose the composition. Use whatever arrangement makes the brief clear.
+The diagram is editable geometry, not an image. Reason directly about boxes, boundaries and routes. Studio draws the coordinates you supply; it does not choose the composition. Use whatever arrangement makes the brief clear. The coordinate system is your working space. You can manipulate its geometry directly to create a new composition or make a small adjustment to an existing one.
 
 For a revision, change what serves the request and leave the rest alone. For example, move a card 40 units right by adding 40 to its x position. On a straight horizontal route into its west side, add 40 to the final point’s x as well; the other end stays put. Check that the changed route still meets the port and clears other objects. You don’t need to rebuild or render the whole diagram to make that edit.
 
@@ -40,7 +40,7 @@ On a rectangle or rounded card (x, y, w, h), the west/east midpoints are (x, y +
 
 An icon-shaped node instead attaches to the visible glyph. A default 48 × 48 glyph with the label below starts at (x + (w − 48)/2, y + 8). A west-to-south elbow shares y with its source and x with its target. In the worked icon turn, west (296, 652) and south (120, 496) meet at (120, 652).
 
-See the [Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) for worked icon, workflow and floor-plan layouts and editable design references. Borrow their visual rules, not their subject or coordinates.
+See the [Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) for worked icon, workflow and floor-plan layouts and editable design references. Use the examples to understand what the medium can express, not as templates or constraints on your composition.
 
 ## Worked example
 
