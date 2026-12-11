@@ -1,4 +1,4 @@
-import {imaginedDiagramSchema,imaginedTitleSchema,imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=label-icons-1';
+import {imaginedDiagramSchema,imaginedTitleSchema,imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=canvas-text-1';
 import {compareDiagrams, readCompareProject} from './compare-model.mjs?v=label-icons-1';
 import {designPurposes,designCategories,exploreDesigns} from './design-examples.mjs?v=gallery-business-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';

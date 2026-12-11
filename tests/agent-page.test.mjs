@@ -102,3 +102,40 @@ test('every browser example has an identical standalone layout in the Markdown g
    assert.ok(JSON.parse(await readFile(new URL('../'+path,import.meta.url),'utf8')).nodes.length>3);
  }
 });
+
+test('optional rich text is visible only where explicitly selected',async()=>{
+ const {makeRevisionContext}=await import('../drawing-skill.mjs');
+ const {formattedText}=await import('../rich-text.mjs');
+ const {agentExample}=await import('../agent-examples.mjs');
+ const file=agentExample('canvas-text');
+ const {model}=openDrawingEnvelope(file);
+ const [draft,approval,published]=model.nodes;
+ assert.equal(formattedText(draft).text,draft.label);
+ assert.equal(formattedText(published).text,published.label);
+ assert.equal(approval.label,'Approval rule');
+ const visible=formattedText(approval);
+ assert.match(visible.text,/^Approval required\nA separate reviewer/);
+ assert.ok(visible.runs.some(r=>r.bold&&r.text==='Approval required'));
+ assert.ok(visible.runs.some(r=>r.italic&&r.text==='A separate reviewer'));
+ const hidden=makeRevisionContext(model);
+ assert.equal(hidden.portable.diagram.nodes[1].description,undefined);
+ assert.equal(hidden.portable.diagram.nodes[1].showDescription,undefined);
+ assert.equal(hidden.portable.diagram.nodes[1].textFormat,undefined);
+ const restored=openDrawingEnvelope(hidden.portable,()=>hidden.mapping).model;
+ assert.equal(formattedText(restored.nodes[1]).text,visible.text);
+ const shared=makeRevisionContext(model,{labels:true,notes:true});
+ assert.equal(shared.portable.diagram.nodes[1].showDescription,true);
+ assert.equal(shared.portable.diagram.nodes[1].textFormat,'markdown');
+ const build=change=>{const f=structuredClone(file);Object.assign(f.diagram.nodes[1],change);return openDrawingEnvelope(f);};
+ assert.throws(()=>build({showDescription:'true'}),/expected a boolean/);
+ assert.throws(()=>build({showDescription:true,description:'  '}),/needs a non-empty description/);
+ assert.throws(()=>build({textFormat:'html'}),/use plain, markdown/);
+ assert.throws(()=>build({description:'[Unrelated link](https://example.com)'}),/Markdown supports bold, italic and line breaks only/);
+ assert.equal(formattedText(build({showDescription:false}).model.nodes[1]).text,'Approval rule');
+ for(const standalone of [false,true]){
+   const node=browserDrawingSchema({standalone}).properties.diagram.properties.nodes.items;
+   assert.equal(node.properties.showDescription.type,'boolean');
+   assert.deepEqual(node.properties.textFormat.enum,['plain','markdown']);
+   assert.ok(!node.required.includes('showDescription')&&!node.required.includes('textFormat'));
+ }
+});

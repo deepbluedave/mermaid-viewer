@@ -4,7 +4,7 @@ import {browserFreeDrawingGuide,repoDrawingSkill,openDrawingEnvelope} from '../d
 import {agentExample} from '../agent-examples.mjs';
 import {expandImagineShortcuts,formatImagineJSON} from '../imagine-entry.mjs';
 
-const ids=['starter','label-icons','icon-turn','decision','floor'];
+const ids=['starter','label-icons','canvas-text','icon-turn','decision','floor'];
 const examples=ids.map(id=>{
   const file=expandImagineShortcuts(agentExample(id));
   openDrawingEnvelope(file);

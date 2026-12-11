@@ -169,6 +169,18 @@
                 "type": "string",
                 "pattern": "^#[0-9A-Fa-f]{6}$"
               },
+              "showDescription": {
+                "type": "boolean",
+                "description": "Opt in to displaying the description instead of the label on the canvas."
+              },
+              "textFormat": {
+                "type": "string",
+                "enum": [
+                  "plain",
+                  "markdown"
+                ],
+                "description": "Defaults to plain. Markdown supports bold, italic and line breaks only."
+              },
               "attributes": {
                 "type": "array",
                 "maxItems": 32,
