@@ -3,12 +3,13 @@ import {projectContentKey,describeDocument} from './document-state.mjs?v=imagine
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
 import {createGitHubImportDialog} from './github-import-ui.mjs?v=editor-five-1';
+import {readDiagramZip,zipFilename,diagramFilename,MAX_BATCH_ITEMS,MAX_DIAGRAM_BYTES} from './zip-diagrams.mjs';
 import {validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 
 const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];
 export function createProjectFiles(api){
-  let started=false,switching=false,picking=false,closing=false,saving=false,recovery=null,noticeKey='',hasRecovery=false,rootStore=null,recoveryFailed=false,tabId=newSessionId();
+  let started=false,switching=false,picking=false,batchOpening=false,closing=false,saving=false,recovery=null,noticeKey='',hasRecovery=false,rootStore=null,recoveryFailed=false,tabId=newSessionId();
   const revisions=new Map();
   const tabs=[],bar=$('diagram-tab-list'),addTab=$('btn-new-tab'),openTab=$('btn-open-tab'),tabElements=new Map();
   const canPick=kind=>window.isSecureContext&&typeof window['show'+kind+'FilePicker']==='function';
@@ -50,7 +51,7 @@ export function createProjectFiles(api){
     }
     $('diagram-tab-panel').setAttribute('aria-labelledby',tabElements.get(active.id).button.id);
   }
-  function canChange(){return started&&!switching&&!picking&&!saving&&!closing&&!$('file-dialog').open&&!githubUI?.isOpen()&&api.prepare();}
+  function canChange(){return started&&!switching&&!picking&&!batchOpening&&!saving&&!closing&&!$('file-dialog').open&&!githubUI?.isOpen()&&api.prepare();}
   function focusTab(t){const b=tabElements.get(t.id)?.button;b?.focus({preventScroll:true});b?.scrollIntoView({block:'nearest',inline:'nearest'});}
   function stash(){
     changed();
@@ -196,7 +197,7 @@ export function createProjectFiles(api){
     render();return !s.connected;
   }
   async function save(as=false,overwrite=false){
-    if(picking||switching||saving||!api.prepare())return false;
+    if(picking||switching||batchOpening||saving||!api.prepare())return false;
     saving=true;
     try{return await saveActive(as,overwrite);}catch(err){api.error(err);return false;}finally{saving=false;}
   }
@@ -240,11 +241,11 @@ export function createProjectFiles(api){
   }
   window.addEventListener('storage',event=>{if(event.key===AUTOSAVE_PREFERENCE)for(const t of tabs)t.session.setAutosave(event.newValue==='true');});
   async function settle(){api.lock(true,'Finishing file save…');try{await active.session.settle();}finally{api.lock(false);}}
-  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,portableOnly=false,throwErrors=false,signal}={}){
+  async function load(file,handle=null,{replace=false,remote=false,source=null,beforeLoad=null,draft=null,recoveryName=null,forceNew=false,portableOnly=false,throwErrors=false,signal,fromBatch=false}={}){
     // Review, toolbar and example import all share a single transition lock.
     // The model is assigned to the candidate tab before parsing so a failed
     // import can roll back without touching the old tab's document or history.
-    if(picking||switching||saving||closing||!api.prepare())return false;
+    if(picking||switching||batchOpening&&!fromBatch||saving||closing||!api.prepare())return false;
     const original=active;let candidate=null,success=false;
     stash();switching=true;
     try{
@@ -311,14 +312,50 @@ export function createProjectFiles(api){
   const githubUI=githubDialog&&createGitHubImportDialog({dialog:githubDialog,openFile:async result=>{try{await importGitHub(result);}catch(err){api.error(err);}}});
   function showGitHub(){if(canChange())githubUI?.show();}
   function fallbackOpen(){$('file-input').click();}
+  async function openSelection(entries){
+    if(!entries.length||!canChange())return;
+    if(entries.length===1&&!zipFilename(entries[0].name))return load(entries[0].file||await entries[0].handle.getFile(),entries[0].handle);
+    if(entries.length>MAX_BATCH_ITEMS){api.error(new Error('Select no more than 16 files at once.'));return;}
+    batchOpening=true;const pending=[],skipped=[];let opened=0,bytes=0;
+    try{
+      api.lock(true,'Reading selected diagrams…');
+      try{
+        function enqueue(file,handle){
+          if(!diagramFilename(file.name)||!file.size||file.size>MAX_DIAGRAM_BYTES){
+            skipped.push(`${file.name} (unsupported, empty or over 4 MiB)`);return;
+          }
+          bytes+=file.size;
+          if(pending.length>=MAX_BATCH_ITEMS||bytes>16*1024*1024)throw new Error('Open up to 16 diagrams and 16 MiB of diagram data at a time.');
+          pending.push({file,handle});
+        }
+        for(const {file:copy,handle,name} of entries){
+          let file;try{file=copy||await handle.getFile();}catch{skipped.push(`${name} (could not read)`);continue;}
+          if(!zipFilename(file.name)){enqueue(file,handle);continue;}
+          let result;
+          try{result=await readDiagramZip(file);}catch(err){skipped.push(`${file.name}: ${err.message}`);continue;}
+          if(!result.files.length&&!result.skipped.length)skipped.push(`${file.name} (no supported diagrams)`);
+          for(const item of result.skipped)skipped.push(`${item} (skipped in ${file.name})`);
+          for(const child of result.files)enqueue(child,null);
+        }
+      }finally{api.lock(false);}
+      for(const {file,handle} of pending){
+        try{if(await load(file,handle,{forceNew:true,fromBatch:true,throwErrors:true}))opened++;else skipped.push(`${file.name} (not a valid diagram)`);}
+        catch{skipped.push(`${file.name} (not a valid diagram)`);}
+      }
+      const summary=opened?`Opened ${opened} diagram${opened===1?'':'s'} in tabs.`:'No diagrams were opened.';
+      if(skipped.length)api.error(new Error(`${summary} Skipped ${skipped.length}: ${skipped.slice(0,4).join('; ')}${skipped.length>4?`; and ${skipped.length-4} more`:''}.`));
+      api.status(summary+(skipped.length?` ${skipped.length} skipped.`:''));
+    }catch(err){api.error(err);}
+    finally{batchOpening=false;render();api.update();}
+  }
   async function open(){
     if(!canChange())return;
     if(!canPick('Open')){fallbackOpen();return;}
-    picking=true;let handle,file;
-    try{[handle]=await window.showOpenFilePicker({multiple:false,types:[...fileTypes,{description:'Mermaid source',accept:{'text/plain':['.mmd','.mermaid','.txt']}}]});file=await handle.getFile();}
+    picking=true;let handles;
+    try{handles=await window.showOpenFilePicker({multiple:true,types:[{description:'Diagrams and ZIP archives',accept:{'application/json':['.json'],'text/plain':['.mmd','.mermaid','.txt'],'application/zip':['.zip']}}]});}
     catch(err){if(fallback(err)){api.status('The file picker was blocked. Open a copy here, or click Open again to retry connecting the original file.');fallbackOpen();}else if(err.name!=='AbortError')api.error(err);return;}
     finally{picking=false;}
-    await load(file,handle);
+    try{await openSelection(handles.map(handle=>({handle,name:handle.name})));}catch(err){api.error(err);}
   }
   function newDiagram(){
     if(!canChange())return;
@@ -352,7 +389,7 @@ export function createProjectFiles(api){
     await load(file,record.handle||null);
   }
   async function showRecent(){
-    if(picking||switching)return;await recentFiles.refresh();
+    if(picking||switching||batchOpening)return;await recentFiles.refresh();
     const dialog=$('file-dialog'),list=$('file-dialog-list'),actions=$('file-dialog-actions');
     if(dialog.open)return;
     $('file-dialog-title').textContent='Recent files';$('file-dialog-message').textContent='Choose a file to open. Browser copies reopen the last imported copy.';
@@ -364,7 +401,7 @@ export function createProjectFiles(api){
     const done=document.createElement('button');done.textContent='Close';done.addEventListener('click',close);actions.append(done);
     dialog.showModal();(list.querySelector('button')||done).focus();
   }
-  $('file-input').addEventListener('change',event=>{const file=event.target.files?.[0];event.target.value='';if(file)load(file);});
+  $('file-input').addEventListener('change',event=>{const files=Array.from(event.target.files||[]);event.target.value='';void openSelection(files.map(file=>({file,name:file.name}))).catch(api.error);});
   window.addEventListener('beforeunload',event=>{if(!started)return;changed();recover();if(tabs.some(t=>t.session.state().dirty||(t===active?api.sourceDraft():t.draft)!==null)){event.preventDefault();event.returnValue='';}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){changed();recover();}});
   // Inactive tabs already hold the most recent validated canvas saved by stash().

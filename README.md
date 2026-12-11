@@ -99,6 +99,10 @@ Use **View → Find in diagram** or **Ctrl/Cmd+Shift+F** to search labels, descr
 
 Select a node and open **Properties → Attributes** to add unique name–value pairs, such as `Owner: IAM`. Find matches plain text or a specific attribute via `Owner: IAM`. Attributes stay in Studio project JSON (not on the canvas or in Mermaid exports); matching-ID source edits retain them. WebMCP exposes read-only `find_in_diagram` and accepts `properties.attributes` on node edits, using an array of `{"name":"Owner","value":"IAM"}` rows or `null` to clear it.
 
+## Open several diagrams or a ZIP
+
+Use **Open** (or **File → Open…**) and select several local files at once, or choose a ZIP with Studio projects, Imagined Layout JSON or Mermaid source. Each supported diagram opens in its own tab and existing edits stay in place. ZIP entries open as local copies; save them separately if you change them. Folder paths are not extracted or written, and nested ZIPs, encrypted entries and unrelated files are skipped. A selection supports up to 16 diagrams, 4 MiB per diagram and 16 MiB total diagram data (Imagined Layouts retain their 512 KiB limit). ZIPs can be up to 16 MiB. Unreadable items are reported without blocking other valid diagrams.
+
 ## Open from GitHub
 
 Choose **File → Open from GitHub…** and enter a public GitHub repository, folder, or file link. A repository or folder opens a list of its immediate Mermaid/Studio JSON files and subfolders. A file link shows an **Open editable copy** button. Studio JSON preserves positions, manual routes, styles and notes; Mermaid source is imported and laid out as usual. The editable copy opens in its own tab, or reuses a pristine blank tab. It is disconnected from GitHub and saving it does not modify the repository.

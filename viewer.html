@@ -173,7 +173,7 @@
   </dialog>
   <dialog id="file-dialog" aria-labelledby="file-dialog-title" aria-describedby="file-dialog-message"><h2 id="file-dialog-title"></h2><p id="file-dialog-message"></p><div id="file-dialog-list" hidden></div><div id="file-dialog-actions"></div></dialog>
   <div id="error-banner" role="alert" hidden><span id="error-message"></span><button disabled id="dismiss-error" aria-label="Dismiss error">×</button></div>
-  <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt" hidden>
+  <input disabled id="file-input" type="file" accept=".json,.mmd,.mermaid,.txt,.zip" multiple hidden>
   <script src="./vendor/mermaid.min.js"></script>
   <div id="editing-overlay" class="editing-overlay" hidden></div>
 
@@ -285,6 +285,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=html-review-1"></script>
+  <script type="module" src="./app.mjs?v=batch-open-1"></script>
 </body>
 </html>
