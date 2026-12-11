@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {copyDrawingSkill,openDrawingEnvelope,parseDrawingJSON,portableExample,makeRevisionContext,repoDrawingSkill} from '../drawing-skill.mjs';
+import {copyDrawingSkill,openDrawingEnvelope,parseDrawingJSON,portableExample,describeSourceCoverage,makeRevisionContext,repoDrawingSkill} from '../drawing-skill.mjs';
 const fence=String.fromCharCode(96).repeat(3);
 test('repo skill and viewer reuse one parseable example and useful brief',async()=>{
  assert.equal(await readFile(new URL('../.agents/skills/studio-imagined-drawing/SKILL.md',import.meta.url),'utf8'),repoDrawingSkill());
@@ -66,4 +66,14 @@ test('metadata arrays are validated rather than accepting arbitrary fields',()=>
  const file=portableExample();
  file.diagram.nodes[0].attributes=[{name:'Owner',value:'Security'},{name:'owner',value:'Platform'}];
  assert.throws(()=>openDrawingEnvelope(file),/unique/i);
+});
+
+test('source coverage counts real descriptions and remains advisory',()=>{
+ const payload=portableExample();
+ const [agent,gateway]=payload.diagram.nodes;
+ agent.description='  ';
+ gateway.link='https://example.invalid/spec#method';
+ const {model}=openDrawingEnvelope(payload);
+ assert.match(describeSourceCoverage(model.nodes),/1\/3 node descriptions; 1\/3 node links; 2 missing descriptions/);
+ assert.match(describeSourceCoverage(model.nodes),/does not open links or verify sources/);
 });
