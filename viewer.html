@@ -125,7 +125,7 @@
         <nav id="selection-bar" class="selection-bar" aria-label="Selection actions" hidden><span id="selection-name">Select an object to edit it</span><div class="selection-buttons"><div id="selection-actions"></div><button disabled id="btn-selection-more" class="icon-button" aria-label="More selection actions" title="More selection actions" aria-haspopup="menu" aria-expanded="false">•••</button></div></nav>
       </div>
       <div id="properties"><p class="empty-properties">Select a node, connection, or zone to edit its properties.</p></div>
-      <details class="keyboard-help"><summary>Keyboard shortcuts</summary><p>V Select · H Pan · N Node · C Connect · Z Zone</p><p>Arrow keys nudge · Shift for larger steps<br>Escape cancels · Delete removes</p><p>Ctrl/Cmd+Z Undo · Ctrl/Cmd+S Save</p></details>
+      <details class="keyboard-help"><summary>Keyboard shortcuts</summary><p>V Select · H Pan · N Node · C Connect · Z Zone</p><p>Arrow keys nudge · Shift for larger steps<br>Option/Alt + arrows: move selected objects by 1 unit<br>Escape cancels · Delete removes</p><p>Ctrl/Cmd+Z Undo · Ctrl/Cmd+S Save</p></details>
     </aside>
     <div id="right-panel-dock" class="panel-dock" hidden><button disabled id="btn-toggle-right" class="panel-arrow" type="button" aria-controls="properties-panel" aria-expanded="false" aria-label="Show Properties" title="Show Properties"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12 5-5 5 5 5"/></svg></button></div>
   </main>
@@ -296,6 +296,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=manual-placement-1"></script>
+  <script type="module" src="./app.mjs?v=precision-nudge-1"></script>
 </body>
 </html>
