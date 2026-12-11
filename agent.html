@@ -55,6 +55,7 @@
       <select id="agent-example">
         <option value="starter">Two icons · straightforward handoff</option>
         <option value="label-icons">Label icons · repository and agent</option>
+        <option value="canvas-text">Canvas text · highlight an approval rule</option>
         <option value="icon-turn">Icon turn · restore prior release</option>
         <option value="decision">Decision workflow · invoice exception</option>
         <option value="floor">Physical layout · two workshop floors</option>
@@ -78,11 +79,16 @@
     <ol>
       <li><strong>Model meaning first.</strong> Decide what question the reader should answer. List only necessary actors, actions, stores and controls. Write each required flow as <em>source → action or data → destination</em>. Keep a short list of must-show edges, including approval, denial, failures and return flows. Do not drop one to satisfy a validator. Separate published facts, optional settings and unknowns.</li>
       <li><strong>Pick a diagram language that fits.</strong> For a process, make progress flow consistently and give exceptions a lower lane. For architecture, draw real trust boundaries and nest isolation where code actually runs; use a separate band or branch for deployment alternatives. For a physical plan, work at a consistent scale, align rooms or floors, and distinguish physical adjacency from a journey or handoff.</li>
-      <li><strong>Use a consistent visual language.</strong> Use the same shape and styling for the same job. Keep regular steps calm, and reserve a stronger border or fill for decisions, exceptions or critical boundaries. Distinguish roles with words as well as icons or colours. Put longer explanations in metadata, not on the canvas. Use a label icon on a card when you need both a role glyph and a legible, sometimes wrapped, action label.</li>
+      <li><strong>Use a consistent visual language.</strong> Use the same shape and styling for the same job. Keep regular steps calm, and reserve a stronger border or fill for decisions, exceptions or critical boundaries. Distinguish roles with words as well as icons or colours. Put longer explanations in metadata. For dense diagrams and routine steps, use short plain labels. Use a label icon on a card when you need both a role glyph and a legible, sometimes wrapped, action label.</li>
       <li><strong>Place everything on graph paper.</strong> Canvas x increases right and y increases down. Use a coarse grid for box positions, then exact values for ports. Reserve distinct corridors before routing. As starting points, leave about 32 units below a zone heading, 24 units to its other sides, and 40–80 between unrelated objects; use more for long text, icons and junctions. Keep child bounds entirely inside their parent. Main path first, exception lanes second, secondary routes last.</li>
       <li><strong>Check routes as coordinates.</strong> A straight route needs aligned visible-side midpoints and facing sides. A horizontal segment at <code>y0</code> crosses a box interior if <code>top &lt; y0 &lt; bottom</code> and its x interval overlaps the box’s x interval; swap x and y for vertical segments. For every edge, check departure and arrival direction, nonzero axis-aligned segments, and no travel through unrelated boxes. Compare routes for crossings and shared strokes. Leave separation from zone borders and enough clear space for labels. Use labels that name the transferred thing or decision, not generic “connects to”.</li>
       <li><strong>Prove the diagram, then submit.</strong> Mentally trace the main path and each alternate from start to finish. Compare it with the must-show list. Verify containment and coordinates, then submit the complete JSON once. Inspect the result for line/label collisions or misleading boundaries. If validation names one edge, repair that edge; do not delete a required flow or move unrelated boxes merely to make it render.</li>
     </ol>
+    <section id="canvas-text" aria-labelledby="canvas-text-title">
+      <h3 id="canvas-text-title">Show detail only when readers need it</h3>
+      <p>Keep labels plain unless an essential rule or exception belongs in the flow. Set <code>showDescription: true</code> on that node to <strong>replace</strong> its visible label with its description. Keep the short label as its name. Use <code>textFormat: "markdown"</code> only for meaningful bold, italic or line breaks; reserve space for the extra lines and check the routes. Put longer context in metadata and URLs in the node’s separate <code>link</code> field.</p>
+      <p>Try <strong>Canvas text · highlight an approval rule</strong> above or <a href="./diagrams/examples/agent-canvas-text.imagined.json">download the editable JSON</a>. Only the approval rule uses Markdown and an on-canvas description; the steps beside it stay short.</p>
+    </section>
     <section id="routing-proof" aria-labelledby="routing-proof-title">
       <h3 id="routing-proof-title">Before and after: an icon-to-icon rollback turn</h3>
       <p>Studio routes to the <strong>visible glyph</strong> for an icon node, not the entire node box. With default 48 × 48 icons and labels below, the glyph starts at <code>(x + (width − 48)/2, y + 8)</code>. Its west/east centre is at <code>y + 32</code>; its south midpoint is at <code>(x + width/2, y + 56)</code>. For a label above, the glyph instead starts at <code>y + height − 56</code>. Plain rectangular nodes use their box sides. Prefer named sides and <code>bends</code> unless you need a precise non-midpoint attachment.</p>
@@ -132,6 +138,6 @@
     <div id="agent-frame-host"></div>
   </section>
 </main>
-<script type="module" src="./agent-page.mjs?v=example-files-1"></script>
+<script type="module" src="./agent-page.mjs?v=canvas-text-1"></script>
 </body>
 </html>

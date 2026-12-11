@@ -1,7 +1,7 @@
-import {agentExample} from './agent-examples.mjs?v=1';
-import {formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=label-icons-1';
+import {agentExample} from './agent-examples.mjs?v=canvas-text-1';
+import {formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=canvas-text-1';
 import {createImagineIconLibrary} from './imagine-icons.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=label-icons-1';
+import {parseDrawingJSON,openDrawingEnvelope,describeSourceCoverage} from './drawing-skill.mjs?v=canvas-text-1';
 
 const $=id=>document.getElementById(id), channel='studio-agent-local-v1';
 const form=$('agent-form'),input=$('diagram-json'),submit=$('submit-diagram'),status=$('submission-status');
