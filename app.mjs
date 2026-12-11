@@ -1,7 +1,7 @@
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
 import {createPptxPreview} from './pptx-preview.mjs?v=slide-preview-1';
-import {createCompareDialog} from './compare-ui.mjs?v=architecture-compare-1';
+import {createCompareDialog} from './compare-ui.mjs?v=compare-open-tabs-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=architecture-workbench-1';
 import {createPresentationView} from './presentation-view.mjs?v=presentation-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
@@ -24,7 +24,7 @@ import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-labe
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=architecture-workbench-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=diagram-tabs-1';
+import {createProjectFiles} from './file-ui.mjs?v=compare-open-tabs-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=editor-five-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -77,7 +77,7 @@ function previewFindResult(id,dialog){
   world.style.visibility='hidden';canvas.append(frame);
   return revealed!==model;
 }
-const compareDialog=createCompareDialog({dialog:$('compare-dialog'),getCurrent:()=>copy(model)});
+const compareDialog=createCompareDialog({dialog:$('compare-dialog'),getCurrent:()=>copy(model),getOpenTabs:()=>files.comparisonTabs()});
 const findDialog=createFindDialog({getModel:()=>model,preview:previewFindResult,clearPreview:clearFindPreview,selectInEditor:selectAndReveal,isReview:()=>Boolean(reviewWorkspace)});
 function openFind(invoker){
   if(busy||gesture||files?.dialogOpen()||iconPicker.isOpen()||(editingControls&&!editingControls.beforeAction()))return;
@@ -301,7 +301,7 @@ function executeControl(command,target,value){
   switch(command){
     case 'collapse':mutate(n.collapsed?'Container expanded.':'Container collapsed.',()=>{n.collapsed=!n.collapsed;const visible=new Set([...items(presentationModel(model)),...presentationModel(model).edges].map(o=>o.id));selection=new Set([...selection].filter(id=>visible.has(id)));},{spacing:false});break;
     case 'show-description':mutate(n.showDescription?'Label displayed.':'Description displayed.',()=>applyPropertyValue(id,'showDescription',!n.showDescription));break;
-    case 'compare-diagram':if(!busy&&!gesture&&!presentDialog.open&&!findDialog.isOpen()&&!files.dialogOpen())compareDialog.open(target.invoker);break;
+    case 'compare-diagram':if(!busy&&!gesture&&!presentDialog.open&&!findDialog.isOpen()&&!files.dialogOpen()&&prepareFileAction())compareDialog.open(target.invoker);break;
     case 'find-diagram':openFind(target.invoker||$('btn-view-menu'));break;
     case 'recent':files.showRecent();break;
     case 'set-shape':mutate('Node shape updated.',()=>{chooseShape(object(model,id),value);resizeNode(object(model,id),diagramFontSize(model));});break;

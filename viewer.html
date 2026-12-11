@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="trace.css?v=architecture-review-1">
   <link rel="stylesheet" href="route-audit.css?v=architecture-1">
   <title>Mermaid Diagram Studio</title>
-  <link rel="stylesheet" href="compare.css?v=architecture-compare-1">
+  <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
   <link rel="stylesheet" href="studio.css?v=diagram-tabs-1">
   <link rel="stylesheet" href="pptx-preview.css?v=slide-preview-1">
 </head>
@@ -177,10 +177,15 @@
   <div id="editing-overlay" class="editing-overlay" hidden></div>
 
   <dialog class="compare-dialog" id="compare-dialog" aria-labelledby="compare-title">
-    <header><div><span class="cmp-kicker">Architecture review · Read only</span><h2 id="compare-title">What changed?</h2><p class="cmp-intro">Use a previous Studio project as the baseline. This never rewrites the working diagram.</p></div><button id="compare-close" type="button">Close</button></header>
+    <header><div><span class="cmp-kicker">Architecture review · Read only</span><h2 id="compare-title">What changed?</h2><p class="cmp-intro">Choose a baseline for the active diagram. Comparing does not change either diagram.</p></div><button id="compare-close" type="button">Close</button></header>
+    <div id="compare-tabs" class="cmp-tabs" hidden>
+      <label for="compare-tab">Use another open diagram tab</label>
+      <div class="cmp-link"><select id="compare-tab" aria-describedby="compare-tab-help"></select><button type="button" id="compare-tab-run" disabled>Compare tabs</button></div>
+      <p id="compare-tab-help" class="cmp-muted">Compares the diagrams as drawn, including unsaved canvas edits. Unapplied Mermaid source is not included.</p>
+    </div>
     <section class="cmp-setup" aria-label="Choose a baseline">
       <div><label for="compare-file">Local Studio project (.json)</label><input id="compare-file" type="file" accept=".json,application/json"></div>
-      <form><label for="compare-github">Or paste a public GitHub file link</label><div class="cmp-link"><input id="compare-github" type="url" placeholder="https://github.com/owner/repo/blob/ref/path.json" required><button id="compare-fetch">Compare</button></div></form>
+      <form><label for="compare-github">Public GitHub project link</label><div class="cmp-link"><input id="compare-github" type="url" placeholder="https://github.com/owner/repo/blob/ref/path.json" required><button id="compare-fetch">Compare</button></div></form>
     </section>
     <p role="status" id="compare-message"></p>
     <section id="compare-output" hidden>
@@ -192,6 +197,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=diagram-tabs-1"></script>
+  <script type="module" src="./app.mjs?v=compare-open-tabs-1"></script>
 </body>
 </html>

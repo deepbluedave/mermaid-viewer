@@ -341,7 +341,17 @@ export function createProjectFiles(api){
   $('file-input').addEventListener('change',event=>{const file=event.target.files?.[0];event.target.value='';if(file)load(file);});
   window.addEventListener('beforeunload',event=>{if(!started)return;changed();recover();if(tabs.some(t=>t.session.state().dirty||(t===active?api.sourceDraft():t.draft)!==null)){event.preventDefault();event.returnValue='';}});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){changed();recover();}});
-  return{changed,render,load,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,
+  // Inactive tabs already hold the most recent validated canvas saved by stash().
+  // Read those snapshots without activating a tab or touching its file handle.
+  function comparisonTabs(){
+    return tabs.flatMap((t,i)=>{
+      if(t===active)return [];
+      const state=t.session.state(),draft=t.draft!==null;
+      const title=describeDocument(state,t.origin,draft).title;
+      return [{label:title+' · Tab '+(i+1)+(draft?' · Source draft not applied':state.dirty?' · Unsaved edits':''),text:state.text}];
+    });
+  }
+  return{changed,render,load,comparisonTabs,state:()=>({...active.session.state(),supported:supported(),hasRecovery}),save,open,newDiagram,downloadCopy,toggleAutosave,showRecent,showGitHub,importGitHub,
     start(){active.session.setDocument({content:snapshot(),saved:true});started=true;render();},
     showRecovery(){try{recovery=recoveryCandidate();if(!recovery)api.status('No browser recovery copy is available.');noticeKey='';render();if(recovery&&!active.session.state().paused)expandNotice(true,true);}catch{api.status('Browser recovery is unavailable in this browser.');}},
     dialogOpen:()=>$('file-dialog').open||Boolean(githubUI?.isOpen())};
