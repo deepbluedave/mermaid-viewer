@@ -34,12 +34,13 @@ import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
 const $=id=>document.getElementById(id);
+$('export-format').add(new Option('HTML (view-only)','html'));
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-jpeg','export-pdf','export-html','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -362,7 +363,7 @@ function executeControl(command,target,value){
     case 'undo':undo();break;
     case 'redo':undo(true);break;
     case 'preview-pptx': openPptxPreview(); break;
-    case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-html':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -865,10 +866,11 @@ async function loadExample(name){if(!name)return;try{const response=await fetch(
 function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function saveProject(){return files.save();}
 
-function powerPointTitle(){
-    const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').replace(/[<>:"/\\|?*]/g,'-').trim();
+function diagramDocumentTitle(){
+    const name=($('file-name').textContent||'').replace(/(?:\.mermaid-project|\.diagram)?\.(?:json|mmd|mermaid)$/i,'').trim();
     return !name||name==='Untitled'?'Diagram':name;
 }
+function powerPointTitle(){return diagramDocumentTitle().replace(/[<>:"/\\|?*]/g,'-');}
 const pptxPreview=createPptxPreview({
   dialog:$('pptx-preview'),read:()=>{
     const exported=copy(model),trace=tracePanel.result();
@@ -889,7 +891,7 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
   const exported=copy(model),exportRoutes=new Map(routes),title=powerPointTitle();
-  if((type==='pdf'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
+  if((type==='pdf'||type==='html'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
   await ensureIconPacks(modelIconReferences(exported));
   if(type==='drawio'){
     const {exportDrawio}=await import('./drawio-export.mjs?v=export-docs-1');
@@ -907,6 +909,11 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
     status('draw.io exported as editable nodes, groups and connections.');return;
   }
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
+  if(type==='html'){
+    const {diagramHtml}=await import('./html-export.mjs?v=1');
+    download(new Blob([diagramHtml(svg,diagramDocumentTitle())],{type:'text/html;charset=utf-8'}),title+'.html');
+    status('View-only HTML exported. The diagram is embedded in one file.');return;
+  }
   if(type==='pdf'){
     const {exportDiagramPdf}=await import('./pdf-export.mjs?v=export-docs-1');
     const shown=presentationModel(exported);
