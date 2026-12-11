@@ -100,3 +100,60 @@ test('headless validation works for editable files and rejects a malformed route
    assert.match(invalid.stderr,/horizontal or vertical/);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
+
+const xy=(x,y)=>({x,y});
+const simpleRoom=(id,x,y)=>({id,label:id,x,y,width:80,height:60,shape:'rectangle'});
+const repairFixture=()=>({format:'studio-imagined',version:1,title:'Local endpoint repair',diagram:{
+  zones:[],nodes:[simpleRoom('A',0,0),simpleRoom('B',160,200)],
+  connections:[{id:'A_B',source:'A',target:'B',sourceSide:'south',targetSide:'north',
+    points:[xy(40,60),xy(200,60),xy(200,200)],label:'Keep this',style:'dashed'}]
+}});
+const importWithRepair=file=>openDrawingEnvelope(file,undefined,{repairRouteEnds:true});
+
+test('file import can fix a tangent connector without changing its ports, remaining corridor or source JSON',()=>{
+  const file=repairFixture(),original=structuredClone(file);
+  assert.throws(()=>openDrawingEnvelope(file),/A_B: path must leave/);
+  const {model,repairedEnds}=importWithRepair(file);
+  assert.equal(repairedEnds,1);
+  assert.deepEqual(model.edges[0].authoredPath,[xy(40,60),xy(40,68),xy(200,68),xy(200,200)]);
+  assert.equal(model.edges[0].label,'Keep this');assert.equal(model.edges[0].style,'dashed');
+  assert.deepEqual(file,original);
+  const once=structuredClone(file);once.diagram.connections[0].points=model.edges[0].authoredPath;
+  assert.equal(importWithRepair(once).repairedEnds,undefined);
+  assert.deepEqual(importWithRepair(once).model,model);
+});
+
+test('file import handles a tangent destination and both ends of the same connector',()=>{
+  const file=repairFixture(),e=file.diagram.connections[0];
+  e.points=[xy(40,60),xy(40,200),xy(200,200)];
+  assert.deepEqual(importWithRepair(file).model.edges[0].authoredPath,[xy(40,60),xy(40,192),xy(200,192),xy(200,200)]);
+  e.points=[xy(40,60),xy(120,60),xy(120,200),xy(200,200)];
+  const {model,repairedEnds}=importWithRepair(file);
+  assert.equal(repairedEnds,2);
+  assert.deepEqual(model.edges[0].authoredPath,[xy(40,60),xy(40,68),xy(120,68),xy(120,192),xy(200,192),xy(200,200)]);
+});
+
+test('repair can use a shorter local stub but will not add a collision, guess the port or repair invalid segments',()=>{
+  const file=repairFixture(),block=simpleRoom('Block',70,65);
+  file.diagram.nodes.push(block);
+  assert.deepEqual(importWithRepair(file).model.edges[0].authoredPath,[xy(40,60),xy(40,64),xy(200,64),xy(200,200)]);
+  block.y=61;
+  assert.throws(()=>importWithRepair(file),/A_B: path must leave/);
+  file.diagram.nodes.pop();
+  const e=file.diagram.connections[0];
+  e.points=[xy(40,59),xy(200,59),xy(200,200)];
+  assert.throws(()=>importWithRepair(file),/A_B: path must leave/);
+  e.points=[xy(40,60),xy(200,61),xy(200,200)];
+  assert.throws(()=>importWithRepair(file),/nonzero horizontal or vertical/);
+  e.points=[xy(40,60),xy(40,50),xy(200,50),xy(200,200)];
+  assert.throws(()=>importWithRepair(file),/A_B: path must leave/);
+});
+
+test('nearby tangent routes get distinct tracks rather than a newly shared segment',()=>{
+  const file=repairFixture();
+  file.diagram.nodes.push(simpleRoom('C',82,0),simpleRoom('D',240,200));
+  file.diagram.connections.push({id:'C_D',source:'C',target:'D',sourceSide:'south',targetSide:'north',points:[xy(122,60),xy(280,60),xy(280,200)]});
+  const {model,repairedEnds}=importWithRepair(file);
+  assert.equal(repairedEnds,2);
+  assert.deepEqual(model.edges.map(e=>e.authoredPath[1].y),[68,66]);
+});

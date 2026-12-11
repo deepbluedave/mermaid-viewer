@@ -3,6 +3,7 @@ import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
 import {MAX_ATTRIBUTES,MAX_ATTRIBUTE_NAME,MAX_ATTRIBUTE_VALUE} from './diagram-find.mjs?v=editor-five-1';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';
+import {repairImportedRoute} from './import-route-repair.mjs';
 
 const shapeNames=['rectangle','rounded','diamond','circle','cylinder','stadium','hexagon','document','cloud','person','icon'];
 const cardinal=['north','south','east','west'];
@@ -46,7 +47,7 @@ function check(schema,value,at){
     if(typeof value!=='boolean')fail('expected a boolean.');
   }else if(!Number.isFinite(value)||value<schema.minimum||value>schema.maximum)fail('number outside the allowed range.');
 }
-export function makeImaginedProject(title,diagram){
+export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
   check(imaginedTitleSchema,title,'title');
   title=title.trim();
   if(!title||/[\u0000-\u001f\u007f]/.test(title))throw new Error('Give the new diagram a short, single-line title.');
@@ -61,8 +62,13 @@ export function makeImaginedProject(title,diagram){
     const p=objects.get(o.parentId);
     if(o.x<p.x||o.y<p.y||o.x+o.width>p.x+p.width||o.y+o.height>p.y+p.height)throw new Error(o.id+' must fit fully inside its parent '+p.id+'.');
   }
-  for(const e of model.edges)if(!usableAuthoredPath(e,objects))throw new Error(e.id+': path must leave and enter the named sides on the actual outlines. No routes were changed.');
-  return {title,model};
+  let repairedEnds=0;
+  for(const e of model.edges)if(!usableAuthoredPath(e,objects)){
+    const repair=repairRouteEnds&&repairImportedRoute(e,objects,model.nodes,model.edges.filter(other=>other!==e).map(other=>other.authoredPath));
+    if(!repair)throw new Error(e.id+': path must leave and enter the named sides on the actual outlines. No diagram was imported.');
+    e.authoredPath=repair.path;repairedEnds+=repair.ends;
+  }
+  return {title,model,...(repairedEnds?{repairedEnds}:{})};
 }
 const point=(x,y)=>({x,y});
 const node=(id,label,x,y,w=160,h=64,extras={})=>({id,label,x,y,width:w,height:h,...extras});

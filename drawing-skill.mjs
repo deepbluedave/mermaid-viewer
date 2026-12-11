@@ -1,6 +1,6 @@
 import {iconTurnProof} from './drawing-playbook.mjs?v=coordinate-medium-1';
 import {newSessionId} from './files.mjs?v=diagram-tabs-1';
-import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=canvas-text-1';
+import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=import-route-repair-1';
 import {validateModel} from './core.mjs?v=label-icons-1';
 
 export const DRAWING_FORMAT='studio-imagined';
@@ -159,8 +159,8 @@ export function makeRevisionContext(model,{labels=false,notes=false,links=false,
   makeImaginedProject(portable.title,diagram);
   return {portable,mapping};
 }
-export function openDrawingEnvelope(value,lookup=()=>null){
-  const file=envelope(value),built=makeImaginedProject(file.title,file.diagram),saved=file.revision?lookup(file.revision):null;
+export function openDrawingEnvelope(value,lookup=()=>null,options){
+  const file=envelope(value),built=makeImaginedProject(file.title,file.diagram,options),saved=file.revision?lookup(file.revision):null;
   if(!saved)return {...built,unlinked:Boolean(file.revision),restored:false};
   const id=key=>saved.get(key)?.item.id??key;
   for(const item of [...built.model.zones,...built.model.nodes,...built.model.edges]){
