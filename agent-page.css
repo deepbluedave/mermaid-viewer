@@ -26,3 +26,12 @@ summary{cursor:pointer}
 #agent-result details{margin-bottom:12px}
 #agent-frame-host iframe{display:block;width:100%;height:max(590px,73vh);background:#fff;border:1px solid #526783;border-radius:5px}
 @media(max-width:700px){.agent-grid{grid-template-columns:1fr}.agent-grid>form{grid-row:1}#agent-frame-host iframe{height:72vh}}
+
+.agent-brief{border-left:3px solid #78cce6;padding:.42rem .7rem;margin-top:.8rem}
+.agent-playbook{background:#16263a;border:1px solid #415674;border-radius:10px;padding:14px;margin:0 0 14px}
+.agent-playbook li{margin-bottom:.7rem}
+.agent-playbook h3{font-size:1rem;margin:.85rem 0 .35rem}
+.agent-playbook table{width:100%;border-collapse:collapse;font-size:.91rem}
+.agent-playbook caption{text-align:left;margin-bottom:.4rem;color:#c7d8ed}
+.agent-playbook th,.agent-playbook td{padding:.4rem;text-align:left;border:1px solid #415674;vertical-align:top;overflow-wrap:anywhere}
+.agent-grid select{display:block;margin:.3rem 0;background:#152a3f;color:inherit;padding:.35rem;border:1px solid #547196;border-radius:4px;max-width:100%}
