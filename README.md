@@ -91,7 +91,7 @@ individual paths.
 ### Node links
 Select any node and enter an HTTP or HTTPS address in **Properties → Link**. The small ↗ opens the site in a new tab without sending a referrer; clicking anywhere else still selects the node. Follow a link with Enter when it has keyboard focus. Links also work in Review and Presentation. Studio does not visit or preview links until you open them. Clear the field to remove the link.
 
-Links are kept in native projects and supported by the Drawing Skill and WebMCP (`link` on nodes only). **Copy Drawing Skill** will not include existing link destinations unless you select **Include node links**. Matching nodes in a private local revision keep their links even when excluded. Mermaid source and static image exports don't embed Studio node links.
+Links are kept in native projects and supported by the Drawing Skill and WebMCP (`link` on nodes only). **Copy Drawing Skill** will not include existing link destinations unless you select **Include node links**. Matching nodes in a private local revision keep their links even when excluded. PDF and editable draw.io exports retain supported node links. Mermaid source and static image exports do not.
 
 ### Find and node attributes
 
@@ -199,6 +199,9 @@ A connection-only selection can be duplicated between the same existing endpoint
 **Export** offers:
 
 - **SVG** and **PNG** of the complete current arrangement, with embedded styling and no editing handles.
+- **PDF (one page)** fits the visible diagram to A4, choosing portrait or landscape to suit the layout. Open node links directly from the page. The drawing is a high-resolution image on the PDF page, not editable PDF shapes. A collapsed branch remains hidden, just as on the canvas.
+- **Editable draw.io** downloads a `.drawio` project. Open it in draw.io or diagrams.net to edit the nodes, groups, labels and attached connections. It includes the full diagram, with groups expanded so children hidden in Studio remain editable. Some specialised styles look different in draw.io; retain the Studio project if you need an exact round trip.
+- Both downloads are produced in the browser. Exporting does not send your diagram to a conversion service.
 - **Mermaid** describing the current supported structure. Container nodes become nested Mermaid subgraphs, with reserved `%% diagram-studio-container` comments recording their shapes for this editor. Standard Mermaid renders these as subgraphs; reopening a project retains the exact parent-node appearance and manual arrangement. Importing a Mermaid export generates a fresh initial layout and restores the container shapes. Empty labels use a zero-width entity in generated Mermaid.
 
 ## Supported scope

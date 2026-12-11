@@ -14,7 +14,7 @@ import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1';
+import { emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,separateSelection,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=authored-fold-1-node-links-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=desktop-toolbar-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=node-links-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
@@ -23,7 +23,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-links-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=portable-skill-1';
+import {createEditingControls} from './controls.mjs?v=portable-skill-1-export-docs-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=node-links-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=node-links-1';
@@ -36,7 +36,7 @@ const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','export-svg','export-png','export-pdf','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
@@ -357,7 +357,7 @@ function executeControl(command,target,value){
     case 'undo':undo();break;
     case 'redo':undo(true);break;
     case 'preview-pptx': openPptxPreview(); break;
-    case 'export-svg':case 'export-png':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
+    case 'export-svg':case 'export-png':case 'export-pdf':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
     case 'toggle-properties':setPropertiesOpen(!propertiesOpen());break;
     case 'set-flow':mutate('Flow direction set. Use Auto layout to rearrange.',()=>model.settings.direction=value);break;
@@ -878,8 +878,34 @@ function openPptxPreview(){
 async function exportDiagram(){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();try{
   const type=$('export-format').value;
   if(type==='mermaid'||type==='mermaid-portable'){download(new Blob([toMermaid(model,{portable:type==='mermaid-portable'})],{type:'text/plain;charset=utf-8'}),'diagram.mmd');status('Mermaid source exported. Manual positions are saved in project files.');return;}
-  const exported=copy(model),exportRoutes=new Map(routes);await ensureIconPacks(modelIconReferences(exported));
+  const exported=copy(model),exportRoutes=new Map(routes),title=powerPointTitle();
+  if((type==='pdf'||type==='drawio')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
+  await ensureIconPacks(modelIconReferences(exported));
+  if(type==='drawio'){
+    const {exportDrawio}=await import('./drawio-export.mjs?v=export-docs-1');
+    let fullRoutes=exportRoutes;
+    // The editable interchange file includes all contents, including groups
+    // that are folded in Studio. Route expanded geometry on a throwaway copy.
+    if(items(exported).some(n=>n.collapsed)){
+      const full=copy(exported);
+      for(const n of items(full))delete n.collapsed;
+      const exportRouter=new DiagramRouter(AvoidLib.getInstance());
+      try{fullRoutes=exportRouter.route(full);}finally{exportRouter.dispose();}
+    }
+    const xml=exportDrawio(exported,{title,routes:fullRoutes});
+    download(new Blob([xml],{type:'application/xml;charset=utf-8'}),title+'.drawio');
+    status('draw.io exported as editable nodes, groups and connections.');return;
+  }
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
+  if(type==='pdf'){
+    const {exportDiagramPdf}=await import('./pdf-export.mjs?v=export-docs-1');
+    const shown=presentationModel(exported);
+    const links=shown.nodes.filter(n=>n.link).map(n=>({
+      ...(n.container?containerTitleBox(shown,n):{x:n.x,y:n.y,width:n.width,height:n.height}),url:n.link
+    }));
+    download(await exportDiagramPdf(svg.text,{links,title}),title+'.pdf');
+    status('PDF exported on one fitted page with clickable node links.');return;
+  }
   if(type==='pptx-editable'){
     const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=slide-preview-1');
     download(editableDiagramPptx(svg),powerPointTitle()+'-editable.pptx');
