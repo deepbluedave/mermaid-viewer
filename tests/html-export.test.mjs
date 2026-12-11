@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {diagramHtml,diagramHtmlWithContext} from '../html-export.mjs';
+import {createHash} from 'node:crypto';
+import {nodeContext} from '../node-context.mjs';
+import {diagramHtml,diagramHtmlWithContext,reviewContextScript} from '../html-export.mjs';
 
 test('HTML snapshot embeds the exact UTF-8 art and escapes the title',()=>{
   const text='<svg xmlns="http://www.w3.org/2000/svg"><text>Résilience · 東京</text></svg>';
@@ -32,7 +34,7 @@ const richModel=()=>({
   settings:{direction:'LR',grid:true,layout:'adaptive',authoredLayout:true,view:{x:22,y:-15,scale:1}}
 });
 
-test('full HTML is script-free and embeds the exact project, including off-canvas context',()=>{
+test('rich HTML allows only its fixed offline context controller and embeds the exact project, including off-canvas context',()=>{
   const model=richModel(),html=diagramHtmlWithContext(richSvg,'Proof',model);
   const payload=html.match(/<pre id="project-json">([\s\S]*?)<\/pre>/)[1].replace(/&(amp|lt|gt|quot|#39);/g,
     (_,entity)=>({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"}[entity]));
@@ -42,7 +44,15 @@ test('full HTML is script-free and embeds the exact project, including off-canva
   assert.match(html,/href="https:\/\/example.org\/catalog\?a=1&amp;b=2#api" target="_blank" rel="noopener noreferrer" class="hotspot"[^>]+left:25%;top:25%;width:20%;height:20%/);
   assert.equal((html.match(/class="hotspot"/g)||[]).length,1);
   assert.match(html,/href="https:\/\/example.org\/#inner"/);
-  assert.doesNotMatch(html,/<(?:script|iframe|form|svg)\b|<img src="not-loaded"/);
+  assert.doesNotMatch(html,/<(?:iframe|form|svg)\b|<img src="not-loaded"/);
+  assert.equal((html.match(/<script>/g)||[]).length,1);
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.equal(script,reviewContextScript);
+  const digest=createHash('sha256').update(script).digest('base64');
+  assert.ok(html.includes("script-src 'sha256-"+digest+"'"));
+  assert.ok(!html.includes("script-src 'unsafe-inline'"));
+  assert.match(html,/<button[^>]+data-node-context="Front"/);
+  assert.doesNotMatch(html,/<button[^>]+data-node-context="Inner"/);
   assert.throws(()=>diagramHtmlWithContext({...richSvg,viewBox:null},'Proof',model),/Could not position/);
 });
 
@@ -52,4 +62,27 @@ test('full HTML refuses unsafe external navigation, including on folded nodes',(
     model.nodes[1].link=link;
     assert.throws(()=>diagramHtmlWithContext(richSvg,'Proof',model),/complete http/);
   }
+});
+
+test('node context skips blank text and does not repeat the on-canvas description',()=>{
+  const n=richModel().nodes[0];
+  assert.equal(nodeContext({...n,showDescription:true,notes:'  '}),null);
+  assert.deepEqual(nodeContext({...n,label:'**Entry**',textFormat:'markdown',showDescription:true}),
+    {title:'Entry',description:'',notes:n.notes,link:n.link});
+  const model=richModel();
+  delete model.nodes[0].notes;
+  model.nodes[0].showDescription=true;
+  const html=diagramHtmlWithContext(richSvg,'No additional context on visible nodes',model);
+  assert.doesNotMatch(html,/<script>|data-node-context=/);
+  assert.match(html,/class="hotspot"/);
+});
+
+test('visible context stays inert even when notes contain markup or script-like text',()=>{
+  const model=richModel();
+  const notes='Literal </script><img src="https://example.org/untrusted"> is not markup.';
+  model.nodes[0].notes=notes;
+  const html=diagramHtmlWithContext(richSvg,'Notes',model);
+  assert.ok(html.includes('Literal &lt;/script&gt;&lt;img src=&quot;https://example.org/untrusted&quot;&gt;'));
+  assert.doesNotMatch(html,/<img src="https:\/\/example.org/);
+  assert.equal((html.match(/<\/script>/g)||[]).length,1);
 });

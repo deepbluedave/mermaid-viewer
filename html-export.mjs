@@ -1,3 +1,4 @@
+import {mountNodeContext,nodeContext,nodeContextBadge,nodeContextStyle} from './node-context.mjs?v=node-context-1';
 import {validateNodeLink} from "./node-links.mjs";
 import {validateModel,identityText,containerTitleBox} from "./core.mjs";
 import {presentationModel} from "./presentation.mjs";
@@ -78,8 +79,33 @@ function reviewArtwork(svg,shown){
     const label=`Open source for ${nameOf(n)} (new tab)`;
     return externalLink(n.link,'',` class="hotspot" aria-label="${htmlEscape(label)}" title="${htmlEscape(label)}" style="left:${l}%;top:${t}%;width:${r-l}%;height:${bottom-t}%"`);
   }).join('');
-  return {overlays,box};
+  const context=shown.nodes.flatMap(n=>{
+    const data=nodeContext(n);if(!data)return [];
+    const {x,y}=nodeContextBadge(n);
+    if(x<box.x||x>box.x+box.width||y<box.y||y>box.y+box.height)return [];
+    const left=percent(x,box.x,box.width),top=percent(y,box.y,box.height);
+    return [{
+      badge:`<button type="button" class="context-button" data-node-context="${htmlEscape(n.id)}" aria-label="${htmlEscape('Context for '+data.title)}" aria-expanded="false" aria-controls="context-card" style="left:${left}%;top:${top}%"><span aria-hidden="true">i</span></button>`,
+      data:`<template id="context-${htmlEscape(n.id)}"><span data-title>${htmlEscape(data.title)}</span><span data-description>${htmlEscape(data.description)}</span><span data-notes>${htmlEscape(data.notes)}</span><span data-link>${htmlEscape(data.link)}</span></template>`
+    }];
+  });
+  return {overlays,context,box};
 }
+
+function startReviewContext(mount){
+  const root=document.querySelector('.review-map');
+  mount(root,document.body,id=>{
+    const content=document.getElementById('context-'+id)?.content;
+    if(!content)return null;
+    const read=key=>content.querySelector('[data-'+key+']')?.textContent||'';
+    return {title:read('title'),description:read('description'),notes:read('notes'),link:read('link')};
+  },'context-card');
+}
+
+export const reviewContextScript=`(${startReviewContext.toString()})(${mountNodeContext.toString()});`;
+// Only the fixed, offline card controller is allowed to run; no exported
+// diagram content is interpolated into this script. Sync via the hash test.
+const reviewContextHash='dbATKBL7iCSKptJ/H0z1fxgC3+X8slLsPAXCuLmYAy0=';
 
 // All rich content is inert plain text or escaped, restricted HTTP(S) anchors.
 // The exact native project data is text, not executable JavaScript or a remote fetch.
@@ -88,12 +114,13 @@ export function diagramHtmlWithContext(svg,title,input){
   const all=[...project.nodes,...project.zones,...project.edges];
   const byId=new Map(all.map(obj=>[obj.id,obj]));
   const visible=new Set([...shown.nodes,...shown.zones,...shown.edges].map(obj=>obj.id));
-  const {overlays,box}=reviewArtwork(svg,shown);
+  const {overlays,context,box}=reviewArtwork(svg,shown);
   const reference=referenceSection('Nodes',project.nodes,byId,visible,'node')+
     referenceSection('Groups and zones',project.zones,byId,visible,'zone')+
     referenceSection('Connections',project.edges,byId,visible,'edge');
   const projectText=htmlEscape(JSON.stringify(project,null,2));
-  const base=diagramHtml(svg,title);
+  let base=diagramHtml(svg,title);
+  if(context.length)base=base.replace("default-src 'none';",`default-src 'none'; script-src 'sha256-${reviewContextHash}';`);
   return base.replace('</style>',`
 .review-map{position:relative;width:min(100%,var(--art-width));aspect-ratio:var(--art-ratio);margin:auto}
 .review-map img{position:absolute;inset:0;width:100%;height:100%;max-height:none}
@@ -119,12 +146,14 @@ summary{cursor:pointer;font-weight:600;margin:.55rem 0}
 @media screen and (min-width:700px){.review-map{max-width:calc(max(300px, 100vh - 14rem) * var(--art-ratio))}}
 @media print{.hotspot,nav{display:none}article{break-inside:avoid}}
 </style>`)
+    .replace('</head>',()=>context.length?`<style>${nodeContextStyle}</style>\n</head>`:'</head>')
     .replace(/<figure>(.*?)<\/figure>/s,(_,img)=>`
-<p class="intro">Read-only diagram. ${overlays?'Select a linked node to open its source. ':''}This file includes the full project, including notes and items hidden on the canvas. Share it only with people who should see that context.</p>
+<p class="intro">Read-only diagram. ${overlays?'Select a linked node to open its source. ':''}${context.length?'Hover or focus a circled i to preview context; select it to keep the card open. ':''}This file includes the full project, including notes and items hidden on the canvas. Share it only with people who should see that context.</p>
 <nav aria-label="On this page"><a href="#diagram-details">Diagram details</a><a href="#project-json">Full project JSON</a></nav>
-<figure><div class="review-map" style="--art-width:${box.width}px;--art-ratio:${box.width/box.height}">${img}${overlays}</div></figure>
+<figure><div class="review-map" style="--art-width:${box.width}px;--art-ratio:${box.width/box.height}">${img}${overlays}${context.map(x=>x.badge).join('')}</div></figure>
 <div class="review-details">
 <details id="diagram-details" open><summary>Diagram details</summary>${reference}</details>
 <details id="full-project"><summary>Full project JSON</summary><p>Complete Diagram Studio project, including all objects, connections, positions, settings and metadata. Copy the JSON below to pass it to an agent or save it as a <code>.mermaid-project.json</code> file.</p><pre id="project-json">${projectText}</pre></details>
-</div>`);
+</div>
+${context.map(x=>x.data).join('')}${context.length?`<script>${reviewContextScript}</script>`:''}`);
 }

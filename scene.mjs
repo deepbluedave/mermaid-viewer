@@ -10,10 +10,11 @@ import { bridgedPaths } from './bridges.mjs?v=editor-five-1';
 import {waypointConflicts} from './waypoints.mjs?v=editor-five-1';
 import {diagramTheme} from './themes.mjs?v=editor-five-1';
 import {validateNodeLink} from './node-links.mjs';
+import {nodeContext,nodeContextBadge} from './node-context.mjs?v=node-context-1';
 const ns='http://www.w3.org/2000/svg';
 export const svgElement=(tag,attributes={},text=null)=>{const element=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attributes))if(value!==null&&value!==undefined)element.setAttribute(key,String(value));if(text!==null)element.textContent=text;return element;};
 export const sceneStyle=`.diagram-zone>rect{fill:#eef2f6;fill-opacity:.8;stroke:var(--zone-border,#94a3b8);stroke-width:1;stroke-dasharray:3 3}.diagram-zone>.zone-header{fill:#e2e8f0;fill-opacity:.7;stroke:none}.zone-title>.zone-label-backing{fill:#e2e8f0;fill-opacity:.72;stroke:none}.zone-label{fill:#475569;font:12px system-ui,sans-serif}.diagram-node>.node-shape{fill:#fff;stroke:var(--diagram-ink,#64748b);stroke-width:1.3}.diagram-node text{fill:#1e293b;font:13px system-ui,sans-serif}.edge-line{fill:none;stroke:var(--diagram-ink,#64748b);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}.edge-label rect{fill:var(--label-fill,#fff);stroke:var(--label-border,#e2e8f0);stroke-width:.7}.edge-label text{fill:var(--label-text,#475569);font:11px system-ui,sans-serif}.node-container-title text{font-family:system-ui,sans-serif}`;
-export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix='',exportIds=null,interactiveLinks=false}={}) {
+export function createScene(model,routes,selection=new Set(),{controls=true,tool='select',connectSource=null,hoverId=null,connectTarget=null,dropTarget=null,activeWaypoint=null,quickConnect=false,idPrefix='',exportIds=null,interactiveLinks=false,interactiveContext=false}={}) {
   const fixedLayout=model.settings?.authoredLayout?model:null;
   model=presentationModel(model);
   if(exportIds){
@@ -26,7 +27,7 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
   const scene=svgElement('g',{id:idPrefix+'diagram-scene','data-theme':theme.id,style:`--diagram-ink:${theme.ink};--zone-border:${theme.zoneBorder};--label-border:${theme.labelBorder};--label-fill:${theme.node};--label-text:${theme.zoneText}`});
   const defs=svgElement('defs');const marker=svgElement('marker',{id:idPrefix+'arrowhead',viewBox:'0 0 10 10',refX:10,refY:5,markerWidth:10,markerHeight:10,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});marker.append(svgElement('path',{d:'M0,0 L10,5 L0,10 Z',fill:theme.ink}));defs.append(marker);scene.append(defs);
   const zoneLayer=svgElement('g'),edgeLayer=svgElement('g'),labelLayer=svgElement('g'),zoneTitleLayer=svgElement('g',{class:'zone-titles'}),nodeLayer=svgElement('g'),manualLabelLayer=svgElement('g',{class:'manual-labels'}),controlLayer=svgElement('g',{class:'editor-only'});scene.append(zoneLayer,edgeLayer,labelLayer,zoneTitleLayer,nodeLayer,manualLabelLayer);if(controls)scene.append(controlLayer);
-  const linkLayer=svgElement('g',{class:'node-links-layer'});if(interactiveLinks)scene.insertBefore(linkLayer,controls?controlLayer:null);
+  const linkLayer=svgElement('g',{class:'node-links-layer'});if(interactiveLinks||interactiveContext)scene.insertBefore(linkLayer,controls?controlLayer:null);
   const edgeLabels=layoutEdgeLabels(fixedLayout||model,routes),bridges=bridgedPaths((fixedLayout||model).edges,routes);
   for(const z of [...model.zones].sort((a,b)=>depth(model,a)-depth(model,b))) {
     const colors=objectColors(model,z);
@@ -96,12 +97,21 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
       const next=[...zoneLayer.children].find(g=>{const other=[...model.zones,...model.nodes].find(n=>n.id===g.dataset.objectId);return other&&depth(model,other)>depth(model,n);});zoneLayer.insertBefore(group,next||null);
     }else{addLabelIcon(group,h/2);appendTextLines(text,n,lines,i=>({x:labelX,y:(n.shape==='icon'?(n.iconPosition==='top'?8+lines.length*lineHeight/2:h-lines.length*lineHeight/2-8):n.shape==='person'?h/2+20:h/2)-(lines.length-1)*lineHeight/2+fontSize*.35+i*lineHeight}));group.append(text);nodeLayer.append(group);}
     if(interactiveLinks&&n.link)appendNodeLink(linkLayer,n);
+    if(interactiveContext)appendNodeContext(linkLayer,n,idPrefix);
     if(controls&&n.collapsible!==false&&(n.container||n.collapsed))appendCollapse(controlLayer,n,model.settings.view.scale);
     if(controls&&!n.collapsed&&tool==='select'&&selection.has(n.id)){controlLayer.append(svgElement('rect',{class:'resize-outline',x:n.x,y:n.y,width:w,height:h}));appendResizeHandles(controlLayer,n,model.settings.view.scale);}
     if(controls&&quickConnect&&tool==='select'&&selection.size===1&&selection.has(n.id))appendQuickConnect(controlLayer,n);
     if(controls&&tool==='connect'&&(hoverId===n.id||connectSource===n.id))for(const side of ['north','south','west','east']){const p=sidePoint(n,side);controlLayer.append(svgElement('circle',{class:'connection-handle',cx:p.x,cy:p.y,r:5,'data-connect':n.id,'data-side':side}));}
   }
   return scene;
+}
+function appendNodeContext(layer,n,idPrefix){
+  const data=nodeContext(n);if(!data)return;
+  const {x,y}=nodeContextBadge(n);
+  const g=svgElement('g',{class:'node-context-badge','data-node-context':n.id,role:'button',tabindex:0,
+    'aria-label':'Context for '+data.title,'aria-expanded':'false','aria-controls':idPrefix+'context-card',transform:`translate(${x},${y})`});
+  g.append(svgElement('circle',{r:8}),svgElement('path',{d:'M0,-3.7 V-3.6 M0,-.6 V3.8','aria-hidden':'true'}));
+  layer.append(g);
 }
 function appendNodeLink(layer,n){
   let url;try{url=validateNodeLink(n.link);}catch{return;}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {standaloneDrawingSchema} from '../tools/build-agent-schema.mjs';
-import {browserFreeDrawingGuide,repoDrawingSkill,parseDrawingJSON,openDrawingEnvelope} from '../drawing-skill.mjs';
+import {browserFreeDrawingGuide,repoDrawingSkill,parseDrawingJSON,openDrawingEnvelope,portableExample,makeRevisionContext} from '../drawing-skill.mjs';
 import {iconTurnProof} from '../drawing-playbook.mjs';
 
 const load=(path)=>readFile(new URL('../'+path,import.meta.url),'utf8');
@@ -136,4 +136,21 @@ test('SABSA reference is a generic native project with a readable decision matri
   assert.ok(cell?.label.includes('\n')&&cell.description&&cell.notes,layer+'_'+question);
  }
  for(const id of ['Grant','Revoke','Evidence','Writes'])assert.ok(model.nodes.some(n=>n.id===id),id);
+});
+
+test('optional standalone font size survives import and revision without changing geometry',()=>{
+ const doc=portableExample(),before=openDrawingEnvelope(doc).model;
+ assert.equal(before.settings.fontSize,13);
+ const font=standaloneDrawingSchema().properties.diagram.properties.fontSize;
+ assert.equal(font.type,'integer');
+ assert.equal(font.minimum,10);assert.equal(font.maximum,48);
+ for(const invalid of [9,49,19.5,'19',null])assert.throws(()=>openDrawingEnvelope({...doc,diagram:{...doc.diagram,fontSize:invalid}}),/diagram.fontSize/);
+ const after=openDrawingEnvelope({...doc,diagram:{...doc.diagram,fontSize:19}}).model;
+ assert.equal(after.settings.fontSize,19);
+ assert.deepEqual(after.nodes,before.nodes);
+ assert.deepEqual(after.edges,before.edges);
+ assert.deepEqual(after.zones,before.zones);
+ const {portable,mapping}=makeRevisionContext(after);
+ assert.equal(portable.diagram.fontSize,19);
+ assert.equal(openDrawingEnvelope(portable,()=>mapping).model.settings.fontSize,19);
 });

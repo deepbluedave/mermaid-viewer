@@ -1,3 +1,4 @@
+import {nodeContext,mountNodeContext,installNodeContextStyle} from './node-context.mjs?v=node-context-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -5,11 +6,11 @@ import {createPptxPreview} from './pptx-preview.mjs?v=tab-deck-1';
 import {createPptxDeck} from './pptx-deck-ui.mjs?v=tab-deck-1';
 import {createCompareDialog} from './compare-ui.mjs?v=label-icons-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
-import {createPresentationView} from './presentation-view.mjs?v=node-links-1';
+import {createPresentationView} from './presentation-view.mjs?v=node-context-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=canvas-text-1';
+import {registerWebMCP} from './webmcp.mjs?v=standalone-font-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences as shapeIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
@@ -20,14 +21,14 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=label-icons-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-context-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=markdown-first-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=import-route-repair-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=coordinate-medium-1';
+import {createProjectFiles} from './file-ui.mjs?v=standalone-font-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=standalone-font-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -36,11 +37,13 @@ $('export-format').add(new Option('HTML (view-only)','html'));
 $('export-format').add(new Option('HTML (with links and full context)','html-review'));
 const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('editor'),properties=$('properties');
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
-const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world')});
+const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world'),context:id=>nodeContext(model.nodes.find(n=>n.id===id))});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
 let leftMode='hierarchy',reviewWorkspace=null;
 const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','pptx-deck','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
+installNodeContextStyle(document);
+const contextPreview=mountNodeContext(canvas,document.body,id=>nodeContext(model.nodes.find(n=>n.id===id)),'context-card',viewport);
 let pendingPropertyEdit=null,pendingFontSize=null;
 let editingControls=null,controlEdit=null,propertyHost=properties;
 let files=null,documentId=newSessionId(),lastPaste='',pasteCount=0;
@@ -158,6 +161,7 @@ function updateView() {
   for(const handle of world.querySelectorAll('[data-reconnect]'))handle.setAttribute('r',6/v.scale);
   for(const handle of world.querySelectorAll('[data-connect-create]'))positionQuickConnect(handle,v);
   world.querySelector('.connected-preview-marker')?.setAttribute('r',7/v.scale);
+  contextPreview.place();
   const viewKey=`${v.x},${v.y},${v.scale}`;
   if(viewKey!==drawnView){drawnView=viewKey;editingControls?.viewChanged();files?.changed();}else editingControls?.position();
 }
@@ -215,7 +219,7 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),interactiveContext:!painter&&!gesture&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true,keepAuthored=false}={}) {
@@ -739,7 +743,7 @@ function suggestedConnectionPoint(source,side){
   return {x:anchor.x+x,y:anchor.y+y};
 }
 function beginPointer(event){
-  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice,[data-node-link]'))return;
+  if(busy||gesture||!event.isPrimary||event.button!==0||event.target.closest('.zoom-toolbar,.trace-panel,.route-audit-panel,.file-notice,[data-node-link],[data-node-context]'))return;
   if(editingControls&&!editingControls.beforeAction())return;
   $('error-banner').hidden=true;
   const point=diagramPoint(event),target=event.target;
@@ -927,12 +931,12 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   }
   const svg=exportSvg(exported,exportRoutes),blob=new Blob([svg.text],{type:'image/svg+xml;charset=utf-8'});
   if(type==='html'){
-    const {diagramHtml}=await import('./html-export.mjs?v=review-1');
+    const {diagramHtml}=await import('./html-export.mjs?v=node-context-1');
     download(new Blob([diagramHtml(svg,documentTitle)],{type:'text/html;charset=utf-8'}),title+'.html');
     status('View-only HTML exported. The diagram is embedded in one file.');return;
   }
   if(type==='html-review'){
-    const {diagramHtmlWithContext}=await import('./html-export.mjs?v=review-1');
+    const {diagramHtmlWithContext}=await import('./html-export.mjs?v=node-context-1');
     download(new Blob([diagramHtmlWithContext(svg,documentTitle,exported)],{type:'text/html;charset=utf-8'}),title+'-with-context.html');
     status('HTML exported with clickable links and full project JSON, including hidden notes.');return;
   }
@@ -1089,7 +1093,7 @@ panelMedia.addEventListener('change',()=>{if(panelMedia.matches&&reviewWorkspace
 function openPresentation(invoker){
   if(!prepareFileAction()||files.dialogOpen()||findDialog.isOpen()||examplesDialog.open)return;
   try{
-    const scene=createScene(model,routes,new Set(),{controls:false,interactiveLinks:true,idPrefix:'present-'});
+    const scene=createScene(model,routes,new Set(),{controls:false,interactiveLinks:true,interactiveContext:true,idPrefix:'present-'});
     presentView.show(scene,powerPointTitle(),invoker?.isConnected?invoker:$('btn-view-menu'));
   }catch(e){if(presentDialog.open)presentDialog.close();error(e);}
 }
@@ -1107,7 +1111,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(event.target.closest?.('[data-node-link]')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||pptxDeck.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(event.target.closest?.('[data-node-link],[data-node-context],.context-card')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||pptxDeck.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
   if(tracePanel.picking()&&event.target.closest?.('#viewport')){
     if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
     if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}
