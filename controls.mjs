@@ -55,6 +55,7 @@ export function createEditingControls(api) {
   function reason(command, target) {
     if (state().busy || state().gesture) return 'Wait for the current operation to finish';
     const n = targetItem(target);
+    if(command==='collapse'&&n?.collapsible===false)return 'This container stays expanded';
     if(command==='insert-step'&&(state().review||!n||!state().model.edges.includes(n)||n.source===n.target))return 'Select a connector between two different objects';
     if(command==='copy'&&!target.ids.length)return 'Select diagram objects to copy';
     if(command==='undo'&&!state().history.past.length&&!state().pendingUndo)return 'There are no edits to undo';
@@ -76,11 +77,11 @@ export function createEditingControls(api) {
   function objectDefinitions(target) {
     const n = targetItem(target), row = (command, label) => ({command, label,submenu:['shape','style','arrows','align','distribute'].includes(command)});
     switch (target.kind) {
-      case 'node': return [row('label', 'Edit label'), row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect from here'), row('fit-label', 'Fit to label'), {command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.container?[row('collapse',n.collapsed?'Expand container':'Collapse container')]:[]), row('container', n?.container ? 'Disable container' : 'Enable container'), row('details', 'Details'), row('delete', 'Delete node')];
+      case 'node': return [row('label', 'Edit label'), row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect from here'), row('fit-label', 'Fit to label'), {command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.container&&n.collapsible!==false?[row('collapse',n.collapsed?'Expand container':'Collapse container')]:[]), row('container', n?.container ? 'Disable container' : 'Enable container'), row('details', 'Details'), row('delete', 'Delete node')];
       case 'connection': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('style', 'Line style'), row('arrows', 'Arrows'), row('waypoint', target.point ? 'Add waypoint here' : 'Add waypoint'), row('attachments', 'Attachments'), row('reset-label', 'Reset label position'), row('reset-route', 'Reset route'), row('details', 'Details'), row('delete', 'Delete connection')];
       case 'label': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('reset-label', 'Reset label position'), row('connection-actions', 'Connection actions')];
       case 'waypoint': return [row('remove-waypoint', 'Remove waypoint'), row('connection-actions', 'Connection actions')];
-      case 'zone': return [row('label', 'Edit label'),{command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, row('collapse',n?.collapsed?'Expand zone':'Collapse zone'),row('fit-zone', 'Fit to contents'), row('padding', 'Padding'), row('color', 'Color'), row('details', 'Details'), row('delete', 'Delete zone')];
+      case 'zone': return [row('label', 'Edit label'),{command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.collapsible!==false?[row('collapse',n?.collapsed?'Expand zone':'Collapse zone')]:[]),row('fit-zone', 'Fit to contents'), row('padding', 'Padding'), row('color', 'Color'), row('details', 'Details'), row('delete', 'Delete zone')];
       case 'multiple': return [row('align', 'Align'), row('distribute', 'Distribute'), ...(hasZones(target) ? [row('fit-zone', 'Fit selected zones')] : []), row('details', 'Details'), row('delete', 'Delete selection')];
       default: return [row('node', target.point ? 'Add node here' : 'Add node'), row('zone', target.point ? 'Add zone here' : 'Add zone'), row('fit-diagram', 'Fit diagram')];
     }
@@ -211,6 +212,7 @@ export function createEditingControls(api) {
       row('export-pdf','Export PDF','Export','pdf print A4 document share',{safe:true}),
       row('export-svg','Export SVG','Export','vector image',{safe:true}),
       row('export-png','Export PNG','Export','raster image',{safe:true}),
+      row('export-jpeg','Export high-quality JPEG','Export','jpg jpeg raster image',{safe:true}),
       row('export-mermaid','Export Mermaid source','Export','mmd code text',{safe:true}),
       row('source','Open Mermaid source panel','View','mmd code text'),
       row('examples','Open examples gallery','File','templates AWS Kanban'),
@@ -288,7 +290,7 @@ export function createEditingControls(api) {
     switch (target.kind) {
       case 'node': return [row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect'), row('fit-label', 'Fit to label')];
       case 'connection': return [row('style', 'Line style'), row('arrows', 'Arrows'), row('waypoint', 'Add waypoint'), row('attachments', 'Attachments')];
-      case 'zone': return [row('collapse',n?.collapsed?'Expand zone':'Collapse zone'),row('fit-zone', 'Fit to contents'), row('padding', 'Padding'), row('color', 'Color')];
+      case 'zone': return [...(n?.collapsible!==false?[row('collapse',n?.collapsed?'Expand zone':'Collapse zone')]:[]),row('fit-zone', 'Fit to contents'), row('padding', 'Padding'), row('color', 'Color')];
       case 'multiple': return [row('align', 'Align'), row('distribute', 'Distribute'), ...(hasZones(target) ? [row('fit-zone', 'Fit zones')] : [])];
       case 'waypoint': return [row('remove-waypoint', 'Remove waypoint'), row('connection-actions', 'Connection actions')];
       default: return [];
@@ -390,7 +392,7 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
+    if (command === 'export') return menu(target,anchor,invoker,[{command:'preview-pptx',label:'Preview PowerPoint slide…'},{command:'export-svg',label:'SVG image'},{command:'export-png',label:'PNG image'},{command:'export-jpeg',label:'JPEG image (high quality)'},{command:'export-pdf',label:'PDF (one page)'},{command:'export-drawio',label:'Editable draw.io'},{command:'export-pptx-editable',label:'Editable PowerPoint'},{command:'export-pptx',label:'PowerPoint – exact picture'},{command:'export-mermaid',label:'Mermaid source'},{command:'export-mermaid-portable',label:'Portable Mermaid'}],'Export',parentMenu('export'));
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
       api.openProperties(); const panel = document.querySelector('.properties-panel');
@@ -551,7 +553,7 @@ export function createEditingControls(api) {
   }
   function render() {
     $('btn-theme').textContent=`Theme · ${diagramTheme(state().model).name}`;renderTheme();
-    const target = currentTarget(), n = targetItem(target), actions = barActions(target), key = JSON.stringify([target.kind, target.ids, target.index, hasZones(target)]);
+    const target = currentTarget(), n = targetItem(target), actions = barActions(target), key = JSON.stringify([target.kind, target.ids, target.index, hasZones(target), n?.collapsible!==false]);
     renderDesktop(target);
     const name = target.kind === 'multiple' ? `${target.ids.length} objects selected` : target.kind === 'canvas' ? 'Select an object to edit it' : target.kind === 'waypoint' ? `Waypoint ${target.index + 1} · ${(n?identityText(n):'Connection')}` : `${{node:'Node', connection:'Connection', zone:'Zone'}[target.kind]} · ${(n?identityText(n)||n.id:'')}`;
     $('selection-name').textContent = name; $('selection-name').title = name; $('selection-name').setAttribute('aria-label', name);

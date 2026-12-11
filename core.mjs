@@ -96,6 +96,12 @@ export function nodeMetrics(node,fontSize=13) {
 }
 export const containers=model=>items(model).filter(n=>model.zones.includes(n)||n.container);
 export const isContainer=(model,n)=>Boolean(n&&(model.zones.includes(n)||n.container));
+export const isCollapsible=(model,n)=>isContainer(model,n)&&n.collapsible!==false;
+export function setContainerCollapsible(model,n,enabled){
+  if(!isContainer(model,n)||typeof enabled!=='boolean')throw new Error('Choose a container and a Boolean collapsible setting.');
+  if(enabled)delete n.collapsible;
+  else{n.collapsible=false;delete n.collapsed;}
+}
 export function isAncestor(model,id,childId){let parent=object(model,childId)?.parentId;const seen=new Set();while(parent&&!seen.has(parent)){if(parent===id)return true;seen.add(parent);parent=object(model,parent)?.parentId;}return false;}
 export const related=(model,a,b)=>a.id===b.id||isAncestor(model,a.id,b.id)||isAncestor(model,b.id,a.id);
 const insetRatio=n=>n.shape==='circle'?.2:n.shape==='diamond'?.26:['cloud','hexagon'].includes(n.shape)?.15:0;
@@ -139,7 +145,7 @@ export function containingParent(model,item,excluded=new Set(),reference=contain
 export function setNodeContainer(model,id,enabled,{expand=true,centred=false}={}){
   const n=object(model,id);if(!model.nodes.includes(n))throw new Error('Choose a node.');
   if(enabled){const cx=n.x+n.width/2,cy=n.y+n.height/2;if(!n.container&&n.manualSize)n.containerSize=copy(n.manualSize);n.container=true;n.width=Math.max(n.width,320);n.height=Math.max(n.height,240);if(n.shape==='circle')n.width=n.height=Math.max(n.width,n.height);if(n.manualSize)n.manualSize={width:n.width,height:n.height};if(centred){n.x=cx-n.width/2;n.y=cy-n.height/2;}}
-  else{for(const child of items(model).filter(c=>c.parentId===id))child.parentId=n.parentId;delete n.container;delete n.collapsed;if(n.containerSize)n.manualSize=copy(n.containerSize);else delete n.manualSize;delete n.containerSize;resizeNode(n,diagramFontSize(model));}
+  else{for(const child of items(model).filter(c=>c.parentId===id))child.parentId=n.parentId;delete n.container;delete n.collapsed;delete n.collapsible;if(n.containerSize)n.manualSize=copy(n.containerSize);else delete n.manualSize;delete n.containerSize;resizeNode(n,diagramFontSize(model));}
   if(expand)expandZones(model);
 }
 function collapseEmptyParents(model,ids){for(const id of ids){const n=model.nodes.find(n=>n.id===id);if(n?.container&&!items(model).some(child=>child.parentId===id))setNodeContainer(model,id,false,{expand:false});}}
@@ -316,7 +322,7 @@ export function toMermaid(model,{portable=false,layout=false}={}) {
     const colors=objectColors(model,n),appearanceDefaults={};
     for(const [key,value]of [['backgroundColor',colors.background],['fontColor',colors.font],['borderColor',model.zones.includes(n)?theme.zoneBorder:theme.ink],['borderWidth',model.zones.includes(n)?1:1.3]])if(n[key]===undefined)appearanceDefaults[key]=value;
     const metadata={id:n.id,appearanceDefaults,textFormat:n.textFormat||'plain',displayText:rawDisplayText(n)};
-    for(const key of ['icon','iconForm','iconPosition','iconSize','textFormat','collapsed','showDescription','description'])if(n[key]!==undefined)metadata[key]=n[key];
+    for(const key of ['icon','iconForm','iconPosition','iconSize','textFormat','collapsed','collapsible','showDescription','description'])if(n[key]!==undefined)metadata[key]=n[key];
     if(n.showDescription)metadata.label=n.label;
     if(portable)metadata.shape=n.shape;
     source.push('  %% diagram-studio-object '+JSON.stringify(metadata));
@@ -362,6 +368,8 @@ export function validateModel(input) {
     for(const field of ['borderColor','color','fontColor','labelBackgroundColor'])if(n[field]!==undefined&&!/^#[\da-f]{6}$/i.test(n[field]))throw new Error('Use a six-digit hex color.');
   }
   for (const n of items(model)) {
+    if(n.collapsible!==undefined&&(typeof n.collapsible!=='boolean'||!isContainer(model,n)))throw new Error('Only containers can have a Boolean collapsible setting.');
+    if(n.collapsed&&n.collapsible===false)throw new Error('A non-collapsible container must be expanded.');
     if(n.collapsed!==undefined&&(typeof n.collapsed!=='boolean'||!isContainer(model,n)))throw new Error('Only containers can collapse.');
     if(n.shape==='icon'){if(!/^[A-Za-z][\w-]*:[A-Za-z0-9][\w-]*$/.test(n.icon||'studio:human'))throw new Error('Use an icon reference such as studio:agent.');if(!['none','square','circle','rounded'].includes(n.iconForm||'none')||!['top','bottom'].includes(n.iconPosition||'bottom')||!Number.isFinite(n.iconSize||48)||(n.iconSize||48)<48||(n.iconSize||48)>256)throw new Error('Invalid icon form, label position or size (48–256).');}
     if(n.showDescription!==undefined&&typeof n.showDescription!=='boolean')throw new Error('Invalid description display setting.');
