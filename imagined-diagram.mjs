@@ -1,5 +1,6 @@
-import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1';
+import {emptyModel,validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
+import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';
 
 const shapeNames=['rectangle','rounded','diamond','circle','cylinder','stadium','hexagon','document','cloud','person','icon'];
@@ -15,7 +16,7 @@ const bounds={id:ident,label:str(),x:coord,y:coord,width:dim,height:dim,parentId
 const required=['id','label','x','y','width','height'];
 export const imaginedDiagramSchema=obj({
  zones:{type:'array',maxItems:70,items:obj(bounds,required)},
- nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
+ nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
  connections:{type:'array',maxItems:200,items:obj({
    id:ident,source:ident,target:ident,label:str(180),sourceSide:{type:'string',enum:cardinal},targetSide:{type:'string',enum:cardinal},
    points:{type:'array',minItems:2,maxItems:MAX_AUTHORED_POINTS,items:obj({x:coord,y:coord},['x','y'])},
@@ -75,7 +76,7 @@ const examples=[
 export function imaginedGuide(exampleId){
   if(exampleId!==undefined&&!examples.some(e=>e.id===exampleId))throw new Error('Choose an example ID returned by the guide.');
   return {version:1,coordinates:'Absolute canvas units, x right and y down. Supply entire polylines including attachment points, not routing hints.',
-    rules:['Decide what the reader should see first; place all boxes and zones before drawing paths.',
+    rules:['Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
       'Use generous dimensions and leave space for labels and boundary captions; fit children inside parents.',
       'Keep the same identifiers and endpoints if revising an existing diagram. Studio validates structure, not the intended meaning.',
       'Read get_diagram for expectedRevision, then call submit_llm_imagined_diagram with a title and diagram. It opens a separate unsaved tab; the old tab stays untouched.',

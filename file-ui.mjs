@@ -1,9 +1,9 @@
-import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=portable-skill-1';
+import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=node-links-1';
 import {projectContentKey,describeDocument} from './document-state.mjs?v=imagined-1';
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
 import {createGitHubImportDialog} from './github-import-ui.mjs?v=editor-five-1';
-import {validateModel} from './core.mjs?v=authored-fold-1';
+import {validateModel} from './core.mjs?v=authored-fold-1-node-links-1';
 
 const $=id=>document.getElementById(id);
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];

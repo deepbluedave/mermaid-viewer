@@ -1,3 +1,4 @@
+import {validateNodeLink} from './node-links.mjs';
 import {validateAuthoredPath} from './authored-path.mjs';
 import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
@@ -349,6 +350,7 @@ export function validateModel(input) {
     if (!/^[A-Za-z_][\w-]*$/.test(n.id) || ids.has(n.id)) throw new Error('Object IDs must be unique Mermaid identifiers.');
     ids.add(n.id);
     if(n.attributes!==undefined){if(!model.nodes.includes(n))throw new Error('Only nodes can have attributes.');validateNodeAttributes(n.attributes);}
+    if(n.link!==undefined){if(!model.nodes.includes(n))throw new Error('Only nodes can have external links.');validateNodeLink(n.link);}
     if (typeof n.label !== 'string' || n.label.length > 10000) throw new Error('Invalid object label.');
     for(const field of ['description','notes'])if(n[field]!==undefined&&(typeof n[field]!=='string'||n[field].length>(field==='notes'?100000:20000)))throw new Error(`Invalid object ${field}.`);
   }
