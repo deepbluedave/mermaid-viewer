@@ -24,6 +24,13 @@ Default to short plain labels, especially in dense architectures, matrices, floo
 - `showDescription: true` replaces the visible label with the node's non-empty `description`; it does not append a subtitle. Keep a short `label` for the node's name. If you want a visible title and detail, put both in the description on separate lines. Use a wider or taller card and recheck layout and ports.
 - `textFormat: "markdown"` applies to the visible label or description. Use it sparingly for **bold**, *italic* and line breaks (JSON `\n`). No HTML, Markdown links, lists, headings or code. Keep hyperlinks in the node's `link` field. Omit both options when ordinary labels do the job.
 
+## Compose the story before placing boxes
+
+1. **Semantics:** Identify the actors, evidence, decisions, and flows that answer the brief. Name the relationships before drawing them.
+2. **Composition:** Ask: What should the reader notice first? What should they compare? What should they take away? Choose a layout that makes that relationship visible. For example, use two parallel lanes and a shared evidence panel to compare two forces; use a main path and a separate return lane for a workflow. Do not use a grid of identical cards if it hides the distinction that matters.
+3. **Spatial reasoning:** Now assign coordinates. Reserve room for headings, boundaries, labels and alternate routes; solve the ports and bends on graph paper.
+4. **Verification:** Check geometry and meaning separately. If you can render once, review at the intended zoom for reading order, typography, spacing and density. If you cannot render, check geometry and say that visual review is unverified. A clean route audit does not mean the story is clear.
+
 ## Reason on graph paper before rendering
 
 - **Extract the graph:** List actors, actions, stores, boundaries and evidence. For every required flow, name the source, verb or data, and destination. Keep different deployment options as alternative branches, not serial hops. Mark unknowns instead of inventing them.
@@ -34,7 +41,7 @@ Default to short plain labels, especially in dense architectures, matrices, floo
 
 For a default icon with label below, Studio attaches to a 48×48 visible glyph centred in the node width and starting at y + 8, not to the node bounding rectangle. For a west-to-south turn, match the bend's y to the source port and its x to the target port. Example: source west (296, 652), target south (120, 496), so bend (120, 652). Verify clear geometry without deleting the rollback flow.
 
-Optional visual references: see the [Drawing Playbook](https://deepbluedave.github.io/mermaid-viewer/agent.html#drawing-playbook) for worked icon, workflow and physical-plan layouts. Study the [design references](https://deepbluedave.github.io/mermaid-viewer/agent.html#design-references) for full-size views and their source files. Borrow their visual rules, not their subject or coordinates.
+Use the worked layouts and design references below. Borrow their visual rules, not their subject or coordinates.
 
 ## Style and bundled icons
 
@@ -49,7 +56,9 @@ For most diagrams, keep the regular boxes consistent. Use a distinct outline or 
 | System or server | `studio:server` |
 | Cloud | `studio:cloud` |
 
-To keep construction simple, use rectangles or rounded cards and named midpoints. Given (x, y, w, h), the west/east ports are (x, y + h/2) and (x + w, y + h/2); the north/south ports are (x + w/2, y) and (x + w/2, y + h). The same applies with a label icon. For each route include both endpoints in `points`, not just the bend. A straight route takes two points; to change direction, use elbows that preserve the stated departure and arrival sides. Do not use the browser form's `bends` shortcut in a standalone file.
+For other exact icon IDs, inspect the [bundled icon manifest](https://deepbluedave.github.io/mermaid-viewer/vendor/icons/manifest.json) and the relevant pack JSON in the same directory. Use the pack prefix plus the icon name.
+
+To keep construction simple, use rectangles or rounded cards and named midpoints. Given (x, y, w, h), the west/east ports are (x, y + h/2) and (x + w, y + h/2); the north/south ports are (x + w/2, y) and (x + w/2, y + h). The same applies with a label icon. For each route include both endpoints in `points`, not just the bend. A straight route takes two points; to change direction, use elbows that preserve the stated departure and arrival sides. Do not use `bends` in a standalone file.
 
 For citations, prefer a section or page that supports the specific node. If one general reference covers a whole diagram, link it once rather than duplicating it on unrelated nodes. Leave an unsupported link blank by omitting `link`.
 
@@ -191,4 +200,4 @@ These show more detailed layouts. Inspect them as data to learn from their geome
 
 1. Check JSON syntax, unique IDs, parent containment, every side and point, and route/label clearance. Walk the main and exception paths. Check specific claims against their cited sources. A schema can check field shapes but not visual quality or accuracy.
 2. If you have this repository locally and Node.js, optionally run `node tools/check-imagined-layout.mjs your-diagram.imagined.json`. It uses the same file parser as Studio. Do not fetch or install anything solely to run this check; otherwise review the file yourself and don't claim the tool ran.
-3. Give the user one `<name>.imagined.json` attachment. If you can't attach files, return one JSON code block they can save as a file. The recipient can use **File → Open Imagined Layout…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). This is for the recipient, not a prerequisite for the authoring agent.
+3. Give the user one `<name>.imagined.json` attachment. If you can't attach files, return one JSON code block they can save as a file. The recipient can use **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). This is for the recipient, not a prerequisite for the authoring agent.

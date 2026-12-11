@@ -14,13 +14,13 @@ Open [the editor](http://127.0.0.1:8000/viewer.html). No npm install, build, CDN
 
 ## Use any agent without a browser connection
 
-1. Choose **File → Copy Drawing Skill**, optionally write a brief, and paste the skill into your chosen agent. It contains the format and a worked example, not your current diagram by default.
-2. Ask for an **.imagined.json** file or one JSON block.
-3. Use **File → Open Imagined Layout** to choose the file or paste JSON. Ordinary **Open** also recognises .imagined.json. Studio validates positions and paths and opens a new unsaved editable tab, without running code or overwriting the original.
+1. Give your agent the [Markdown drawing guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) and a brief. It covers visual composition, exact routes, worked examples and bundled icons. No browser or WebMCP is needed.
+2. Ask for a standalone `.imagined.json` file. If the agent returns a JSON block, save it as a file.
+3. Use **File → Open…**. Studio validates the layout and opens a new editable tab without overwriting your current diagram. The same Open command handles normal project JSON, Mermaid and ZIPs.
 
-For a revision of an Imagined Layout with exact paths, explicitly include the current geometry in the skill. IDs are replaced with anonymous aliases; labels and notes are separate opt-ins. Inspect the preview before sharing. Return the revision token and aliases unchanged. In the same browser tab, Studio can restore original IDs and private text using its local in-memory snapshot, then **Review → Compare** can compare layouts. If the snapshot is no longer available, the file still opens with the returned data. The snapshot is not written to disk or sent to the agent.
+For a revision with exact paths, use **File → Copy Drawing Skill…** and explicitly include the current geometry. IDs are replaced with anonymous aliases; labels and notes are separate opt-ins. Inspect the preview before sharing. Return the revision token and aliases unchanged. In the same Studio session, Studio can restore original IDs and private text using its local in-memory snapshot, then **Review → Compare** can compare layouts. If the snapshot is no longer available, the file still opens with the returned data. The snapshot is not written to disk or sent to the agent.
 
-For agents without an interactive browser, share the [standalone Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) and ask for an `.imagined.json` file.
+The old `agent.html` link redirects to the Markdown guide. WebMCP remains available in compatible clients.
 
 Repository agents can use [the Drawing Skill](.agents/skills/studio-imagined-drawing/SKILL.md), with the same worked example. Maintainers regenerate it with `npm run build:drawing-skill`; tests check it agrees with the in-app skill.
 
@@ -323,19 +323,3 @@ Open **Examples** to see all three expandable categories and their counts at onc
 In WebMCP, use read-only `explore_designs({category:"aws-architecture"})` or
 `explore_designs({category:"kanban-workflows"})`. The existing `purpose` filter still works,
 and can be combined with `category`. Omit both for the whole catalogue.
-
-### Draw with a browser agent without WebMCP
-
-Give the agent the normal editor link and your drawing brief. **Imagine a diagram** shows a complete JSON example and a labelled **Diagram JSON** input. The agent can author one complete layout and select **Draw diagram** to open an editable draft. Link directly to `viewer.html#imagine` to open the panel on arrival. No account integration, clipboard permission or developer tools required.
-
-**Revise the current diagram** exposes an Imagined Layout on demand, with anonymous IDs and no real labels, notes or links unless selected. Keep the revision token and IDs for objects being revised. The result opens beside the original by default. For an eligible local Edit tab without a pending source draft, explicitly select **Replace current tab** to commit the revision as one Undo step.
-
-In **Imagine a diagram → Icons**, use the exact `pack:name` references shown beside common roles, or filter **Browse or search all icon packs**. Add `"shape":"icon"` and `"icon":"studio:agent"` (for example) to a node; no file uploads, extensions or WebMCP are needed. Choose the **Agent reviews a document** example for ready-to-draw icon JSON.
-
-For technical diagrams, choose **Technical metadata · identity gateway** for a worked example. Use `description` and `notes` for useful context and `attributes` on nodes for searchable facts such as `Access: Read only`. Existing labels, notes, attributes and links stay out of shared revision context unless explicitly selected.
-
-### Dedicated agent entry point
-
-Use [`agent.html`](https://deepbluedave.github.io/mermaid-viewer/agent.html) when you can give the agent a direct link. The example, form, optional icon lookup, and [JSON schema](imagined-layout.schema.json) are all available from the same page before the editor loads. Submit one layout, then view the editable draft in the Studio frame. To revise a supported authored layout, read the current JSON and retain its revision token; every submission opens a separate draft tab. Closing or reloading the page is not a substitute for saving an editable project.
-
-The [Drawing Playbook](https://deepbluedave.github.io/mermaid-viewer/agent.html#drawing-playbook) teaches agents to solve graph semantics and geometry before submitting. It includes verified worked layouts for icons, decision workflows and physical plans. Invalid midpoint routes report the actual ports and, when appropriate, a candidate elbow to check for clearance.

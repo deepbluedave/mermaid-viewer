@@ -1,6 +1,3 @@
-import {installAgentFrame} from './agent-frame.mjs?v=1';
-import {createImagineEntry,expandImagineShortcuts} from './imagine-entry.mjs?v=canvas-text-1';
-import {parseDrawingJSON,openDrawingEnvelope,makeRevisionContext} from './drawing-skill.mjs?v=canvas-text-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
@@ -27,10 +24,10 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=label-icons-1'
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=tab-deck-1';
+import {createEditingControls} from './controls.mjs?v=markdown-first-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=canvas-text-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=canvas-text-1';
+import {createProjectFiles} from './file-ui.mjs?v=markdown-first-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=markdown-first-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -167,7 +164,6 @@ function updateView() {
 function pendingUndo(){return Boolean(pendingPropertyEdit?.before&&JSON.stringify(pendingPropertyEdit.before)!==JSON.stringify(model));}
 function updateControls() {
   if(files)dirty=files.state().dirty;
-  $('btn-imagine').disabled=busy;
   $('btn-undo').disabled=busy||!(history.past.length||pendingUndo());$('btn-redo').disabled=busy||!history.future.length;
   $('btn-delete').disabled=busy||!selection.size;$('btn-discard').disabled=busy||!sourceDirty;
   $('btn-delete').title=activeWaypoint?'Delete waypoint':'Delete selected objects';$('btn-delete').setAttribute('aria-label',$('btn-delete').title);
@@ -357,7 +353,7 @@ function executeControl(command,target,value){
     case 'new':files.newDiagram();break;
     case 'open':files.open();break;
     case 'open-github':files.showGitHub();break;
-    case 'drawing-skill':case 'open-imagined':if(!files.dialogOpen()&&prepareFileAction())drawingSkill.show(command==='drawing-skill'?'copy':'open',target.invoker||$('btn-project-menu'));break;
+    case 'drawing-skill':if(!files.dialogOpen()&&prepareFileAction())drawingSkill.show(target.invoker||$('btn-project-menu'));break;
     case 'examples':showExamples($('btn-examples'));break;
     case 'save':saveProject();break;
     case 'save-as':files.save(true);break;
@@ -1188,39 +1184,9 @@ files=createProjectFiles({
     if(opened){history.past=[];history.future=[];if(!project)fit();updateControls();}return opened;
   }
 });
-const drawingSkill=createDrawingSkillUI({getModel:()=>model,rememberRevision:files.rememberRevision,openDrawing:files.openPortableText});
-const canReplaceImagined=()=>!reviewWorkspace&&!sourceDirty&&!files.state().connected;
-const drawImaginedText=text=>files.openPortableText(JSON.stringify(expandImagineShortcuts(parseDrawingJSON(text))));
-const imagineEntry=createImagineEntry({
-  model:()=>model,revision:currentRevision,remember:files.rememberRevision,canReplace:canReplaceImagined,
-  draw:drawImaginedText,
-  async replace(text,context){
-    if(!canReplaceImagined())throw new Error('This tab cannot be replaced here. Draw the revision in a new tab.');
-    if(!context||context.before!==currentRevision())throw new Error('The original changed. Show the current layout again before replacing.');
-    const data=expandImagineShortcuts(parseDrawingJSON(text));
-    if(data.revision!==context.token)throw new Error('Keep the exact revision token from the displayed current layout to replace this tab.');
-    const {model:next}=openDrawingEnvelope(data,token=>token===context.token?context.mapping:null);
-    // Keep the document’s preferences and camera. This operation changes its diagram, not its file identity.
-    next.settings={...model.settings,authoredLayout:true};
-    const carry={node:['container','containerSize','collapsed','collapsible','borderWidth','borderStyle','showDescription','iconSize','iconForm'],zone:['collapsed','collapsible','padding','borderWidth','borderStyle','showDescription'],edge:['textFormat','borderWidth','labelBackgroundColor','fontColor']};
-    for(const [type,list] of [['node',next.nodes],['zone',next.zones],['edge',next.edges]])for(const item of list){
-      const previous=object(model,item.id);
-      if(!previous||!(type==='node'?model.nodes:type==='zone'?model.zones:model.edges).includes(previous))continue;
-      for(const key of carry[type])if(previous[key]!==undefined)item[key]=copy(previous[key]);
-    }
-    pruneAttachmentOrders(next);
-    if(!await runAsync('Current diagram replaced. Undo restores the original.',async()=>{
-      model=next;selection.clear();activeWaypoint=activeLabel=null;
-    },{forceSource:true,keepAuthored:true}))throw new Error('Could not replace the diagram. The original was kept.');
-  },
-});
-function showImagine(invoker){
-  if(!drawingSkill.isOpen()&&!files.dialogOpen()&&!examplesDialog.open&&!pptxPreview.isOpen()&&!pptxDeck.isOpen()&&!compareDialog.isOpen()&&prepareFileAction())imagineEntry.show(invoker);
-}
-$('btn-imagine').addEventListener('click',e=>showImagine(e.currentTarget));
-window.addEventListener('hashchange',()=>{if(location.hash==='#imagine')showImagine($('btn-imagine'));});
+const drawingSkill=createDrawingSkillUI({getModel:()=>model,rememberRevision:files.rememberRevision});
 function textEditing(target){return target?.matches?.('input,textarea,select')||target?.isContentEditable;}
-function canClipboard(target){return !imagineEntry.isOpen()&&!drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!pptxDeck.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
+function canClipboard(target){return !drawingSkill.isOpen()&&!pptxPreview.isOpen()&&!pptxDeck.isOpen()&&!presentDialog.open&&!textEditing(target)&&!busy&&!gesture&&!examplesDialog.open&&!files.dialogOpen()&&!iconPicker.isOpen();}
 function copiedText(ids=selection){if(!prepareFileAction())return null;return copyFragment(model,new Set(ids),documentId);}
 async function copySelection(ids=selection){
   try{const text=copiedText(ids);if(!text)return;if(!navigator.clipboard?.writeText)throw new Error('Use Ctrl/Cmd+C on the canvas to copy in this browser.');await navigator.clipboard.writeText(text);status('Diagram selection copied, including descendants and internal connections.');}
@@ -1269,7 +1235,7 @@ function agentState(){
  const f=files.state(),project=reviewWorkspace?{...model,settings:{...model.settings,view:reviewWorkspace.view}}:model;return{model:project,revision:currentRevision(),selection,
  file:{name:f.name,dirty:f.dirty,connected:f.connected,autosave:f.autosave,paused:f.paused||null},
  reviewing:Boolean(reviewWorkspace),
- blocked:imagineEntry.isOpen()?'Close Imagine a diagram before editing.':drawingSkill.isOpen()?'Close the Drawing Skill or Imagined Layout dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':pptxDeck.isOpen()?'Close the deck export first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
+ blocked:drawingSkill.isOpen()?'Close the Drawing Skill dialog first.':compareDialog.isOpen()?'Close What changed? before editing.':pptxPreview.isOpen()?'Close the slide preview first.':pptxDeck.isOpen()?'Close the deck export first.':presentDialog.open?'Exit Presentation Mode before editing.':examplesDialog.open?'Close the example gallery first.':findDialog.isOpen()?'Close Find in diagram first.':iconPicker.isOpen()?'Close the icon picker first.':busy?'The editor is busy.':gesture?'Finish the current canvas gesture.':controlEdit||pendingPropertyEdit||pendingFontSize!==null?'Finish the current property edit.':sourceDirty?'Apply or discard the Mermaid source draft first.':files.dialogOpen()?'Close the file dialog first.':f.paused==='conflict'?'Resolve the external file conflict first.':null};
 }
 function checkAgent(signal){if(signal?.aborted)throw new Error('Tool execution cancelled; no edits applied.');if(reviewWorkspace)throw new Error('Return to Edit before changing the diagram.');const block=agentState().blocked;if(block)throw new Error(block);}
 async function commitAgent(next,message,{signal}={}){
@@ -1295,20 +1261,5 @@ async function enableWebMCP(){
 }
 window.addEventListener('pagehide',()=>webmcpRegistration?.dispose());
 window.addEventListener('pageshow',event=>{if(event.persisted&&router)enableWebMCP();});
-function startAgentFrame(){
-  return installAgentFrame({
-    async submit(text){
-      await drawImaginedText(text);
-      return {title:powerPointTitle(),nodes:model.nodes.length,connections:model.edges.length,zones:model.zones.length};
-    },
-    read(options={}){
-      if(!prepareFileAction())throw new Error('Finish the current editor action first.');
-      const privacy=Object.fromEntries(['labels','notes','links','attributes'].map(k=>[k,options?.[k]===true]));
-      const {portable,mapping}=makeRevisionContext(model,privacy);
-      files.rememberRevision(portable.revision,mapping);
-      return portable;
-    }
-  });
-}
-async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();if(location.hash==='#imagine')showImagine($('btn-imagine'));if(!startAgentFrame())await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
+async function start(){try{initializeMermaid();await AvoidLib.load(new URL('./vendor/libavoid/dist/libavoid.wasm',import.meta.url).href);router=new DiagramRouter(AvoidLib.getInstance());model=emptyModel();syncSource(true);draw();loading(false);fit();files.start();await enableWebMCP();status('Ready. Import, arrange, and evolve your diagram.');}catch(e){loading(false);error(e);}}
 loading(true,'Starting local engines…');start();

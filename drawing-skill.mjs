@@ -1,4 +1,4 @@
-import {drawingMethod,iconTurnProof} from './drawing-playbook.mjs?v=1';
+import {drawingMethod,iconTurnProof} from './drawing-playbook.mjs?v=markdown-first-1';
 import {newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=canvas-text-1';
 import {validateModel} from './core.mjs?v=label-icons-1';
@@ -44,20 +44,27 @@ Default to short plain labels, especially in dense architectures, matrices, floo
 - \`showDescription: true\` replaces the visible label with the node's non-empty \`description\`; it does not append a subtitle. Keep a short \`label\` for the node's name. If you want a visible title and detail, put both in the description on separate lines. Use a wider or taller card and recheck layout and ports.
 - \`textFormat: "markdown"\` applies to the visible label or description. Use it sparingly for **bold**, *italic* and line breaks (JSON \`\\n\`). No HTML, Markdown links, lists, headings or code. Keep hyperlinks in the node's \`link\` field. Omit both options when ordinary labels do the job.
 
+## Compose the story before placing boxes
+
+1. **Semantics:** Identify the actors, evidence, decisions, and flows that answer the brief. Name the relationships before drawing them.
+2. **Composition:** Ask: What should the reader notice first? What should they compare? What should they take away? Choose a layout that makes that relationship visible. For example, use two parallel lanes and a shared evidence panel to compare two forces; use a main path and a separate return lane for a workflow. Do not use a grid of identical cards if it hides the distinction that matters.
+3. **Spatial reasoning:** Now assign coordinates. Reserve room for headings, boundaries, labels and alternate routes; solve the ports and bends on graph paper.
+4. **Verification:** Check geometry and meaning separately. If you can render once, review at the intended zoom for reading order, typography, spacing and density. If you cannot render, check geometry and say that visual review is unverified. A clean route audit does not mean the story is clear.
+
 ## Reason on graph paper before rendering
 
 ${drawingMethod.map(([label,text])=>'- **'+label+':** '+text).join('\n')}
 
 For a default icon with label below, Studio attaches to a 48×48 visible glyph centred in the node width and starting at y + 8, not to the node bounding rectangle. For a west-to-south turn, match the bend's y to the source port and its x to the target port. Example: source west (296, 652), target south (120, 496), so bend (${iconTurnProof.correctBend.x}, ${iconTurnProof.correctBend.y}). Verify clear geometry without deleting the rollback flow.
 
-See the [Drawing Playbook](https://deepbluedave.github.io/mermaid-viewer/agent.html#drawing-playbook) for worked icon, workflow and physical-plan layouts. Study the [design references](https://deepbluedave.github.io/mermaid-viewer/agent.html#design-references) for full-size views and their source files. Borrow their visual rules, not their subject or coordinates.
+See the [Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) for worked icon, workflow and floor-plan layouts and editable design references. Borrow their visual rules, not their subject or coordinates.
 
 ## Worked example
 
 The gateway's bottom centre is (478,164), and the record store's left centre is (525,278). The Lookup route goes down then right. It is drawn exactly as written.
 
 `+codes[0]+'\n'+JSON.stringify(portableExample(),null,2)+'\n'+codes[1]+'\n';
-export const repoDrawingSkill=()=>`---\nname: ${skillName}\ndescription: ${skillDescription}\n---\n\n`+body()+'\nOpen the result in Studio using **File → Open Imagined Layout**, or return the file to the user.\n';
+export const repoDrawingSkill=()=>`---\nname: ${skillName}\ndescription: ${skillDescription}\n---\n\n`+body()+'\nOpen the result in Studio using **File → Open…**, or return the file to the user.\n';
 // Build the public Markdown from the same contract and worked JSON as the
 // Drawing Skill. The text route adds reference material without loading UI.
 export function browserFreeDrawingGuide(){
@@ -70,7 +77,7 @@ export function browserFreeDrawingGuide(){
     .replace('Use exact bundled icon references from **Imagine a diagram → Icons** when the icon adds meaning.','Use the exact bundled references below when the icon adds meaning. If unsure, omit the icon.')
     .replace('- No router will fix your paths.', '- Keep the file below 512 KiB. Use plain UTF-8 JSON: no comments, trailing commas, Markdown fences or surrounding prose inside the file. Node labels and connection labels are at most 320 and 180 characters respectively. Omit unsupported or unused keys rather than writing null. For a new standalone file, omit the optional browser revision token.\n- No router will fix your paths.')
     .replace('Inspect the rendered result as a review, not as a layout search.', 'If a rendered view is available, use it for review; if not, verify the geometry from the data.')
-    .replace('See the [Drawing Playbook]', 'Optional visual references: see the [Drawing Playbook]')
+    .replace('See the [Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) for worked icon, workflow and floor-plan layouts and editable design references.', 'Use the worked layouts and design references below.')
     .replace('## Worked example\n', `## Style and bundled icons
 
 For most diagrams, keep the regular boxes consistent. Use a distinct outline or fill for a decision, exception or boundary. Use words as well as colour and icons to identify roles. In an architecture, draw real containment boundaries. In a process, keep the main path easy to scan and give exception or return flows their own space.
@@ -84,7 +91,9 @@ For most diagrams, keep the regular boxes consistent. Use a distinct outline or 
 | System or server | \`studio:server\` |
 | Cloud | \`studio:cloud\` |
 
-To keep construction simple, use rectangles or rounded cards and named midpoints. Given (x, y, w, h), the west/east ports are (x, y + h/2) and (x + w, y + h/2); the north/south ports are (x + w/2, y) and (x + w/2, y + h). The same applies with a label icon. For each route include both endpoints in \`points\`, not just the bend. A straight route takes two points; to change direction, use elbows that preserve the stated departure and arrival sides. Do not use the browser form's \`bends\` shortcut in a standalone file.
+For other exact icon IDs, inspect the [bundled icon manifest](https://deepbluedave.github.io/mermaid-viewer/vendor/icons/manifest.json) and the relevant pack JSON in the same directory. Use the pack prefix plus the icon name.
+
+To keep construction simple, use rectangles or rounded cards and named midpoints. Given (x, y, w, h), the west/east ports are (x, y + h/2) and (x + w, y + h/2); the north/south ports are (x + w/2, y) and (x + w/2, y + h). The same applies with a label icon. For each route include both endpoints in \`points\`, not just the bend. A straight route takes two points; to change direction, use elbows that preserve the stated departure and arrival sides. Do not use \`bends\` in a standalone file.
 
 For citations, prefer a section or page that supports the specific node. If one general reference covers a whole diagram, link it once rather than duplicating it on unrelated nodes. Leave an unsupported link blank by omitting \`link\`.
 
@@ -114,7 +123,7 @@ These show more detailed layouts. Inspect them as data to learn from their geome
 
 1. Check JSON syntax, unique IDs, parent containment, every side and point, and route/label clearance. Walk the main and exception paths. Check specific claims against their cited sources. A schema can check field shapes but not visual quality or accuracy.
 2. If you have this repository locally and Node.js, optionally run \`node tools/check-imagined-layout.mjs your-diagram.imagined.json\`. It uses the same file parser as Studio. Do not fetch or install anything solely to run this check; otherwise review the file yourself and don't claim the tool ran.
-3. Give the user one \`<name>.imagined.json\` attachment. If you can't attach files, return one JSON code block they can save as a file. The recipient can use **File → Open Imagined Layout…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). This is for the recipient, not a prerequisite for the authoring agent.
+3. Give the user one \`<name>.imagined.json\` attachment. If you can't attach files, return one JSON code block they can save as a file. The recipient can use **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). This is for the recipient, not a prerequisite for the authoring agent.
 `;
 }
 export function copyDrawingSkill({brief='',context=null}={}){

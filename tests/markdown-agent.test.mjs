@@ -1,0 +1,109 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile,readdir} from 'node:fs/promises';
+import {standaloneDrawingSchema} from '../tools/build-agent-schema.mjs';
+import {browserFreeDrawingGuide,repoDrawingSkill,parseDrawingJSON,openDrawingEnvelope} from '../drawing-skill.mjs';
+import {iconTurnProof} from '../drawing-playbook.mjs';
+
+const load=(path)=>readFile(new URL('../'+path,import.meta.url),'utf8');
+const parse=async(path)=>JSON.parse(await load(path));
+const pageBase='https://deepbluedave.github.io/mermaid-viewer/';
+
+test('the only browser-agent entry point redirects to the Markdown guide',async()=>{
+ const html=await load('agent.html'),viewer=await load('viewer.html'),controls=await load('controls.mjs');
+ assert.match(html,/http-equiv="refresh" content="0; url=\.\/agent\.md"/);
+ assert.doesNotMatch(html,/<(?:form|iframe|script)\b/);
+ assert.match(viewer,/rel="alternate" type="text\/markdown" href="\.\/agent\.md"/);
+ assert.doesNotMatch(viewer,/id="(?:imagine-dialog|btn-imagine|drawing-skill-import)"/);
+ assert.doesNotMatch(controls,/open-imagined/);
+});
+
+test('Markdown teaches composition separately and embeds a complete layout',async()=>{
+ const md=await load('agent.md');
+ assert.equal(md,browserFreeDrawingGuide());
+ for(const guide of [md,repoDrawingSkill()]){
+   assert.match(guide,/Semantics.*Composition.*Spatial reasoning.*Verification/s);
+   assert.match(guide,/what should the reader notice first/i);
+   assert.match(guide,/File → Open…/);
+   assert.match(guide,/never delete a required branch/);
+ }
+ assert.doesNotMatch(md,/agent\.html|Open Imagined Layout|browser form/);
+ const fence=String.fromCharCode(96).repeat(3);
+ const file=parseDrawingJSON(md.split(fence+'json\n')[1].split('\n'+fence)[0]);
+ const {model}=openDrawingEnvelope(file);
+ assert.equal(model.nodes[0].labelIcon,'studio:agent');
+ assert.ok(model.edges.every(e=>e.authoredPath.length>=2));
+});
+
+test('every portable example is linked and imports without browser shortcuts',async()=>{
+ const md=await load('agent.md');
+ const paths=(await readdir(new URL('../diagrams/examples/',import.meta.url))).filter(s=>s.endsWith('.imagined.json'));
+ assert.ok(paths.length>=7);
+ const {iconCatalog}=await import('../icons.mjs');
+ const refs=new Set((await iconCatalog()).flatMap(p=>p.names.map(n=>p.prefix+':'+n)));
+ for(const name of paths){
+   const path='diagrams/examples/'+name;
+   assert.ok(md.includes(pageBase+path),name);
+   const file=await parse(path),{model}=openDrawingEnvelope(file);
+   assert.ok(file.diagram.connections.every(e=>e.points.length>=2&&!Object.hasOwn(e,'bends')));
+   assert.equal(model.edges.length,file.diagram.connections.length);
+   for(const n of model.nodes)for(const ref of [n.icon,n.labelIcon].filter(Boolean))assert.ok(refs.has(ref),ref);
+   if(name==='agent-icon-turn.imagined.json')assert.deepEqual(model.edges[0].authoredPath,iconTurnProof.points);
+ }
+ for(const name of ['aws-multi-az','kanban-invoice-exceptions']){
+   const path='diagrams/examples/'+name;
+   assert.ok(md.includes(pageBase+path+'.mermaid-project.json'));
+   assert.ok(md.includes(pageBase+path+'.svg'));
+   assert.ok((await parse(path+'.mermaid-project.json')).nodes.length>3);
+ }
+ const path='diagrams/examples/release-review';
+ const {model}=openDrawingEnvelope(await parse(path+'.imagined.json'));
+ const {nodeMetrics}=await import('../core.mjs');
+ const {auditRoutes}=await import('../route-audit.mjs');
+ assert.ok(nodeMetrics(model.nodes.find(n=>n.id==='Agent')).lines.length>1);
+ assert.deepEqual(auditRoutes(model,new Map(model.edges.map(e=>[e.id,e.authoredPath]))).findings,[]);
+});
+
+test('standalone schema matches the importer and requires exact points',async()=>{
+ const schema=await parse('standalone-layout.schema.json');
+ assert.deepEqual(schema,standaloneDrawingSchema());
+ const edge=schema.properties.diagram.properties.connections.items;
+ assert.ok(edge.required.includes('points'));
+ assert.ok(!Object.hasOwn(edge.properties,'bends'));
+});
+
+test('optional rich text is visible only where explicitly selected',async()=>{
+ const {makeRevisionContext}=await import('../drawing-skill.mjs');
+ const {formattedText}=await import('../rich-text.mjs');
+ const file=JSON.parse(await readFile(new URL('../diagrams/examples/agent-canvas-text.imagined.json',import.meta.url),'utf8'));
+ const {model}=openDrawingEnvelope(file);
+ const [draft,approval,published]=model.nodes;
+ assert.equal(formattedText(draft).text,draft.label);
+ assert.equal(formattedText(published).text,published.label);
+ assert.equal(approval.label,'Approval rule');
+ const visible=formattedText(approval);
+ assert.match(visible.text,/^Approval required\nA separate reviewer/);
+ assert.ok(visible.runs.some(r=>r.bold&&r.text==='Approval required'));
+ assert.ok(visible.runs.some(r=>r.italic&&r.text==='A separate reviewer'));
+ const hidden=makeRevisionContext(model);
+ assert.equal(hidden.portable.diagram.nodes[1].description,undefined);
+ assert.equal(hidden.portable.diagram.nodes[1].showDescription,undefined);
+ assert.equal(hidden.portable.diagram.nodes[1].textFormat,undefined);
+ const restored=openDrawingEnvelope(hidden.portable,()=>hidden.mapping).model;
+ assert.equal(formattedText(restored.nodes[1]).text,visible.text);
+ const shared=makeRevisionContext(model,{labels:true,notes:true});
+ assert.equal(shared.portable.diagram.nodes[1].showDescription,true);
+ assert.equal(shared.portable.diagram.nodes[1].textFormat,'markdown');
+ const build=change=>{const f=structuredClone(file);Object.assign(f.diagram.nodes[1],change);return openDrawingEnvelope(f);};
+ assert.throws(()=>build({showDescription:'true'}),/expected a boolean/);
+ assert.throws(()=>build({showDescription:true,description:'  '}),/needs a non-empty description/);
+ assert.throws(()=>build({textFormat:'html'}),/use plain, markdown/);
+ assert.throws(()=>build({description:'[Unrelated link](https://example.com)'}),/Markdown supports bold, italic and line breaks only/);
+ assert.equal(formattedText(build({showDescription:false}).model.nodes[1]).text,'Approval rule');
+ {
+   const node=standaloneDrawingSchema().properties.diagram.properties.nodes.items;
+   assert.equal(node.properties.showDescription.type,'boolean');
+   assert.deepEqual(node.properties.textFormat.enum,['plain','markdown']);
+   assert.ok(!node.required.includes('showDescription')&&!node.required.includes('textFormat'));
+ }
+});
