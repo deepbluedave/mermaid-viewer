@@ -321,3 +321,7 @@ Give the agent the normal editor link and your drawing brief. **Imagine a diagra
 In **Imagine a diagram → Icons**, use the exact `pack:name` references shown beside common roles, or filter **Browse or search all icon packs**. Add `"shape":"icon"` and `"icon":"studio:agent"` (for example) to a node; no file uploads, extensions or WebMCP are needed. Choose the **Agent reviews a document** example for ready-to-draw icon JSON.
 
 For technical diagrams, choose **Technical metadata · identity gateway** for a worked example. Use `description` and `notes` for useful context and `attributes` on nodes for searchable facts such as `Access: Read only`. Existing labels, notes, attributes and links stay out of shared revision context unless explicitly selected.
+
+### Dedicated agent entry point
+
+Use [`agent.html`](https://deepbluedave.github.io/mermaid-viewer/agent.html) when you can give the agent a direct link. The example, form, optional icon lookup, and [JSON schema](imagined-layout.schema.json) are all available from the same page before the editor loads. Submit one layout, then view the editable draft in the Studio frame. To revise a supported authored layout, read the current JSON and retain its revision token; every submission opens a separate draft tab. Closing or reloading the page is not a substitute for saving an editable project.

@@ -1,4 +1,4 @@
-import {createImagineIconLibrary,imagineIconFields} from './imagine-icons.mjs?v=1';
+import {createImagineIconLibrary,imagineIconFields} from './imagine-icons.mjs?v=agent-page-1';
 import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
 import {sidePoint,usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {imaginedGuide} from './imagined-diagram.mjs?v=metadata-1';
