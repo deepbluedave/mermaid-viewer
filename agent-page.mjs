@@ -1,6 +1,7 @@
-import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=agent-page-1';
+import {playbookExample} from './drawing-playbook.mjs?v=1';
+import {imagineExample,formatImagineJSON,expandImagineShortcuts} from './imagine-entry.mjs?v=playbook-1';
 import {createImagineIconLibrary} from './imagine-icons.mjs?v=agent-page-1';
-import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=metadata-1';
+import {parseDrawingJSON,openDrawingEnvelope} from './drawing-skill.mjs?v=playbook-1';
 
 const $=id=>document.getElementById(id), channel='studio-agent-local-v1';
 const form=$('agent-form'),input=$('diagram-json'),submit=$('submit-diagram'),status=$('submission-status');
@@ -10,7 +11,10 @@ const exampleFile=imagineExample('icons');
 exampleFile.diagram.nodes[0].description='Checks the supplied request before handing it to a reviewer.';
 exampleFile.diagram.nodes[0].attributes=[{name:'Access',value:'Read only'}];
 exampleFile.diagram.nodes[1].notes='Illustrative document; verify the data classification for your deployment.';
-example.textContent=formatImagineJSON(exampleFile);
+const chooser=$('agent-example');
+function renderExample(){example.textContent=formatImagineJSON(chooser.value==='starter'?exampleFile:playbookExample(chooser.value));}
+chooser.addEventListener('change',renderExample);
+renderExample();
 $('use-example').addEventListener('click',()=>{input.value=example.textContent;input.removeAttribute('aria-invalid');input.focus();});
 createImagineIconLibrary($('agent-page'));
 

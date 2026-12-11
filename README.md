@@ -325,3 +325,5 @@ For technical diagrams, choose **Technical metadata · identity gateway** for a 
 ### Dedicated agent entry point
 
 Use [`agent.html`](https://deepbluedave.github.io/mermaid-viewer/agent.html) when you can give the agent a direct link. The example, form, optional icon lookup, and [JSON schema](imagined-layout.schema.json) are all available from the same page before the editor loads. Submit one layout, then view the editable draft in the Studio frame. To revise a supported authored layout, read the current JSON and retain its revision token; every submission opens a separate draft tab. Closing or reloading the page is not a substitute for saving an editable project.
+
+The [Drawing Playbook](https://deepbluedave.github.io/mermaid-viewer/agent.html#drawing-playbook) teaches agents to solve graph semantics and geometry before submitting. It includes verified worked layouts for icons, decision workflows and physical plans. Invalid midpoint routes report the actual ports and, when appropriate, a candidate elbow to check for clearance.

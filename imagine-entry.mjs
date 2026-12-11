@@ -1,5 +1,5 @@
 import {createImagineIconLibrary,imagineIconFields} from './imagine-icons.mjs?v=agent-page-1';
-import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=metadata-1';
+import {DRAWING_FORMAT,makeRevisionContext} from './drawing-skill.mjs?v=playbook-1';
 import {sidePoint,usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {imaginedGuide} from './imagined-diagram.mjs?v=metadata-1';
 const $=id=>document.getElementById('imagine-'+id);
@@ -64,10 +64,19 @@ export function expandImagineShortcuts(file){
     if(!bounds(a)||!bounds(b))throw new Error(at+': source and target must name existing boxes with geometry.');
     if(!sides.includes(edge.sourceSide)||!sides.includes(edge.targetSide))throw new Error(at+': specify sourceSide and targetSide.');
     if(!Array.isArray(bends)||bends.length>30||bends.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)))throw new Error(at+': bends must have 0–30 {x,y} points.');
-    const endpoints=[sidePoint(a,edge.sourceSide),...bends,sidePoint(b,edge.targetSide)];
-    if(!usableAuthoredPath({...edge,routing:'orthogonal',authoredPath:endpoints},objects)||
-       endpoints.slice(1).some((p,i)=>(p.x===endpoints[i].x)===(p.y===endpoints[i].y)))
-      throw new Error(at+': side midpoints do not form an orthogonal path with those bends. Align the boxes, add bends, or supply exact points.');
+    const start=sidePoint(a,edge.sourceSide),end=sidePoint(b,edge.targetSide);
+    const endpoints=[start,...bends,end];
+    const valid=path=>usableAuthoredPath({...edge,routing:'orthogonal',authoredPath:path},objects)&&
+      path.slice(1).every((p,i)=>(p.x===path[i].x)!==(p.y===path[i].y));
+    if(!valid(endpoints)){
+      const horiz=side=>side==='east'||side==='west',xy=p=>'('+p.x+', '+p.y+')';
+      const turn=horiz(edge.sourceSide)?{x:end.x,y:start.y}:{x:start.x,y:end.y};
+      const hint=horiz(edge.sourceSide)!==horiz(edge.targetSide)&&valid([start,turn,end])?
+        ' A geometrically valid one-bend option is '+xy(turn)+' if that corridor is clear.':'';
+      throw new Error(at+' ('+String(edge.id||'?')+'): side midpoints do not form an orthogonal path with those bends. '+
+        'Actual source '+edge.sourceSide+' '+xy(start)+'; target '+edge.targetSide+' '+xy(end)+
+        '. Align the boxes, add bends, or supply exact points.'+hint);
+    }
     return {...rest,points:endpoints};
   }
   return {...file,diagram:{...d,connections:d.connections.map(points)}};
