@@ -123,5 +123,5 @@ export function exportSvg(model,routes,exportIds=null) {
   const x=box.x-24,y=box.y-24,width=Math.max(100,box.width+48),height=Math.max(100,box.height+48);
   const svg=svgElement('svg',{xmlns:ns,width,height,viewBox:`${x} ${y} ${width} ${height}`,role:'img','aria-label':'Diagram'});
   svg.append(svgElement('style',{},sceneStyle),svgElement('rect',{x,y,width,height,fill:'#fff'}),scene);
-  return {text:new XMLSerializer().serializeToString(svg),width,height};
+  return {text:new XMLSerializer().serializeToString(svg),width,height,viewBox:{x,y,width,height}};
 }
