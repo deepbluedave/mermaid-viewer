@@ -12,9 +12,10 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8172';
    zones:[{id:'Z',label:'Container',x:350,y:0,width:260,height:200}],nodes:[{id:'A',label:'Shape',x:0,y:50,width:120,height:70}],connections:[]}
  }))});
  await q('.diagram-node[data-object-id=A]').click();
- const selection=q('#desktop-selection-more'),host=q('#editing-overlay'),color=host.locator('[data-command=color]');
+ await q('#desktop-context').evaluate(el=>{const bar=el.closest('.toolbar');bar.style.width=(el.getBoundingClientRect().left-bar.getBoundingClientRect().left+46)+'px';});
+ const selection=q('#desktop-selection-more'),host=q('#editing-overlay'),color=host.locator('[data-command=fill-color]');
  await selection.click();await color.hover();
- assert.equal(await host.getAttribute('role'),'menu','hovering Fill & text must not replace the menu');
+ assert.equal(await host.getAttribute('role'),'menu','hovering Fill colour must not replace the menu');
  assert.equal(await color.locator('.menu-chevron').count(),0);
  assert.equal(await color.getAttribute('aria-haspopup'),'dialog');
  const fit=host.locator('[data-command=fit-label]');await fit.hover();

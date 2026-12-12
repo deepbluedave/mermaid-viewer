@@ -80,8 +80,6 @@
  html[data-chrome]:not([data-workspace=review]) .desktop-review :is(#btn-review-compare,#btn-quick-trace,#btn-quick-theme,#btn-quick-present,#btn-quick-more,#btn-quick-find) {display:none}
  html[data-chrome] #btn-command-palette>span {display:inline}
  html[data-chrome] .desktop-context {min-width:0;gap:4px}
- html[data-chrome] .desktop-context #desktop-color {display:inline-flex}
- html[data-chrome] .desktop-context #desktop-selection-more {display:inline-flex}
  html[data-chrome] .topbar .history-tools {padding-left:8px;border-left:1px solid var(--chrome-edge)}
  html[data-chrome] .topbar .history-tools #btn-delete {display:none}
  html[data-chrome] .topbar .history-tools #btn-redo {display:inline-flex}
@@ -94,7 +92,6 @@
 @media(min-width:851px) and (max-width:1050px){
  html[data-chrome] .file-toolbar .save-button>span {display:none}
  html[data-chrome] #btn-command-palette>span {display:none}
- html[data-chrome] .desktop-context #desktop-color {display:none}
 }
 /* Use list rows rather than button cards for the document outline. */
 [data-chrome] .source-panel :is(.tree-object,.tree-toggle,.flow-row) {background:transparent;border-color:transparent}
@@ -108,3 +105,17 @@
 [data-chrome] .examples-dialog :is(.example-group-title,.example-card-body h3,.example-card-body h4) {color:var(--chrome-text)}
 [data-chrome] .examples-dialog :is(.example-group-description,.example-card-notes,.example-card-features) {color:var(--chrome-muted)}
 [data-chrome] .examples-dialog :is(.example-group-count,.example-kind,a) {color:var(--chrome-accent)}
+
+@media(min-width:851px){
+ html[data-chrome] .topbar .desktop-context {--selection-icon-width:34px;gap:4px}
+ html[data-chrome] .topbar .desktop-context > .desktop-command-icon:not([hidden]){
+   display:inline-flex;align-items:center;justify-content:center;flex:none;
+   width:var(--selection-icon-width);min-width:var(--selection-icon-width);padding:4px;
+ }
+ html[data-chrome] .topbar .desktop-context > .desktop-command-icon[hidden]{display:none}
+ .desktop-command-icon svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .desktop-command-icon .context-swatch{stroke:var(--chrome-muted);stroke-width:.8}
+}
+@media(min-width:851px) and (max-width:940px){
+ html[data-chrome] .topbar .wide-tools :is([data-tool=pan],[data-tool=zone])>span{display:none}
+}
