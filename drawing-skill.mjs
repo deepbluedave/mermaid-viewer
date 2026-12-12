@@ -79,7 +79,7 @@ export function browserFreeDrawingGuide(){
   Object.assign(example.diagram.nodes[0],{shape:'rounded',labelIcon:'studio:agent'});
   return `# Draw a Diagram Studio file without a browser
 
-Given a brief, return one complete \`.imagined.json\` file (or one JSON block if you cannot attach a file). The diagram is editable geometry, not an image. You can design it entirely in coordinates. No browser, WebMCP, account, or code execution is needed.
+For a diagram brief, the default is to return one complete \`.imagined.json\` file (or one JSON block if you cannot attach a file). The diagram is editable geometry, not an image. You can design it entirely in coordinates. No browser, WebMCP, account, or code execution is needed.
 
 ## Decide what the reader should understand
 
@@ -107,7 +107,7 @@ A script or rough SVG can help when there are too many relationships to check co
 
 ### Leave room for what Studio draws
 
-- \`diagram.fontSize\` defaults to 13 px (whole numbers 10–48). Ordinary rectangular cards wrap text inside roughly \`width − 32\`; an inline icon takes another 26 units at 13 px (plus 10 if there is a link). Budget \`28 + lines × ceil(1.35 × fontSize)\` units of height for text. Studio preserves your box dimensions. Keep children and lines clear of a plain zone’s title band: 30 units or \`fontSize + 16\`, whichever is larger. Long zone titles may shrink or truncate.
+- \`diagram.fontSize\` defaults to 13 px (whole numbers 10–48). Ordinary rectangular cards wrap text inside roughly \`width − 32\`; an inline icon takes another 26 units at 13 px (plus 10 if there is a link). Budget \`28 + lines × ceil(1.35 × fontSize)\` units of height for text. Studio preserves your box dimensions. Keep children and lines clear of a plain zone’s title band: 30 units or \`fontSize + 16\`, whichever is larger. Leave visible space between zone titles and both side borders; if it’s tight, shorten the title or widen the zone. Long zone titles may shrink or truncate.
 - Studio positions connection labels. Standalone JSON has no label coordinates; leaving whitespace gives Studio options but does not pin the text. Use shorter labels or a different route if the relationship becomes hard to read.
 - Node shape defaults to \`rounded\`. Use \`rectangle\`, \`diamond\`, \`circle\`, \`cylinder\`, or other [schema-supported shapes](https://deepbluedave.github.io/mermaid-viewer/standalone-layout.schema.json). Use six-digit hex for \`backgroundColor\`, \`borderColor\`, and \`fontColor\`. To put an icon beside the words use \`"shape":"rounded","labelIcon":"studio:agent"\`; use \`"shape":"icon","icon":"studio:agent"\` for a glyph instead of a card. See the [icon pack manifest](https://deepbluedave.github.io/mermaid-viewer/vendor/icons/manifest.json) for exact IDs.
 - Keep canvas words short (node labels ≤320 characters; edge labels ≤180). \`showDescription: true\` displays a node's non-empty \`description\` **instead of** the label. Put the title and detail on separate lines in that field if both should be visible. Node \`textFormat: "markdown"\` supports bold, italic and line breaks (\`\\n\`), not HTML, Markdown links, lists, headings or code. Write placeholders as \`[access_token]\`, not in angle brackets.
@@ -125,7 +125,13 @@ ${codes[1]}
 
 Check valid JSON, real attachments and the parts where the layout could be misread. The importer verifies the file and attachments, not visual clearance, comprehension or source accuracy. If you already have the repo and Node, optionally run \`node tools/check-imagined-layout.mjs your-diagram.imagined.json\`; do not claim a check you did not run.
 
-Give the reader the JSON, not a screenshot or program. They can open it with **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). You do not need to launch Studio or publish anything.
+By default, give the reader the JSON, not a screenshot or program. They can open it with **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). You do not need to launch Studio or publish anything.
+
+## Optional SVG preview
+
+If the user asks for SVG, project the finished or supplied JSON directly into a self-contained SVG file or complete \`<svg>\` markup. Preserve every box, port and route point; set the viewBox to fit all objects and routes, not just the zones. No Studio session, image generator or automatic layout is needed.
+
+For a graph-paper preview, a faint grid and greyscale are enough. Keep meaningful distinctions such as dashed routes. If asked for both greyscale and themed views, change the paint without moving boxes or routes, or rewrapping text. Check that no objects or connections were omitted. Keep the JSON as the editable source.
 
 [More worked layouts, editable examples and icon references](https://deepbluedave.github.io/mermaid-viewer/agent-examples.md) · [Exact standalone schema](https://deepbluedave.github.io/mermaid-viewer/standalone-layout.schema.json)
 `;
