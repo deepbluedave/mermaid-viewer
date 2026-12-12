@@ -1,3 +1,4 @@
+import {validGraphUnits} from './graph-units.mjs?v=1';
 import {validateNodeLink} from './node-links.mjs';
 import {validateAuthoredPath} from './authored-path.mjs';
 import {validateNodeAttributes} from './diagram-find.mjs?v=editor-five-1';
@@ -417,6 +418,7 @@ export function validateModel(input) {
   if(model.settings.authoredLayout!==undefined&&typeof model.settings.authoredLayout!=='boolean')throw new Error('Invalid authored layout setting.');
   if(model.settings.guides!==undefined&&typeof model.settings.guides!=='boolean')throw new Error('Invalid alignment guide setting.');
   if(model.settings.theme!==undefined&&!themes.some(t=>t.id===model.settings.theme))throw new Error('Choose a supported diagram theme.');
+  if(model.settings.graphUnits!==undefined&&!validGraphUnits(model.settings.graphUnits))throw new Error('Invalid Graph Paper scale.');
   const view = model.settings.view;
   if (!view || ![view.x,view.y,view.scale].every(Number.isFinite) || view.scale < .02 || view.scale > 8) throw new Error('Invalid canvas view.');
   return model;
