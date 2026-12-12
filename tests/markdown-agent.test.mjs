@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile,readdir} from 'node:fs/promises';
 import {standaloneDrawingSchema} from '../tools/build-agent-schema.mjs';
-import {browserFreeDrawingGuide,repoDrawingSkill,parseDrawingJSON,openDrawingEnvelope,portableExample,makeRevisionContext} from '../drawing-skill.mjs';
+import {browserFreeDrawingExamples,browserFreeDrawingGuide,repoDrawingSkill,parseDrawingJSON,openDrawingEnvelope,portableExample,makeRevisionContext} from '../drawing-skill.mjs';
 import {iconTurnProof} from '../drawing-playbook.mjs';
 
 const load=(path)=>readFile(new URL('../'+path,import.meta.url),'utf8');
@@ -21,6 +21,11 @@ test('the only browser-agent entry point redirects to the Markdown guide',async(
 test('Markdown describes a coordinate medium and embeds a complete layout',async()=>{
  const md=await load('agent.md');
  assert.equal(md,browserFreeDrawingGuide());
+ const refs=await load('agent-examples.md');
+ assert.equal(refs,browserFreeDrawingExamples());
+ assert.ok(md.includes(pageBase+'agent-examples.md'));
+ assert.ok(md.indexOf('Decide what the reader should understand')<md.indexOf('## Think on graph paper'));
+ assert.doesNotMatch(md,/^(`{3})(?:js|javascript)b/m);
  for(const guide of [md,repoDrawingSkill()]){
    assert.match(guide,/Think on graph paper/);
    assert.match(guide,/editable geometry, not an image/);
@@ -35,10 +40,18 @@ test('Markdown describes a coordinate medium and embeds a complete layout',async
  const {model}=openDrawingEnvelope(file);
  assert.equal(model.nodes[0].labelIcon,'studio:agent');
  assert.ok(model.edges.every(e=>e.authoredPath.length>=2));
+ const moved=structuredClone(file);
+ moved.diagram.nodes.find(n=>n.id==='Gateway').x=438;
+ moved.diagram.connections.find(c=>c.id==='Read').points.at(-1).x=438;
+ const revised=openDrawingEnvelope(moved).model;
+ assert.equal(revised.nodes.find(n=>n.id==='Gateway').x,438);
+ assert.deepEqual(revised.edges.find(e=>e.id==='Lookup'),model.edges.find(e=>e.id==='Lookup'));
+ assert.deepEqual(revised.edges.find(e=>e.id==='Read').authoredPath.at(-1),{x:438,y:132});
+
 });
 
 test('every portable example is linked and imports without browser shortcuts',async()=>{
- const md=await load('agent.md');
+ const md=await load('agent-examples.md');
  const paths=(await readdir(new URL('../diagrams/examples/',import.meta.url))).filter(s=>s.endsWith('.imagined.json'));
  assert.ok(paths.length>=7);
  const {iconCatalog}=await import('../icons.mjs');
@@ -123,7 +136,7 @@ test('optional rich text is visible only where explicitly selected',async()=>{
 
 test('SABSA reference is a generic native project with a readable decision matrix',async()=>{
  const path='diagrams/examples/sabsa-card-agent.mermaid-project.json';
- const md=await load('agent.md'),raw=await load(path);
+ const md=await load('agent-examples.md'),raw=await load(path);
  assert.ok(md.includes(pageBase+path));
  assert.doesNotMatch(raw,/\bAmex\b|American Express|aexp\.com/i);
  const {validateModel}=await import('../core.mjs');
@@ -157,7 +170,7 @@ test('optional standalone font size survives import and revision without changin
 
 test('worked Kanban board uses editable columns and makes blocked work visible',async()=>{
  const path='diagrams/examples/kanban-museum-release.mermaid-project.json';
- const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const md=await load('agent-examples.md'),{validateModel}=await import('../core.mjs');
  const graph=validateModel(await parse(path));
  assert.ok(md.includes(pageBase+path));
  assert.ok(md.includes(pageBase+'diagrams/examples/kanban-museum-release.svg'));
@@ -178,7 +191,7 @@ test('worked Kanban board uses editable columns and makes blocked work visible',
 });
 
 test('Kanban board and workflow share stages but distinguish instance cards from policy',async()=>{
- const prefix='diagrams/examples/kanban-museum-release',md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const prefix='diagrams/examples/kanban-museum-release',md=await load('agent-examples.md'),{validateModel}=await import('../core.mjs');
  const board=validateModel(await parse(prefix+'.mermaid-project.json'));
  const design=validateModel(await parse(prefix+'-process.mermaid-project.json'));
  assert.deepEqual(design.zones.map(x=>x.id),board.zones.map(x=>x.id));
@@ -234,7 +247,7 @@ test('human Kanban capacity uses dashed empty slots without limiting agents or s
 
 test('agentic threat exemplar separates scenarios, controls, tools, and evidence',async()=>{
  const stem='diagrams/examples/agentic-threat-control-matrix';
- const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const md=await load('agent-examples.md'),{validateModel}=await import('../core.mjs');
  const model=validateModel(await parse(stem+'.mermaid-project.json')),byId=new Map(model.nodes.map(n=>[n.id,n]));
  assert.ok(md.includes(pageBase+stem+'.mermaid-project.json'));
  assert.match(await load(stem+'.svg'),/<svg\b/);
@@ -261,7 +274,7 @@ test('agentic threat exemplar separates scenarios, controls, tools, and evidence
 
 test('AWS order intake exemplar links editable geometry and uses icons beside the labels',async()=>{
  const stem='diagrams/examples/aws-event-driven-order-intake';
- const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const md=await load('agent-examples.md'),{validateModel}=await import('../core.mjs');
  const model=validateModel(await parse(stem+'.mermaid-project.json'));
  const svg=await load(stem+'.svg');
  assert.ok(md.includes(pageBase+stem+'.mermaid-project.json'));
@@ -275,7 +288,7 @@ test('AWS order intake exemplar links editable geometry and uses icons beside th
 
 test('LangGraph exemplar separates specialist reviews from approval and writing',async()=>{
  const stem='diagrams/examples/langgraph-supplier-review';
- const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const md=await load('agent-examples.md'),{validateModel}=await import('../core.mjs');
  const model=validateModel(await parse(stem+'.mermaid-project.json'));
  const svg=await load(stem+'.svg');
  assert.ok(md.includes(pageBase+stem+'.mermaid-project.json'));
