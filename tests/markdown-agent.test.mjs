@@ -241,14 +241,14 @@ test('agentic threat exemplar separates scenarios, controls, tools, and evidence
  for(let i=1;i<=6;i++){
   const id='T0'+i;
   assert.ok(byId.get(id+'Threat').attributes.some(a=>a.name==='Scenario'&&a.value===id));
-  for(let line=1;line<=3;line++){
+  for(let line=1;line<=[2,4,2,3,4,1][i-1];line++){
    const triplet=['Control','Tool','Gap'].map(kind=>byId.get(id+kind+line));
    assert.ok(triplet.every(n=>n?.attributes?.some(a=>a.name==='Control line'&&a.value===i+'.'+line)));
    assert.ok(triplet.every(n=>n.y===triplet[0].y));
   }
  }
  assert.equal(model.settings.fontSize,15);
- assert.equal(model.nodes.filter(n=>n.link).length,5);
+ assert.equal(model.nodes.filter(n=>n.link).length,7);
  assert.equal(model.nodes.filter(n=>n.label.startsWith('**OPEN GAP')).length,5);
  assert.match(byId.get('T02Map2').link,/atlas\.mitre\.org/);
  assert.match(byId.get('T04Tool2').label,/No provider retention\/deletion control evidenced/);
