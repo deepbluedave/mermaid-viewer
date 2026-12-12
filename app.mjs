@@ -10,7 +10,7 @@ import {createPresentationView} from './presentation-view.mjs?v=node-context-1';
 import {copyAppearance} from './format-painter.mjs?v=editor-five-1';
 import {createFindDialog,renderNodeAttributes} from './find-ui.mjs?v=desktop-workflow-1';
 import {findRevealModel} from './diagram-find.mjs?v=editor-five-1';
-import {registerWebMCP} from './webmcp.mjs?v=standalone-font-1';
+import {registerWebMCP} from './webmcp.mjs?v=graph-paper-1';
 import {createExampleGallery} from './examples-ui.mjs?v=desktop-workflow-1';
 import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences as shapeIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
@@ -21,14 +21,14 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-context-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=graph-paper-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=grouped-export-1';
+import {createEditingControls} from './controls.mjs?v=graph-paper-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
-import {createProjectFiles} from './file-ui.mjs?v=standalone-font-1';
-import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=standalone-font-1';
+import {createProjectFiles} from './file-ui.mjs?v=graph-paper-1';
+import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=graph-paper-1';
 import {newSessionId} from './files.mjs?v=editor-five-1';
 import {copyFragment,readFragment,pasteFragment,fragmentBounds} from './clipboard.mjs?v=imagined-1';
 import {createTracePanel} from './trace-ui.mjs?v=architecture-review-1';
@@ -39,8 +39,8 @@ const canvas=$('canvas'),world=$('world'),viewport=$('viewport'),editor=$('edito
 const presentDialog=$('present-dialog'),panelMedia=matchMedia('(max-width:850px)');
 const presentView=createPresentationView({dialog:presentDialog,canvas:$('present-canvas'),world:$('present-world'),context:id=>nodeContext(model.nodes.find(n=>n.id===id))});
 const leftPanel=$('source-panel'),rightPanel=$('properties-panel');
-let leftMode='hierarchy',reviewWorkspace=null;
-const reviewCommands=new Set(['compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','pptx-deck','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
+let leftMode='hierarchy',reviewWorkspace=null,graphPaper=false;
+const reviewCommands=new Set(['graph-paper','compare-diagram','route-audit','fit-diagram','find-diagram','trace-flow','presentation','copy','preview-pptx','pptx-deck','export-svg','export-png','export-jpeg','export-pdf','export-html','export-html-review','export-drawio','export-pptx','export-pptx-editable','export-mermaid','export-mermaid-portable']);
 let model=emptyModel(),selection=new Set(),tool='select',gesture=null,busy=true,sourceDirty=false,spaceHeld=false,router=null,routes=new Map(),frame=null,dirty=false;
 installNodeContextStyle(document);
 const contextPreview=mountNodeContext(canvas,document.body,id=>nodeContext(model.nodes.find(n=>n.id===id)),'context-card',viewport);
@@ -146,6 +146,32 @@ const routeAudit=createRouteAuditPanel({host:$('route-audit-panel'),world,read:(
  }
 });
 
+const graphInspector=viewport.querySelector('[data-graph-inspector]');
+let inspected=null;
+function clearGraphInspector(){
+  inspected?.previousElementSibling?.classList.remove('is-inspected');
+  inspected=null;graphInspector.hidden=true;
+}
+function inspectGraphItem(target){
+  const item=graphPaper&&!gesture&&target.closest?.('.graph-shared-hit,[data-label-placement]');
+  if(item===inspected)return;
+  clearGraphInspector();if(!item)return;
+  inspected=item;
+  if(item.matches('.graph-shared-hit')){
+    item.previousElementSibling?.classList.add('is-inspected');
+    graphInspector.textContent=`Shared line · ${item.dataset.sharedCount} connectors\n${item.dataset.sharedDescription}`;
+  }else graphInspector.textContent=item.dataset.labelPlacement;
+  graphInspector.hidden=false;
+}
+canvas.addEventListener('pointermove',e=>inspectGraphItem(e.target));
+canvas.addEventListener('pointerleave',clearGraphInspector);
+canvas.addEventListener('focusin',e=>inspectGraphItem(e.target));
+canvas.addEventListener('focusout',clearGraphInspector);
+function setGraphPaper(enabled){
+  graphPaper=enabled;viewport.toggleAttribute('data-graph-paper',enabled);
+  safeDraw({inspect:false,reroute:false});
+  status(enabled?'Graph Paper view on. The diagram is unchanged.':'Graph Paper view off.');
+}
 function error(err) { $('error-message').textContent=err.message||String(err);$('error-banner').hidden=false;status('Action could not be completed.'); }
 function status(message) { $('status').textContent=message; }
 function loading(value,message='Updating diagram…') {busy=value;$('loading').hidden=!value;$('loading').textContent=message;document.querySelectorAll('button,select,input,textarea').forEach(b=>b.disabled=value);if(!value)updateControls();}
@@ -154,7 +180,7 @@ function updateView() {
   const v=model.settings.view;world.setAttribute('transform',`translate(${v.x},${v.y}) scale(${v.scale})`);$('zoom-text').textContent=`${Math.round(v.scale*100)}%`;
   const unit=20*v.scale,major=Math.max(1,2**Math.ceil(Math.log2(10/unit))),spacing=unit*major;
   viewport.style.backgroundSize=`${spacing}px ${spacing}px`;
-  viewport.style.backgroundPosition=`${v.x-spacing/2}px ${v.y-spacing/2}px`;
+  viewport.style.backgroundPosition=graphPaper?`${v.x}px ${v.y}px`:`${v.x-spacing/2}px ${v.y-spacing/2}px`;
   for(const handle of world.querySelectorAll('[data-resize]')){const n=object(model,handle.dataset.resize),side=handle.dataset.handle,size=8/v.scale;if(!n)continue;const x=side.includes('e')?1:side.includes('w')?0:.5,y=side.includes('s')?1:side.includes('n')?0:.5;handle.setAttribute('x',n.x+n.width*x-size/2);handle.setAttribute('y',n.y+n.height*y-size/2);handle.setAttribute('width',size);handle.setAttribute('height',size);}
   for(const handle of world.querySelectorAll('.waypoint-handle'))handle.setAttribute('r',7/v.scale);
   for(const handle of world.querySelectorAll('.route-segment-handle')){handle.querySelector('circle').setAttribute('r',6/v.scale);handle.querySelector('path').setAttribute('d',`M${-3/v.scale},0 H${3/v.scale} M0,${-3/v.scale} V${3/v.scale}`);}
@@ -208,6 +234,7 @@ function updateControls() {
   if(reviewWorkspace)$('canvas-help').textContent='Review workspace · Editing paused · Drag to pan or scroll to zoom';
   else if(tool==='select'&&!panelMedia.matches&&painterSource()&&!painter&&!gesture)$('canvas-help').textContent='Drag the + to connect or add the next node · Enter opens the chooser when the handle has focus';
   else if(painter)$('canvas-help').textContent=painter.continuous?'Format Painter · Choose nodes · Escape stops':'Format Painter · Choose a node · Escape cancels';
+  if(graphPaper)$('canvas-help').textContent='Graph Paper · Hatched headers · Dotted label boxes are Studio-placed · Hover over a shared line';
   editingControls?.render();files?.render();
 }
 function draw({inspect=true,reroute=true}={}) {
@@ -219,7 +246,8 @@ function draw({inspect=true,reroute=true}={}) {
   if(activeLabel&&(!selection.has(activeLabel)||selection.size!==1||!object(model,activeLabel)?.label))activeLabel=null;
   if(reroute)routes=router.route(model,{freezeOrder:Boolean(gesture&&['move','resize','waypoint'].includes(gesture.type))});
   currentRevision();
-  world.replaceChildren(createScene(model,routes,selection,{controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),interactiveContext:!painter&&!gesture&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
+  clearGraphInspector();
+  world.replaceChildren(createScene(model,routes,selection,{graphPaper,controls:!reviewWorkspace,interactiveLinks:!painter&&(reviewWorkspace||tool==='select'),interactiveContext:!painter&&!gesture&&(reviewWorkspace||tool==='select'),tool,connectSource,hoverId,connectTarget:gesture?.type==='connect'?hoverId:null,dropTarget,activeWaypoint,quickConnect:!reviewWorkspace&&!panelMedia.matches&&!painter&&!gesture}));renderConnectedPreview();renderSplitPreview();tracePanel.render();routeAudit.render();updateView();updateControls();if(inspect&&!panelsSuspended){renderProperties();renderHierarchy();}files?.changed();
 }
 function safeDraw(options) {try{draw(options)}catch(e){error(e)}}
 function commit(before,message,{forceSource=false,inspect=true,reroute=true,keepAuthored=false}={}) {
@@ -350,6 +378,7 @@ function executeControl(command,target,value){
     case 'zone':if(target.point)addZone(target.point);else setTool('zone');break;
     case 'presentation':openPresentation(target.invoker);break;
     case 'fit-diagram':fit();break;
+    case 'graph-paper':setGraphPaper(!graphPaper);break;
     case 'route-audit':if(!$('trace-panel').hidden)tracePanel.close();routeAudit.open(target.invoker);break;
     case 'trace-flow':routeAudit.close(false);traceInvoker=target.invoker;tracePanel.open();break;
     case 'tool':setTool(value);break;
@@ -1219,7 +1248,7 @@ async function pasteSelection(point=null){
 document.addEventListener('copy',event=>{if(!canClipboard(event.target)||!selection.size||!event.clipboardData)return;try{const text=copiedText();if(text){event.clipboardData.setData('text/plain',text);event.preventDefault();status('Diagram selection copied.');}}catch(e){error(e);}});
 document.addEventListener('paste',event=>{if(reviewWorkspace||!canClipboard(event.target)||!event.clipboardData)return;event.preventDefault();pasteText(event.clipboardData.getData('text/plain'));});
 editingControls=createEditingControls({
-  state:()=>({model,selection,activeWaypoint,tool,gesture,busy,review:Boolean(reviewWorkspace),routes,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
+  state:()=>({model,selection,activeWaypoint,tool,gesture,busy,review:Boolean(reviewWorkspace),routes,graphPaper,files:files.state(),history,pendingUndo:pendingUndo(),groups:router?.groups||new Map()}),
   execute:executeControl,select,diagramPoint,cancelGesture,beginPointer,startPaletteDrag,
   planSplit:getSplitPlan,
   previewSplit(plan){splitPreview=plan;renderSplitPreview();},

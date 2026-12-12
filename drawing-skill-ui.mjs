@@ -1,4 +1,4 @@
-import {copyDrawingSkill,makeRevisionContext} from './drawing-skill.mjs?v=standalone-font-1';
+import {copyDrawingSkill,makeRevisionContext} from './drawing-skill.mjs?v=agent-collapse-1';
 const $=id=>document.getElementById(id);
 export function createDrawingSkillUI({getModel,rememberRevision}){
  const dialog=$('drawing-skill-dialog'),template=$('drawing-skill-template'),brief=$('drawing-skill-brief'),

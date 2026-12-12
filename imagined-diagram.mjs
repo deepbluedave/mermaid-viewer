@@ -19,7 +19,7 @@ const required=['id','label','x','y','width','height'];
 const attributes={type:'array',maxItems:MAX_ATTRIBUTES,items:obj({name:{...str(MAX_ATTRIBUTE_NAME),minLength:1},value:str(MAX_ATTRIBUTE_VALUE)},['name','value'])};
 export const imaginedDiagramSchema=obj({
  fontSize:{type:'integer',minimum:10,maximum:48,description:'Optional diagram-wide label size in px. Defaults to 13 when omitted. Coordinates stay as authored.'},
- zones:{type:'array',maxItems:70,items:obj(bounds,required)},
+ zones:{type:'array',maxItems:70,items:obj({...bounds,collapsible:{type:'boolean',default:false,description:'Keep this zone expanded unless explicitly set to true.'}},required)},
  nodes:{type:'array',minItems:1,maxItems:120,items:obj({...bounds,showDescription:{type:'boolean',description:'Opt in to displaying the description instead of the label on the canvas.'},textFormat:{type:'string',enum:['plain','markdown'],description:'Defaults to plain. Markdown supports bold, italic and line breaks only.'},attributes,link:{type:'string',maxLength:MAX_NODE_LINK_LENGTH,description:'Optional complete http(s) URL; opened only when the person activates the node link.'},shape:{type:'string',enum:shapeNames},icon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$'},labelIcon:{type:'string',maxLength:96,pattern:'^[A-Za-z][A-Za-z0-9_-]*:[A-Za-z0-9][A-Za-z0-9_-]*$',description:'Optional bundled icon beside the label on a rectangle or rounded rectangle. The outline and ports stay rectangular.'},iconPosition:{type:'string',enum:['top','bottom']}},required)},
  connections:{type:'array',maxItems:200,items:obj({
    id:ident,source:ident,target:ident,label:str(180),sourceSide:{type:'string',enum:cardinal},targetSide:{type:'string',enum:cardinal},
@@ -59,7 +59,7 @@ export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
   for(const n of diagram.nodes)if(n.showDescription&&!n.description?.trim())throw new Error(n.id+': showDescription needs a non-empty description.');
   const m=emptyModel();m.settings.authoredLayout=true;
   if(diagram.fontSize!==undefined)m.settings.fontSize=diagram.fontSize;
-  m.zones=diagram.zones.map(z=>({...z,parentId:z.parentId??null}));
+  m.zones=diagram.zones.map(({collapsible,...z})=>({...z,...(collapsible===true?{}:{collapsible:false}),parentId:z.parentId??null}));
   m.nodes=diagram.nodes.map(n=>({...n,shape:n.shape||'rounded',parentId:n.parentId??null,manualSize:{width:n.width,height:n.height}}));
   m.edges=diagram.connections.map(({points,...e})=>({label:'',style:'normal',direction:'forward',...e,routing:'orthogonal',authoredPath:points.map(p=>({...p}))}));
   const model=validateModel(m),objects=new Map([...model.nodes,...model.zones].map(n=>[n.id,n]));
@@ -93,6 +93,7 @@ export function imaginedGuide(exampleId){
   if(exampleId!==undefined&&!examples.some(e=>e.id===exampleId))throw new Error('Choose an example ID returned by the guide.');
   return {version:1,coordinates:'Absolute canvas units, x right and y down. Supply entire polylines including attachment points, not routing hints.',
     rules:['Optional diagram.fontSize sets the global text size (whole number, 10–48 px). Omit it to use 13 px. Coordinates stay as authored.', 'Use short labels. Add a one-sentence description explaining the role of a key component, notes for evidence, assumptions or open questions, and searchable node attributes as {name,value} strings for facts confirmed by the brief or sources. Do not fill unknown fields by guessing.', 'Keep plain labels by default. Set showDescription: true only when a short description needs to replace a node label on canvas; keep the label as its name. Use textFormat: markdown only for meaningful emphasis (bold, italic or line breaks).', 'Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
+      'Zones stay expanded by default. Set zone.collapsible: true only when it helps readers fold a self-contained section.',
       'Use generous dimensions and leave space for labels and boundary captions; fit children inside parents.',
       'Keep the same identifiers and endpoints if revising an existing diagram. Studio validates structure, not the intended meaning.',
       'Read get_diagram for expectedRevision, then call submit_llm_imagined_diagram with a title and diagram. It opens a separate unsaved tab; the old tab stays untouched.',

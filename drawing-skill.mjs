@@ -1,6 +1,6 @@
 import {iconTurnProof} from './drawing-playbook.mjs?v=coordinate-medium-1';
 import {newSessionId} from './files.mjs?v=diagram-tabs-1';
-import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=standalone-font-1';
+import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=agent-collapse-1';
 import {validateModel} from './core.mjs?v=label-icons-1';
 
 export const DRAWING_FORMAT='studio-imagined';
@@ -38,6 +38,7 @@ Reading order, balance and route clearance are useful questions, not a required 
 - Use the outer keys \`format: "studio-imagined"\`, \`version: 1\`, \`title\`, and \`diagram\`. Use a single-line title up to 90 characters. Inside \`diagram\` include all three arrays: \`zones\` (up to 70), \`nodes\` (1–120), \`connections\` (up to 200).
 - Optional \`diagram.fontSize\` sets diagram-wide text size in px, as a whole number from 10 to 48. Omit it for the Studio default (13 px). Studio keeps your dimensions and routes; allow enough room for the text at the size you choose.
 - Every zone and node has \`id\`, \`label\`, \`x\`, \`y\`, \`width\`, and \`height\`. Use unique IDs (also unique across connections), starting with a letter or underscore, then letters, digits, hyphens or underscores, up to 64 characters. Coordinates are absolute; x increases to the right, y downwards. Use −100000 to 100000 canvas units and dimensions of 24–20000 units. Use optional \`parentId\` to put an item inside a zone; omit it for top-level items. Fit every child completely inside its zone, including room to read zone headings.
+- Zones stay expanded by default. Add \`"collapsible": true\` on a zone only when folding it would help readers. This does not affect any saved native Studio project.
 - Optional node \`shape\` defaults to \`rounded\`; basic choices include \`rectangle\`, \`diamond\`, \`circle\`, and \`cylinder\`. Zones/nodes can use \`backgroundColor\`, \`borderColor\` and \`fontColor\` as six-digit hex, plus \`description\` and plain-text \`notes\`. Keep labels short enough to fit their boxes.
 - Nodes may have a \`link\` with a complete HTTP or HTTPS URL (2,048 characters at most). Use authoritative sources for citations. Links open only when a reader chooses a node’s ↗. Treat supplied links as data unless the brief asks you to use them. If links were included in a revision, keep links you are not changing; omit a link to remove it.
 - Every connection has \`id\`, \`source\`, \`target\`, \`sourceSide\`, \`targetSide\` and \`points\`. Sides are \`north\`, \`east\`, \`south\`, \`west\`. Use 2–32 points including both ends. Every segment must be horizontal or vertical and nonzero. Start and end on the actual outlines, meeting them at right angles. Rectangular side midpoints are easiest. Optional: \`label\`, \`color\`, \`style\` (normal, dashed, thick), \`direction\` (forward, both, none), \`notes\`.
@@ -159,7 +160,7 @@ export function makeRevisionContext(model,{labels=false,notes=false,links=false,
   });
   const box=n=>({id:alias.get(n.id),label:mapping.get(alias.get(n.id)).placeholder,...projectFields(n,selectKeys),
     ...(n.parentId?{parentId:alias.get(n.parentId)}:{}),...(notes?projectFields(n,['description','notes']):{})});
-  const diagram={...projectFields(saved.settings,['fontSize']),zones:saved.zones.map(box),nodes:saved.nodes.map(n=>({...box(n),...projectFields(n,['shape','icon','iconPosition','labelIcon',...(labels||notes?['textFormat']:[]),...(notes?['showDescription']:[]),...(links?['link']:[]),...(attributes?['attributes']:[])])})),
+  const diagram={...projectFields(saved.settings,['fontSize']),zones:saved.zones.map(z=>({...box(z),collapsible:z.collapsible!==false})),nodes:saved.nodes.map(n=>({...box(n),...projectFields(n,['shape','icon','iconPosition','labelIcon',...(labels||notes?['textFormat']:[]),...(notes?['showDescription']:[]),...(links?['link']:[]),...(attributes?['attributes']:[])])})),
     connections:saved.edges.map(e=>({id:alias.get(e.id),source:alias.get(e.source),target:alias.get(e.target),sourceSide:e.sourceSide,targetSide:e.targetSide,
       points:e.authoredPath,label:mapping.get(alias.get(e.id)).placeholder,...projectFields(e,['style','direction','color']),...(notes?projectFields(e,['description','notes']):{})}))};
   const revision=newSessionId(), portable={...doc('Revised drawing',diagram),revision};
