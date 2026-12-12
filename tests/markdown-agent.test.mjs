@@ -272,3 +272,21 @@ test('AWS order intake exemplar links editable geometry and uses icons beside th
  assert.equal(model.edges.filter(e=>e.source==='Bus').length,2);
  assert.ok(model.nodes.find(n=>n.id==='Title').link.startsWith('https://docs.aws.amazon.com/'));
 });
+
+test('LangGraph exemplar separates specialist reviews from approval and writing',async()=>{
+ const stem='diagrams/examples/langgraph-supplier-review';
+ const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const model=validateModel(await parse(stem+'.mermaid-project.json'));
+ const svg=await load(stem+'.svg');
+ assert.ok(md.includes(pageBase+stem+'.mermaid-project.json'));
+ assert.ok(md.includes(pageBase+stem+'.svg'));
+ assert.match(svg,/<svg\b/);
+ assert.equal(model.edges.filter(e=>e.source==='Route').length,3);
+ assert.equal(model.edges.filter(e=>e.target==='Join').length,3);
+ assert.equal(model.edges.filter(e=>e.target==='Write').length,1);
+ assert.ok(model.edges.find(e=>e.source==='Gate'&&e.target==='Write'));
+ const write=model.nodes.find(n=>n.id==='Write');
+ assert.equal(write.manualSize.width,150);
+ assert.equal(model.edges.find(e=>e.source==='Write').authoredPath[0].x,write.x+write.width);
+ assert.ok(!model.nodes.some(n=>n.labelIcon?.includes('aws-')));
+});
