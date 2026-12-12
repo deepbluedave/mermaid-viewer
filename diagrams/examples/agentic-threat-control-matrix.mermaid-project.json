@@ -23,7 +23,7 @@
     },
     {
       "id": "Journey",
-      "label": "**Read across each threat band:** one numbered line per distinct control. References explain the risk; they do not prove coverage.",
+      "label": "**Read across each threat band.** Purple arrows link references to specific controls, not proof of coverage. Controls without arrows still matter.",
       "x": 24,
       "y": 130,
       "width": 1780,
@@ -45,10 +45,10 @@
       "label": "**THREAT SCENARIO**",
       "x": 24,
       "y": 190,
-      "width": 266,
+      "width": 255,
       "height": 46,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 46
       },
       "parentId": null,
@@ -62,12 +62,12 @@
     {
       "id": "HeadRef",
       "label": "**FRAMEWORK MAPPING**",
-      "x": 302,
+      "x": 291,
       "y": 190,
-      "width": 229,
+      "width": 218,
       "height": 46,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 46
       },
       "parentId": null,
@@ -81,12 +81,12 @@
     {
       "id": "HeadControl",
       "label": "**REQUIRED LOGICAL CONTROL**",
-      "x": 543,
+      "x": 626,
       "y": 190,
-      "width": 385,
+      "width": 350,
       "height": 46,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 46
       },
       "parentId": null,
@@ -100,12 +100,12 @@
     {
       "id": "HeadTool",
       "label": "**TOOL / IMPLEMENTATION**",
-      "x": 940,
+      "x": 988,
       "y": 190,
-      "width": 365,
+      "width": 345,
       "height": 46,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 46
       },
       "parentId": null,
@@ -119,12 +119,12 @@
     {
       "id": "HeadGap",
       "label": "**GAP OR EVIDENCE NEEDED**",
-      "x": 1317,
+      "x": 1345,
       "y": 190,
-      "width": 487,
+      "width": 459,
       "height": 46,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 46
       },
       "parentId": null,
@@ -140,10 +140,10 @@
       "label": "**T01 · Connect**\nWrong agent or account gets access",
       "x": 24,
       "y": 248,
-      "width": 266,
+      "width": 255,
       "height": 119,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 119
       },
       "parentId": null,
@@ -168,12 +168,12 @@
     {
       "id": "T01Map1",
       "label": "**OWASP AGENTIC · ASI03**\nIdentity and privilege abuse",
-      "x": 302,
+      "x": 291,
       "y": 248,
-      "width": 229,
+      "width": 218,
       "height": 119,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 119
       },
       "parentId": null,
@@ -198,12 +198,12 @@
     {
       "id": "T01Control1",
       "label": "**1.1**  Bind every grant to one customer, agent client and account.",
-      "x": 543,
+      "x": 626,
       "y": 248,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -227,12 +227,12 @@
     {
       "id": "T01Tool1",
       "label": "Issuer grant registry + API authorizer",
-      "x": 940,
+      "x": 988,
       "y": 248,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -256,12 +256,12 @@
     {
       "id": "T01Gap1",
       "label": "**TEST · IAM**\nReject client or account mismatches.",
-      "x": 1317,
+      "x": 1345,
       "y": 248,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -285,12 +285,12 @@
     {
       "id": "T01Control2",
       "label": "**1.2**  Enforce permitted reads and expiry at the issuer.",
-      "x": 543,
+      "x": 626,
       "y": 310,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -314,12 +314,12 @@
     {
       "id": "T01Tool2",
       "label": "Issuer policy check on every read",
-      "x": 940,
+      "x": 988,
       "y": 310,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -343,12 +343,12 @@
     {
       "id": "T01Gap2",
       "label": "**TEST · IAM**\nReject out-of-scope reads and expired grants.",
-      "x": 1317,
+      "x": 1345,
       "y": 310,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -374,10 +374,10 @@
       "label": "**T02 · Read**\nUntrusted content steers the agent",
       "x": 24,
       "y": 382,
-      "width": 266,
+      "width": 255,
       "height": 243,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 243
       },
       "parentId": null,
@@ -402,12 +402,12 @@
     {
       "id": "T02Map1",
       "label": "**OWASP LLM · LLM01**\nPrompt injection",
-      "x": 302,
+      "x": 291,
       "y": 382,
-      "width": 229,
+      "width": 218,
       "height": 77.66666666666667,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 77.66666666666667
       },
       "parentId": null,
@@ -432,12 +432,12 @@
     {
       "id": "T02Map2",
       "label": "**MITRE ATLAS · AML.T0051**\nLLM Prompt Injection",
-      "x": 302,
+      "x": 291,
       "y": 464.6666666666667,
-      "width": 229,
+      "width": 218,
       "height": 77.66666666666667,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 77.66666666666667
       },
       "parentId": null,
@@ -462,12 +462,12 @@
     {
       "id": "T02Map3",
       "label": "**OWASP AGENTIC · ASI02**\nConsequence: tool misuse",
-      "x": 302,
+      "x": 291,
       "y": 547.3333333333334,
-      "width": 229,
+      "width": 218,
       "height": 77.66666666666667,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 77.66666666666667
       },
       "parentId": null,
@@ -492,12 +492,12 @@
     {
       "id": "T02Control1",
       "label": "**2.1**  Treat retrieved text as data, not authority.",
-      "x": 543,
+      "x": 626,
       "y": 382,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -521,12 +521,12 @@
     {
       "id": "T02Tool1",
       "label": "Structured tool responses; separate data from instructions",
-      "x": 940,
+      "x": 988,
       "y": 382,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -550,12 +550,12 @@
     {
       "id": "T02Gap1",
       "label": "**TEST · AGENT PLATFORM**\nUntrusted fixture text cannot change task permissions.",
-      "x": 1317,
+      "x": 1345,
       "y": 382,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -579,12 +579,12 @@
     {
       "id": "T02Control2",
       "label": "**2.2**  Authorize each tool call outside the model.",
-      "x": 543,
+      "x": 626,
       "y": 444,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -608,12 +608,12 @@
     {
       "id": "T02Tool2",
       "label": "Tool broker allowlist + issuer-side authorization",
-      "x": 940,
+      "x": 988,
       "y": 444,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -637,12 +637,12 @@
     {
       "id": "T02Gap2",
       "label": "**TEST · AGENT PLATFORM**\nUnapproved operations are denied even if requested.",
-      "x": 1317,
+      "x": 1345,
       "y": 444,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -666,12 +666,12 @@
     {
       "id": "T02Control3",
       "label": "**2.3**  Limit where the agent can send account data.",
-      "x": 543,
+      "x": 626,
       "y": 506,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -695,12 +695,12 @@
     {
       "id": "T02Tool3",
       "label": "Approved destinations + outbound data policy",
-      "x": 940,
+      "x": 988,
       "y": 506,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -724,12 +724,12 @@
     {
       "id": "T02Gap3",
       "label": "**OPEN GAP · AGENT PLATFORM**\nConfirm every outbound channel is covered, or disable it.",
-      "x": 1317,
+      "x": 1345,
       "y": 506,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -753,12 +753,12 @@
     {
       "id": "T02Control4",
       "label": "**2.4**  Contain the impact when the model follows untrusted text.",
-      "x": 543,
+      "x": 626,
       "y": 568,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -782,12 +782,12 @@
     {
       "id": "T02Tool4",
       "label": "Task-scoped credentials; no access beyond this read",
-      "x": 940,
+      "x": 988,
       "y": 568,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -811,12 +811,12 @@
     {
       "id": "T02Gap4",
       "label": "**TEST · IAM**\nVerify the task cannot acquire broader permissions.",
-      "x": 1317,
+      "x": 1345,
       "y": 568,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -842,10 +842,10 @@
       "label": "**T03 · Read**\nAn allowed tool pulls too much",
       "x": 24,
       "y": 640,
-      "width": 266,
+      "width": 255,
       "height": 119,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 119
       },
       "parentId": null,
@@ -870,12 +870,12 @@
     {
       "id": "T03Map1",
       "label": "**OWASP AGENTIC · ASI02**\nTool misuse and exploitation",
-      "x": 302,
+      "x": 291,
       "y": 640,
-      "width": 229,
+      "width": 218,
       "height": 57,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 57
       },
       "parentId": null,
@@ -900,12 +900,12 @@
     {
       "id": "T03Map2",
       "label": "**OWASP LLM · LLM03**\nExcessive agency",
-      "x": 302,
+      "x": 291,
       "y": 702,
-      "width": 229,
+      "width": 218,
       "height": 57,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 57
       },
       "parentId": null,
@@ -930,12 +930,12 @@
     {
       "id": "T03Control1",
       "label": "**3.1**  Return only fields needed for the customer’s question.",
-      "x": 543,
+      "x": 626,
       "y": 640,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -959,12 +959,12 @@
     {
       "id": "T03Tool1",
       "label": "Issuer response projection and redaction",
-      "x": 940,
+      "x": 988,
       "y": 640,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -988,12 +988,12 @@
     {
       "id": "T03Gap1",
       "label": "**TEST · API OWNER**\nConfirm unnecessary merchant and account fields are absent.",
-      "x": 1317,
+      "x": 1345,
       "y": 640,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1017,12 +1017,12 @@
     {
       "id": "T03Control2",
       "label": "**3.2**  Put bounds on both individual and repeated reads.",
-      "x": 543,
+      "x": 626,
       "y": 702,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1046,12 +1046,12 @@
     {
       "id": "T03Tool2",
       "label": "API query caps + cumulative per-grant quota",
-      "x": 940,
+      "x": 988,
       "y": 702,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1075,12 +1075,12 @@
     {
       "id": "T03Gap2",
       "label": "**TEST · API OWNER**\nConfirm limits hold across pages, sessions and replicas.",
-      "x": 1317,
+      "x": 1345,
       "y": 702,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1106,10 +1106,10 @@
       "label": "**T04 · After disclosure**\nThe provider keeps sensitive data",
       "x": 24,
       "y": 774,
-      "width": 266,
+      "width": 255,
       "height": 181,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 181
       },
       "parentId": null,
@@ -1134,12 +1134,12 @@
     {
       "id": "T04Map1",
       "label": "**OWASP LLM · LLM02**\nDisclosure lens only",
-      "x": 302,
+      "x": 291,
       "y": 774,
-      "width": 229,
+      "width": 218,
       "height": 181,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 181
       },
       "parentId": null,
@@ -1165,12 +1165,12 @@
     {
       "id": "T04Control1",
       "label": "**4.1**  Minimize sensitive data before it leaves the issuer.",
-      "x": 543,
+      "x": 626,
       "y": 774,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1194,12 +1194,12 @@
     {
       "id": "T04Tool1",
       "label": "Issuer filters + minimal response schema",
-      "x": 940,
+      "x": 988,
       "y": 774,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1223,12 +1223,12 @@
     {
       "id": "T04Gap1",
       "label": "**TEST · API OWNER**\nVerify data sent to the provider matches the approved schema.",
-      "x": 1317,
+      "x": 1345,
       "y": 774,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1252,12 +1252,12 @@
     {
       "id": "T04Control2",
       "label": "**4.2**  Set a retention limit and verify deletion downstream.",
-      "x": 543,
+      "x": 626,
       "y": 836,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1281,12 +1281,12 @@
     {
       "id": "T04Tool2",
       "label": "No provider retention/deletion control evidenced",
-      "x": 940,
+      "x": 988,
       "y": 836,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1310,12 +1310,12 @@
     {
       "id": "T04Gap2",
       "label": "**OPEN GAP · DATA OWNER**\nObtain proof for session storage, logs and backups.",
-      "x": 1317,
+      "x": 1345,
       "y": 836,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1339,12 +1339,12 @@
     {
       "id": "T04Control3",
       "label": "**4.3**  Restrict human access and secondary use.",
-      "x": 543,
+      "x": 626,
       "y": 898,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1368,12 +1368,12 @@
     {
       "id": "T04Tool3",
       "label": "No provider access/use control evidenced",
-      "x": 940,
+      "x": 988,
       "y": 898,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1397,12 +1397,12 @@
     {
       "id": "T04Gap3",
       "label": "**OPEN GAP · PRIVACY**\nConfirm access policy and whether data is reused for training.",
-      "x": 1317,
+      "x": 1345,
       "y": 898,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1428,10 +1428,10 @@
       "label": "**T05 · Revoke & recover**\nRevoked access survives recovery",
       "x": 24,
       "y": 970,
-      "width": 266,
+      "width": 255,
       "height": 243,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 243
       },
       "parentId": null,
@@ -1456,12 +1456,12 @@
     {
       "id": "T05Map1",
       "label": "**LOCAL DESIGN RISK**\nNo direct mapping needed",
-      "x": 302,
+      "x": 291,
       "y": 970,
-      "width": 229,
+      "width": 218,
       "height": 243,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 243
       },
       "parentId": null,
@@ -1485,12 +1485,12 @@
     {
       "id": "T05Control1",
       "label": "**5.1**  Check the live grant immediately before releasing data.",
-      "x": 543,
+      "x": 626,
       "y": 970,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1514,12 +1514,12 @@
     {
       "id": "T05Tool1",
       "label": "Authoritative grant store + release-time check",
-      "x": 940,
+      "x": 988,
       "y": 970,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1543,12 +1543,12 @@
     {
       "id": "T05Gap1",
       "label": "**OPEN GAP · IAM**\nDefine when revocation takes effect for in-flight reads.",
-      "x": 1317,
+      "x": 1345,
       "y": 970,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1572,12 +1572,12 @@
     {
       "id": "T05Control2",
       "label": "**5.2**  Deny access when current grant state cannot be confirmed.",
-      "x": 543,
+      "x": 626,
       "y": 1032,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1601,12 +1601,12 @@
     {
       "id": "T05Tool2",
       "label": "Fail-closed authorization during degraded service",
-      "x": 940,
+      "x": 988,
       "y": 1032,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1630,12 +1630,12 @@
     {
       "id": "T05Gap2",
       "label": "**TEST · RELIABILITY**\nVerify timeouts and unavailable replicas deny reads.",
-      "x": 1317,
+      "x": 1345,
       "y": 1032,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1659,12 +1659,12 @@
     {
       "id": "T05Control3",
       "label": "**5.3**  Preserve revocation through failover and restore.",
-      "x": 543,
+      "x": 626,
       "y": 1094,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1688,12 +1688,12 @@
     {
       "id": "T05Tool3",
       "label": "Versioned grants + revocation replay before serving",
-      "x": 940,
+      "x": 988,
       "y": 1094,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1717,12 +1717,12 @@
     {
       "id": "T05Gap3",
       "label": "**OPEN GAP · RELIABILITY**\nProve restored state cannot revive a revoked grant.",
-      "x": 1317,
+      "x": 1345,
       "y": 1094,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1746,12 +1746,12 @@
     {
       "id": "T05Control4",
       "label": "**5.4**  Make the revocation decision visible and auditable.",
-      "x": 543,
+      "x": 626,
       "y": 1156,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1775,12 +1775,12 @@
     {
       "id": "T05Tool4",
       "label": "Issuer grant status + revocation timestamp",
-      "x": 940,
+      "x": 988,
       "y": 1156,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1804,12 +1804,12 @@
     {
       "id": "T05Gap4",
       "label": "**TEST · OPERATIONS**\nMatch access-denial events to the recorded revocation.",
-      "x": 1317,
+      "x": 1345,
       "y": 1156,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -1835,10 +1835,10 @@
       "label": "**T06 · Review activity**\nThe issuer cannot explain a read",
       "x": 24,
       "y": 1228,
-      "width": 266,
+      "width": 255,
       "height": 57,
       "manualSize": {
-        "width": 266,
+        "width": 255,
         "height": 57
       },
       "parentId": null,
@@ -1863,12 +1863,12 @@
     {
       "id": "T06Map1",
       "label": "**LOCAL ASSURANCE RISK**\nNo direct mapping needed",
-      "x": 302,
+      "x": 291,
       "y": 1228,
-      "width": 229,
+      "width": 218,
       "height": 57,
       "manualSize": {
-        "width": 229,
+        "width": 218,
         "height": 57
       },
       "parentId": null,
@@ -1892,12 +1892,12 @@
     {
       "id": "T06Control1",
       "label": "**6.1**  Produce a reconstructable record without storing transaction content.",
-      "x": 543,
+      "x": 626,
       "y": 1228,
-      "width": 385,
+      "width": 350,
       "height": 57,
       "manualSize": {
-        "width": 385,
+        "width": 350,
         "height": 57
       },
       "parentId": null,
@@ -1921,12 +1921,12 @@
     {
       "id": "T06Tool1",
       "label": "Correlated decision events + restricted event fields",
-      "x": 940,
+      "x": 988,
       "y": 1228,
-      "width": 365,
+      "width": 345,
       "height": 57,
       "manualSize": {
-        "width": 365,
+        "width": 345,
         "height": 57
       },
       "parentId": null,
@@ -1950,12 +1950,12 @@
     {
       "id": "T06Gap1",
       "label": "**TEST · OPERATIONS**\nReconstruct allowed and denied reads; verify log redaction.",
-      "x": 1317,
+      "x": 1345,
       "y": 1228,
-      "width": 487,
+      "width": 459,
       "height": 57,
       "manualSize": {
-        "width": 487,
+        "width": 459,
         "height": 57
       },
       "parentId": null,
@@ -2016,7 +2016,338 @@
     }
   ],
   "zones": [],
-  "edges": [],
+  "edges": [
+    {
+      "id": "Mapping1",
+      "source": "T01Map1",
+      "target": "T01Control1",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 288
+        },
+        {
+          "x": 558,
+          "y": 288
+        },
+        {
+          "x": 558,
+          "y": 277
+        },
+        {
+          "x": 626,
+          "y": 277
+        }
+      ]
+    },
+    {
+      "id": "Mapping2",
+      "source": "T01Map1",
+      "target": "T01Control2",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 327
+        },
+        {
+          "x": 573,
+          "y": 327
+        },
+        {
+          "x": 573,
+          "y": 339
+        },
+        {
+          "x": 626,
+          "y": 339
+        }
+      ]
+    },
+    {
+      "id": "Mapping3",
+      "source": "T02Map1",
+      "target": "T02Control1",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 421
+        },
+        {
+          "x": 550,
+          "y": 421
+        },
+        {
+          "x": 550,
+          "y": 399
+        },
+        {
+          "x": 626,
+          "y": 399
+        }
+      ]
+    },
+    {
+      "id": "Mapping4",
+      "source": "T02Map2",
+      "target": "T02Control1",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 504
+        },
+        {
+          "x": 528,
+          "y": 504
+        },
+        {
+          "x": 528,
+          "y": 422
+        },
+        {
+          "x": 626,
+          "y": 422
+        }
+      ]
+    },
+    {
+      "id": "Mapping5",
+      "source": "T02Map3",
+      "target": "T02Control2",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 567
+        },
+        {
+          "x": 549,
+          "y": 567
+        },
+        {
+          "x": 549,
+          "y": 473
+        },
+        {
+          "x": 626,
+          "y": 473
+        }
+      ]
+    },
+    {
+      "id": "Mapping6",
+      "source": "T02Map3",
+      "target": "T02Control3",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 586
+        },
+        {
+          "x": 568,
+          "y": 586
+        },
+        {
+          "x": 568,
+          "y": 535
+        },
+        {
+          "x": 626,
+          "y": 535
+        }
+      ]
+    },
+    {
+      "id": "Mapping7",
+      "source": "T02Map3",
+      "target": "T02Control4",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 606
+        },
+        {
+          "x": 587,
+          "y": 606
+        },
+        {
+          "x": 587,
+          "y": 597
+        },
+        {
+          "x": 626,
+          "y": 597
+        }
+      ]
+    },
+    {
+      "id": "Mapping8",
+      "source": "T03Map1",
+      "target": "T03Control1",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 658
+        },
+        {
+          "x": 549,
+          "y": 658
+        },
+        {
+          "x": 549,
+          "y": 669
+        },
+        {
+          "x": 626,
+          "y": 669
+        }
+      ]
+    },
+    {
+      "id": "Mapping9",
+      "source": "T03Map1",
+      "target": "T03Control2",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 679
+        },
+        {
+          "x": 568,
+          "y": 679
+        },
+        {
+          "x": 568,
+          "y": 719
+        },
+        {
+          "x": 626,
+          "y": 719
+        }
+      ]
+    },
+    {
+      "id": "Mapping10",
+      "source": "T03Map2",
+      "target": "T03Control2",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 737
+        },
+        {
+          "x": 588,
+          "y": 737
+        },
+        {
+          "x": 588,
+          "y": 742
+        },
+        {
+          "x": 626,
+          "y": 742
+        }
+      ]
+    },
+    {
+      "id": "Mapping11",
+      "source": "T04Map1",
+      "target": "T04Control1",
+      "label": "",
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "color": "#704993",
+      "authoredPath": [
+        {
+          "x": 509,
+          "y": 825
+        },
+        {
+          "x": 568,
+          "y": 825
+        },
+        {
+          "x": 568,
+          "y": 803
+        },
+        {
+          "x": 626,
+          "y": 803
+        }
+      ]
+    }
+  ],
   "settings": {
     "direction": "LR",
     "layout": "adaptive",
