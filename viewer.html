@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
   <link rel="stylesheet" href="studio.css?v=node-links-1">
   <link rel="stylesheet" href="pptx-preview.css?v=tab-deck-1">
+  <link rel="stylesheet" href="office-chrome.css?v=1">
 </head>
 <body>
   <header class="topbar">
@@ -21,7 +22,9 @@
       <button disabled id="btn-project-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">File</button>
       <button disabled id="btn-edit-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">Edit</button>
       <button disabled id="btn-view-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">View</button>
-      <button disabled id="btn-diagram-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false">Diagram</button>
+      <button disabled id="btn-insert-menu" class="office-desktop" role="menuitem" aria-haspopup="menu" aria-expanded="false">Insert</button>
+      <button disabled id="btn-format-menu" class="office-desktop" role="menuitem" aria-haspopup="menu" aria-expanded="false">Format</button>
+      <button disabled id="btn-diagram-menu" role="menuitem" aria-haspopup="menu" aria-expanded="false"><span class="office-desktop">Arrange</span><span class="office-mobile">Diagram</span></button>
     </nav>
     <button disabled id="btn-review-workspace" type="button" title="Review the diagram without editing it">Review</button>
     <nav class="toolbar" aria-label="Diagram tools">
@@ -30,10 +33,10 @@
         <button disabled data-tool="select" aria-label="Select" aria-pressed="true" title="Select and move (V)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 3 13 10-7 1-3 7Z"/></svg> <span>Select</span></button>
         <button disabled data-tool="pan" aria-label="Pan" aria-pressed="false" title="Pan (H or hold Space)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3m12-6 3 3-3 3"/></svg> <span>Pan</span></button>
         <button disabled data-tool="node" aria-label="Add rectangle node" aria-pressed="false" title="Add node (N): click then place, or drag onto the canvas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="6" width="16" height="12" rx="2"/></svg> <span>Node</span></button>
-        <button disabled data-tool="zone" aria-label="Add zone" aria-pressed="false" title="Add zone (Z): click then place, or drag onto the canvas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><path d="M3 9h18"/></svg> <span>Zone</span></button>
-        <button disabled data-tool="connect" aria-label="Connect" aria-pressed="false" title="Connect (C): drag from a source object and release over a target, or click both"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M10 5h9v9"/></svg> <span>Connect</span></button>
+      <button disabled id="btn-insert" class="desktop-toolbar-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Shapes and icons" title="Insert a shape, icon or container"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="9" height="8" rx="1"/><circle cx="15" cy="15" r="5"/></svg> <span>Shapes</span><span aria-hidden="true">▾</span></button>
+        <button disabled data-tool="connect" aria-label="Connect" aria-pressed="false" title="Connect (C): drag from a source object and release over a target, or click both"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M10 5h9v9"/></svg> <span>Connector</span></button>
+        <button disabled data-tool="zone" aria-label="Add zone" aria-pressed="false" title="Add zone (Z): click then place, or drag onto the canvas"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" stroke-dasharray="3 2"/><path d="M3 9h18"/></svg> <span>Container</span></button>
       </div>
-      <button disabled id="btn-insert" class="desktop-toolbar-button" type="button" aria-haspopup="dialog" aria-expanded="false" title="Insert a shape, icon or zone">＋ Insert</button>
       <div class="tool-group history-tools" role="group" aria-label="History and deletion">
         <button id="btn-undo" class="icon-button" aria-label="Undo" title="Undo (Ctrl/Cmd+Z)" disabled>↶</button>
         <button id="btn-redo" class="icon-button" aria-label="Redo" title="Redo (Ctrl/Cmd+Shift+Z)" disabled>↷</button>
@@ -52,7 +55,7 @@
       <button disabled id="btn-quick-theme" class="review-extra" type="button" title="Diagram theme" aria-haspopup="dialog" aria-expanded="false">Theme</button>
       <button disabled id="btn-quick-present" class="review-extra" type="button" title="Presentation Mode">Present</button>
       <button disabled id="btn-quick-more" type="button" title="More diagram tools" aria-haspopup="menu" aria-expanded="false">More ▾</button>
-      <button disabled id="btn-command-palette" type="button" aria-label="Search commands" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Control+K Meta+K" title="Search commands (Ctrl/Cmd+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16H6a2 2 0 1 0 2 2V6a2 2 0 1 0-2 2h12a2 2 0 1 0-2-2v12a2 2 0 1 0 2-2Z"/></svg><span>Commands</span></button>
+      <button disabled id="btn-command-palette" type="button" aria-label="Search commands" aria-haspopup="dialog" aria-expanded="false" aria-keyshortcuts="Control+K Meta+K" title="Search commands (Ctrl/Cmd+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16H6a2 2 0 1 0 2 2V6a2 2 0 1 0-2 2h12a2 2 0 1 0-2-2v12a2 2 0 1 0 2-2Z"/></svg><span>Find a command</span></button>
       <button disabled id="btn-quick-export" type="button" title="Export diagram" aria-haspopup="menu" aria-expanded="false">Export ▾</button>
     </div>
     <div class="file-toolbar" role="group" aria-label="File actions"><button disabled id="btn-examples" class="save-button" title="Browse example designs" aria-label="Examples" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="7" rx="1"/><rect x="14" y="4" width="7" height="7" rx="1"/><rect x="3" y="15" width="7" height="5" rx="1"/><rect x="14" y="15" width="7" height="5" rx="1"/></svg><span>Examples</span></button><button disabled id="btn-open" class="save-button" title="Open diagram" aria-label="Open diagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V5h6l2 3h10v3M3 8h8M3 11h19l-4 10H2l1-10Z"/></svg><span>Open</span></button>
@@ -245,6 +248,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=graph-units-1"></script>
+  <script type="module" src="./app.mjs?v=office-chrome-1"></script>
 </body>
 </html>
