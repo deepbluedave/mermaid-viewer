@@ -1,3 +1,4 @@
+import {canFitLabelHeight,fitLabelHeight} from './fit-label-height.mjs';
 import {nodeContext,mountNodeContext,installNodeContextStyle} from './node-context.mjs?v=node-context-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
@@ -25,7 +26,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-context-1
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=grouped-export-1';
+import {createEditingControls} from './controls.mjs?v=fit-label-height-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=standalone-font-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=standalone-font-1';
@@ -323,6 +324,7 @@ function executeControl(command,target,value){
     case 'set-style':mutate('Line style updated.',()=>object(model,id).style=value);break;
     case 'set-arrows':mutate('Arrow direction updated.',()=>object(model,id).direction=value);break;
     case 'format-painter':armPainter(false);break;
+    case 'fit-label-height':mutate('Label height fitted; width and position kept.',()=>fitLabelHeight(n,diagramFontSize(model)),{spacing:false});break;
     case 'fit-label':mutate('Node fitted to label.',()=>{delete object(model,id).manualSize;resizeNode(object(model,id),diagramFontSize(model));});break;
     case 'container':mutate(n.container?'Node containment removed; children retained.':'Node containment enabled.',()=>setNodeContainer(model,id,!n.container));break;
     case 'connect':setTool('connect');connectSource=id;selection=new Set([id]);safeDraw({reroute:false});status('Choose the target object. Escape cancels.');break;
@@ -583,7 +585,14 @@ function renderProperties(){
       input.addEventListener('input',()=>{queuePropertyEdit({id,field:dimension,value:input.value});});input.addEventListener('change',()=>{queuePropertyEdit({id,field:dimension,value:input.value});flushPropertyEdit();});input.addEventListener('blur',flushPropertyEdit);
     }
     pairFields($('property-width'),$('property-height'));
-    if(model.nodes.includes(n)){const fitLabel=document.createElement('button');fitLabel.id='btn-fit-label';fitLabel.textContent='Fit to label';fitLabel.addEventListener('click',()=>executeControl('fit-label',target));propertyHost.append(fitLabel);}
+    if(model.nodes.includes(n)){const fitLabel=document.createElement('button');fitLabel.id='btn-fit-label';fitLabel.textContent='Fit to label';fitLabel.addEventListener('click',()=>executeControl('fit-label',target));propertyHost.append(fitLabel);
+      if(canFitLabelHeight(n)){
+        const fitHeight=document.createElement('button');fitHeight.type='button';fitHeight.id='btn-fit-label-height';fitHeight.textContent='Fit label height';
+        fitHeight.title='Fit the displayed text without changing the node width or top-left position.';
+        fitHeight.addEventListener('click',()=>{executeControl('fit-label-height',target);$('btn-fit-label-height')?.focus({preventScroll:true});});
+        propertyHost.append(fitHeight);
+      }
+    }
     else{
       const fit=document.createElement('button');fit.id='btn-fit-zone';fit.textContent='Fit to contents';fit.addEventListener('click',()=>executeControl('fit-zone',target));propertyHost.append(fit);
       const caption=document.createElement('strong');caption.className='connections-heading';caption.textContent='Content padding';propertyHost.append(caption);

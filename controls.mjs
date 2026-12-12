@@ -1,3 +1,4 @@
+import {canFitLabelHeight} from './fit-label-height.mjs';
 import {rankDiscovery,normalizeDiscovery} from "./discovery.mjs?v=desktop-workflow-1";
 import {iconLabel,ensureIconPacks,iconCatalog,searchIcons} from './icons.mjs?v=editor-five-1';
 import {iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
@@ -55,6 +56,7 @@ export function createEditingControls(api) {
   function reason(command, target) {
     if (state().busy || state().gesture) return 'Wait for the current operation to finish';
     const n = targetItem(target);
+    if(command==='fit-label-height'&&!canFitLabelHeight(n))return 'Select a rectangular node, not a container';
     if(command==='collapse'&&n?.collapsible===false)return 'This container stays expanded';
     if(command==='insert-step'&&(state().review||!n||!state().model.edges.includes(n)||n.source===n.target))return 'Select a connector between two different objects';
     if(command==='copy'&&!target.ids.length)return 'Select diagram objects to copy';
@@ -77,7 +79,7 @@ export function createEditingControls(api) {
   function objectDefinitions(target) {
     const n = targetItem(target), row = (command, label) => ({command, label,submenu:['shape','style','arrows','align','distribute'].includes(command)});
     switch (target.kind) {
-      case 'node': return [row('label', 'Edit label'), row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect from here'), row('fit-label', 'Fit to label'), {command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.container&&n.collapsible!==false?[row('collapse',n.collapsed?'Expand container':'Collapse container')]:[]), row('container', n?.container ? 'Disable container' : 'Enable container'), row('details', 'Details'), row('delete', 'Delete node')];
+      case 'node': return [row('label', 'Edit label'), row('shape', 'Shape'), row('color', 'Color'), row('connect', 'Connect from here'), row('fit-label', 'Fit to label'), ...(canFitLabelHeight(n)?[row('fit-label-height','Fit label height')]:[]), {command:'show-description',label:'Show description',checked:Boolean(n?.showDescription)}, ...(n?.container&&n.collapsible!==false?[row('collapse',n.collapsed?'Expand container':'Collapse container')]:[]), row('container', n?.container ? 'Disable container' : 'Enable container'), row('details', 'Details'), row('delete', 'Delete node')];
       case 'connection': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('style', 'Line style'), row('arrows', 'Arrows'), row('waypoint', target.point ? 'Add waypoint here' : 'Add waypoint'), row('attachments', 'Attachments'), row('reset-label', 'Reset label position'), row('reset-route', 'Reset route'), row('details', 'Details'), row('delete', 'Delete connection')];
       case 'label': return [row('insert-step', target.point?'Insert step here…':'Insert step…'), row('label', 'Edit label'), row('reset-label', 'Reset label position'), row('connection-actions', 'Connection actions')];
       case 'waypoint': return [row('remove-waypoint', 'Remove waypoint'), row('connection-actions', 'Connection actions')];
@@ -222,6 +224,7 @@ export function createEditingControls(api) {
       row('auto-layout','Auto layout','Diagram','rearrange organise diagram'),
       row('format-painter','Format Painter','Selection','copy appearance brush colours styling',selectKind('node')),
       row('fit-label','Fit to label','Selection','node resize text',selectKind('node')),
+      row('fit-label-height','Fit label height','Selection','resize text keep width wrap description aligned',selectKind('node')),
       row('pick-node-icon','Change node icon','Selection','picture shape',selectKind('node')),
       row('fit-zone','Fit zone to contents','Selection','size resize bounds',selectKind('zone')),
       row('align','Align selection','Selection','line up arrange objects',selectKind('multiple')),
