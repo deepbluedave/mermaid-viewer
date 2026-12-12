@@ -1,3 +1,4 @@
+import {toolbarCapacity,toolbarGlyphs} from './contextual-icons.mjs?v=1';
 import {chromeChoices,createAppChrome} from './app-chrome.mjs?v=1';
 import {rankDiscovery,normalizeDiscovery} from "./discovery.mjs?v=desktop-workflow-1";
 import {iconLabel,ensureIconPacks,iconCatalog,searchIcons} from './icons.mjs?v=editor-five-1';
@@ -102,10 +103,10 @@ export function createEditingControls(api) {
   function desktopActions(target){
     const row=(command,label,submenu=false,popup=submenu?'menu':null)=>({command,label,submenu,popup});
     switch(target.kind){
-      case 'node':return [row('shape','Shape',true),row('pick-node-icon','Icon…',false,'dialog'),row('color','Fill & text…',false,'dialog'),row('fit-label','Fit to label')];
+      case 'node':return [row('shape','Shape',true),row('pick-node-icon','Icon library…',false,'dialog'),row('fill-color','Fill colour…',false,'dialog'),row('text-color','Text colour…',false,'dialog'),row('fit-label','Fit to label')];
       case 'connection':return [row('style','Line',true),row('arrows','Arrows',true),row('route-tools','Route',true)];
       case 'waypoint':return [row('route-tools','Route',true),row('remove-waypoint','Remove point')];
-      case 'zone':return [row('fit-zone','Fit to contents'),row('color','Fill & text…',false,'dialog'),row('padding','Padding…',false,'dialog')];
+      case 'zone':return [row('fit-zone','Fit to contents'),row('fill-color','Fill colour…',false,'dialog'),row('text-color','Text colour…',false,'dialog'),row('padding','Padding…',false,'dialog')];
       case 'multiple':return [row('align','Align',true),row('distribute','Distribute',true),...(matchable(target)?[row('match-size','Match size',true)]:[]),...(hasZones(target)?[row('fit-zone','Fit zones')]:[])];
       default:return [];
     }
@@ -264,25 +265,57 @@ export function createEditingControls(api) {
     current.discoveryKey=event=>navigateDiscovery(event,results,search);
     renderResults();search.focus({preventScroll:true});
   }
+  const desktopToolbar=desktopContext.closest('.toolbar');
+  function contextIcon(command){
+    const icon=svgElement('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});
+    icon.append(svgElement('path',{d:toolbarGlyphs[command]}));
+    if(command==='fill-color'||command==='text-color')icon.append(svgElement('rect',{class:'context-swatch',x:3,y:20,width:18,height:3,rx:1}));
+    return icon;
+  }
+  function sizeDesktopActions(){
+    const more=$('desktop-selection-more');
+    if(!more||desktopContext.hidden||narrow.matches||state().review)return;
+    const controls=[...desktopContext.querySelectorAll('[data-desktop-command]')],style=getComputedStyle(desktopContext);
+    const bar=desktopToolbar.getBoundingClientRect(),start=desktopContext.getBoundingClientRect().left;
+    const room=bar.right-start-(parseFloat(style.paddingLeft)||0)-(parseFloat(style.borderLeftWidth)||0)-1;
+    const count=toolbarCapacity(controls.length,room,parseFloat(style.getPropertyValue('--selection-icon-width')),parseFloat(style.columnGap));
+    const focused=document.activeElement;
+    controls.forEach((b,i)=>{b.hidden=i>=count;});
+    more.hidden=count>=controls.length;
+    if(controls.includes(focused)&&focused.hidden&&!more.hidden)more.focus({preventScroll:true});
+    else if(focused===more&&more.hidden)controls.at(-1)?.focus({preventScroll:true});
+    const activeRoot=rootMenu();
+    if(activeRoot?.type==='menu'&&activeRoot.invoker===more&&(more.hidden||activeRoot.entries?.length!==controls.length-count))dismiss(!more.hidden);
+  }
   function renderDesktop(target){
-    const n=targetItem(target),actions=desktopActions(target),key=JSON.stringify([target.kind,target.ids,n?.shape,n?.icon,actions.map(x=>x.command)]);
+    const n=targetItem(target),actions=desktopActions(target),key=JSON.stringify([target.kind,target.ids,actions.map(x=>x.command)]);
     desktopContext.hidden=!actions.length;
     if(key!==desktopKey){
       desktopKey=key;desktopContext.replaceChildren();
-      actions.forEach((entry,i)=>{
-        const b=button('',()=>runDesktop(entry,currentTarget(),b),'desktop-'+entry.command);b.type='button';
-        b.dataset.desktopCommand=entry.command;if(i>0)b.classList.add('context-extra');
-        const label=document.createElement('span');label.textContent=entry.label;
-        if(entry.command==='shape')b.append(shapePreview(n.shape));b.append(label);
+      actions.forEach(entry=>{
+        const b=button('',()=>runDesktop(entry,currentTarget(),b),'desktop-'+entry.command);
+        b.type='button';b.className='desktop-command-icon';b.dataset.desktopCommand=entry.command;
+        b.append(contextIcon(entry.command));
         b.setAttribute('aria-label',entry.label);
-        if(entry.submenu||entry.popup==='dialog'){b.setAttribute('aria-haspopup',entry.popup);b.setAttribute('aria-expanded','false');}
+        if(entry.popup){b.setAttribute('aria-haspopup',entry.popup);b.setAttribute('aria-expanded','false');}
         desktopContext.append(b);
       });
-      const more=button('Selection ▾',()=>toggleMenu(more,()=>menu(currentTarget(),anchorFor(more),more,desktopActions(currentTarget()),'Selected object tools')),'desktop-selection-more');
-      more.type='button';more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');desktopContext.append(more);
+      if(actions.length){
+        const more=button('',()=>toggleMenu(more,()=>{
+          const actionTarget=currentTarget(),availableHere=desktopActions(actionTarget).filter(e=>$('desktop-'+e.command)?.hidden);
+          if(availableHere.length)menu(actionTarget,anchorFor(more),more,availableHere,'More selection tools');
+        }),'desktop-selection-more');
+        more.type='button';more.className='desktop-command-icon';more.append(contextIcon('more'));
+        more.setAttribute('aria-label','More selection tools');more.setAttribute('aria-haspopup','menu');more.setAttribute('aria-expanded','false');desktopContext.append(more);
+      }
+    }
+    if(n&&['node','zone'].includes(target.kind)){
+      const colors=objectColors(state().model,n);
+      for(const [command,color]of [['fill-color',colors.background],['text-color',colors.font]])$('desktop-'+command)?.querySelector('.context-swatch')?.setAttribute('fill',color);
     }
     for(const b of desktopContext.children)available(b,b.dataset.desktopCommand||'',target);
     for(const id of ['btn-insert','btn-review-workspace','btn-review-fit','btn-review-compare','btn-quick-find','btn-quick-trace','btn-quick-theme','btn-quick-present','btn-quick-more','btn-quick-export','btn-command-palette'])$(id).disabled=Boolean(state().busy||state().gesture);
+    sizeDesktopActions();
   }
   function runDesktop(entry,target,invoker){
     if(rootMenu()?.invoker===invoker){if(open.type==='edit')beforeAction(true);else dismiss();return;}
@@ -385,6 +418,7 @@ export function createEditingControls(api) {
     if(command==='appearance')return menu(target,anchor,invoker,chromeChoices.map(([value,label])=>({command:'set-appearance',label,value,selected:value===appChrome.mode})),'App appearance',parentMenu('appearance'));
     if(command==='set-appearance'){const focus=rootMenu()?.invoker;appChrome.set(value);dismiss(false);focus?.focus({preventScroll:true});return;}
     if(command==='insert-shapes'){dismiss(false);return insertPalette(null,null,invoker);}
+    if(command==='fill-color'||command==='text-color')return edit('color',target,anchor,invoker,command==='fill-color'?'backgroundColor':'fontColor');
     if(command==='object-colors')return edit('color',target,anchor,invoker);
     if(command==='edit-object-text')return edit('label',target,anchor,invoker);
     if(command==='graph-units'){dismiss(false);$('btn-graph-units').click();return;}
@@ -490,8 +524,8 @@ export function createEditingControls(api) {
     overlay.append(cards,button('Close',()=>dismiss(),'btn-theme-close'));renderTheme();position();overlay.querySelector(`[data-theme="${diagramTheme(state().model).id}"]`).focus({preventScroll:true});
   }
   function renderTheme(){if(open?.type==='theme')for(const card of overlay.querySelectorAll('[data-theme]')){card.setAttribute('aria-pressed',String(card.dataset.theme===diagramTheme(state().model).id));card.disabled=state().busy||Boolean(state().gesture);}}
-  function edit(command, target, anchor, invoker) {
-    api.beginDraft(command, target); show('edit', target, anchor, invoker, {label:'Edit label', padding:'Padding', color:'Color', font:'Text size'}[command]);
+  function edit(command, target, anchor, invoker, colorField=null) {
+    api.beginDraft(command, target); show('edit', target, anchor, invoker, colorField?(colorField==='backgroundColor'?'Fill colour':'Text colour'):{label:'Edit label', padding:'Padding', color:'Color', font:'Text size'}[command]);
     open.command = command; open.fields = new Map(); open.colorEdits=new Map();
     const n = targetItem(target), values = command === 'padding' ? zonePadding(n) : command === 'color' ? objectColors(state().model, n) : null;
     function input(key, caption, value, type = 'text') {
@@ -511,6 +545,7 @@ export function createEditingControls(api) {
       const hint = document.createElement('p'); hint.className = 'small-note'; hint.textContent = 'Padding can grow the frame. Use Fit to contents to shrink it.'; overlay.append(hint);
     }
     if (command === 'color') for (const [key, caption, value] of [['backgroundColor', 'Background color', values.background], ['fontColor', 'Text color', values.font]]) {
+      if(colorField&&key!==colorField)continue;
       const c = input(key, caption, value); c.maxLength = 7; c.spellcheck = false; c.parentElement.classList.add('color-field');
       const picker = document.createElement('input'); picker.type = 'color'; picker.value = value; picker.setAttribute('aria-label', `${caption} picker`); c.parentElement.append(picker);
       picker.addEventListener('input', () => { c.value = picker.value;open.colorEdits.set(key,'custom'); validateDraft(); });
@@ -771,6 +806,7 @@ export function createEditingControls(api) {
   viewport.addEventListener('click', event => {if (ghostClick && performance.now() - ghostClick.time < 800 && Math.hypot(event.clientX - ghostClick.x, event.clientY - ghostClick.y) < 12) {event.preventDefault(); event.stopImmediatePropagation();} ghostClick = null;}, true);
   window.addEventListener('blur', () => {clearTouch(); heldTouch = null;});
   new ResizeObserver(() => {sizeBar(); position();}).observe($('selection-bar'));
+  new ResizeObserver(sizeDesktopActions).observe(desktopToolbar);
   window.addEventListener('resize', position); window.visualViewport?.addEventListener('resize', position);
   narrow.addEventListener('change', () => {
     const panel=document.querySelector('.properties-panel');panel.classList.remove('is-open');
