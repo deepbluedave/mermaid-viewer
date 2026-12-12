@@ -3,13 +3,13 @@
   "nodes": [
     {
       "id": "Title",
-      "label": "**Releasing a museum exhibition website**\nA Kanban snapshot of fictional work items",
+      "label": "**Museum website release · Kanban board**\nInstance view: where fictional work sits now",
       "x": 28,
       "y": 22,
-      "width": 1472,
+      "width": 2068,
       "height": 94,
       "manualSize": {
-        "width": 1472,
+        "width": 2068,
         "height": 94
       },
       "parentId": null,
@@ -27,10 +27,10 @@
       "label": "**In progress is full. Unblock the image rights before starting more work.**",
       "x": 28,
       "y": 131,
-      "width": 1472,
+      "width": 2068,
       "height": 57,
       "manualSize": {
-        "width": 1472,
+        "width": 2068,
         "height": 57
       },
       "parentId": null,
@@ -105,22 +105,22 @@
     },
     {
       "id": "BacklogGate",
-      "label": "**Move when**\nBrief, owner and acceptance check are agreed.",
-      "x": 42,
+      "label": "**MOVE WHEN**\nBrief, owner and acceptance check are agreed.",
+      "x": 33,
       "y": 589,
-      "width": 252,
+      "width": 270,
       "height": 94,
       "manualSize": {
-        "width": 252,
+        "width": 270,
         "height": 94
       },
       "parentId": "Backlog",
-      "shape": "rounded",
+      "shape": "rectangle",
       "textFormat": "markdown",
       "backgroundColor": "#EDF2F7",
-      "borderColor": "#475B70",
+      "borderColor": "#EDF2F7",
       "fontColor": "#475B70",
-      "borderWidth": 1.5
+      "borderWidth": 1
     },
     {
       "id": "ReadyOwner",
@@ -215,22 +215,22 @@
     },
     {
       "id": "ReadyGate",
-      "label": "**Move when**\nAn in-progress slot opens.",
-      "x": 340,
+      "label": "**MOVE WHEN**\nAn in-progress slot opens.",
+      "x": 331,
       "y": 589,
-      "width": 252,
+      "width": 270,
       "height": 94,
       "manualSize": {
-        "width": 252,
+        "width": 270,
         "height": 94
       },
       "parentId": "Ready",
-      "shape": "rounded",
+      "shape": "rectangle",
       "textFormat": "markdown",
       "backgroundColor": "#EAF3FC",
-      "borderColor": "#29547A",
+      "borderColor": "#EAF3FC",
       "fontColor": "#29547A",
-      "borderWidth": 1.5
+      "borderWidth": 1
     },
     {
       "id": "BuildOwner",
@@ -325,27 +325,27 @@
     },
     {
       "id": "BuildGate",
-      "label": "**Move when**\nThe draft and its sources are ready.",
-      "x": 638,
+      "label": "**MOVE WHEN**\nDraft and sources are ready for checks.",
+      "x": 629,
       "y": 589,
-      "width": 252,
+      "width": 270,
       "height": 94,
       "manualSize": {
-        "width": 252,
+        "width": 270,
         "height": 94
       },
       "parentId": "Build",
-      "shape": "rounded",
+      "shape": "rectangle",
       "textFormat": "markdown",
       "backgroundColor": "#E6F4F1",
-      "borderColor": "#17655F",
+      "borderColor": "#E6F4F1",
       "fontColor": "#17655F",
-      "borderWidth": 1.5
+      "borderWidth": 1
     },
     {
       "id": "ReviewOwner",
       "label": "**Release reviewer**\n1 of 2 slots used",
-      "x": 936,
+      "x": 1234,
       "y": 259,
       "width": 252,
       "height": 68,
@@ -360,7 +360,7 @@
       "borderColor": "#67447F",
       "fontColor": "#67447F",
       "borderWidth": 1.5,
-      "description": "The reviewer approves one exact revision; the publishing system verifies that revision is live.",
+      "description": "Approve the exact revision before the publishing job may pick up the item.",
       "attributes": [
         {
           "name": "Stage",
@@ -376,7 +376,7 @@
     {
       "id": "Task08",
       "label": "**WEB-08 · Visitor guide**\nReviewer checks final copy",
-      "x": 936,
+      "x": 1234,
       "y": 344,
       "width": 252,
       "height": 104,
@@ -405,27 +405,27 @@
     },
     {
       "id": "ReviewGate",
-      "label": "**Move when**\nThe approved revision is verified live.",
-      "x": 936,
+      "label": "**MOVE WHEN**\nExact revision approved; Publishing has room.",
+      "x": 1225,
       "y": 589,
-      "width": 252,
+      "width": 270,
       "height": 94,
       "manualSize": {
-        "width": 252,
+        "width": 270,
         "height": 94
       },
       "parentId": "Review",
-      "shape": "rounded",
+      "shape": "rectangle",
       "textFormat": "markdown",
       "backgroundColor": "#F3EDF8",
-      "borderColor": "#67447F",
+      "borderColor": "#F3EDF8",
       "fontColor": "#67447F",
-      "borderWidth": 1.5
+      "borderWidth": 1
     },
     {
       "id": "ReleasedOwner",
-      "label": "**Publishing system**\n2 items released",
-      "x": 1234,
+      "label": "**Release register**\n2 items released",
+      "x": 1830,
       "y": 259,
       "width": 252,
       "height": 68,
@@ -456,7 +456,7 @@
     {
       "id": "Task04",
       "label": "**WEB-04 · Opening hours**\nLive page checked",
-      "x": 1234,
+      "x": 1830,
       "y": 344,
       "width": 252,
       "height": 104,
@@ -486,7 +486,7 @@
     {
       "id": "Task06",
       "label": "**WEB-06 · Ticket link**\nBooking route verified",
-      "x": 1234,
+      "x": 1830,
       "y": 466,
       "width": 252,
       "height": 104,
@@ -515,32 +515,32 @@
     },
     {
       "id": "ReleasedGate",
-      "label": "**Done means**\nLive page checked; receipt saved.",
-      "x": 1234,
+      "label": "**DONE MEANS**\nLive page checked; receipt saved.",
+      "x": 1821,
       "y": 589,
-      "width": 252,
+      "width": 270,
       "height": 94,
       "manualSize": {
-        "width": 252,
+        "width": 270,
         "height": 94
       },
       "parentId": "Released",
-      "shape": "rounded",
+      "shape": "rectangle",
       "textFormat": "markdown",
       "backgroundColor": "#EAF5EE",
-      "borderColor": "#2F6650",
+      "borderColor": "#EAF5EE",
       "fontColor": "#2F6650",
-      "borderWidth": 1.5
+      "borderWidth": 1
     },
     {
       "id": "Policy",
       "label": "**Pull work only when there is room**\nReady → In progress only when a slot opens; blocked work stays in its column.",
       "x": 28,
       "y": 729,
-      "width": 724,
+      "width": 1023,
       "height": 90,
       "manualSize": {
-        "width": 724,
+        "width": 1023,
         "height": 90
       },
       "parentId": null,
@@ -553,13 +553,13 @@
     },
     {
       "id": "Evidence",
-      "label": "**“Released” means verified live**\nApproval alone is not release. Keep the approved version and the publish receipt.",
-      "x": 775,
+      "label": "**“Released” means verified live**\nApproval is not release: Publishing stays separate until the approved version is live.",
+      "x": 1073,
       "y": 729,
-      "width": 725,
+      "width": 1023,
       "height": 90,
       "manualSize": {
-        "width": 725,
+        "width": 1023,
         "height": 90
       },
       "parentId": null,
@@ -569,6 +569,138 @@
       "borderColor": "#AACABA",
       "fontColor": "#1E344B",
       "borderWidth": 1.5
+    },
+    {
+      "id": "ChecksOwner",
+      "label": "**Quality checks**\n1 of 2 slots used",
+      "x": 936,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Checks",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#215986",
+      "borderWidth": 1,
+      "fontColor": "#215986",
+      "notes": "A script runs repeatable tests on the current revision. Report pass or fail, grouping any failed checks with an owner. A passing run is not approval.",
+      "labelIcon": "studio:server"
+    },
+    {
+      "id": "Task13",
+      "label": "**WEB-13 · Gallery thumbnails**\nImage size checks running",
+      "x": 936,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Checks",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "borderWidth": 1,
+      "fontColor": "#1E344B",
+      "notes": "Asset size and link checks are running on the versioned preview. Passing these checks does not clear image rights or replace accessibility review.",
+      "attributes": [
+        {
+          "name": "State",
+          "value": "Automated checks"
+        }
+      ]
+    },
+    {
+      "id": "ChecksGate",
+      "label": "**MOVE WHEN**\nChecks pass on this revision.",
+      "x": 927,
+      "y": 589,
+      "width": 270,
+      "height": 94,
+      "manualSize": {
+        "width": 270,
+        "height": 94
+      },
+      "parentId": "Checks",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#E6F1FC",
+      "borderWidth": 1,
+      "fontColor": "#215986"
+    },
+    {
+      "id": "PublishingOwner",
+      "label": "**Publishing job**\n1 of 1 slot used",
+      "x": 1532,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Publishing",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#784B24",
+      "borderWidth": 1,
+      "fontColor": "#784B24",
+      "notes": "Only a currently approved revision can be published. Do not publish a changed draft or retry by creating a duplicate release. Failed verification keeps the item here and alerts the release owner.",
+      "labelIcon": "studio:server"
+    },
+    {
+      "id": "Task14",
+      "label": "**WEB-14 · Exhibition dates**\nApproved; live check pending",
+      "x": 1532,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Publishing",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "borderWidth": 1,
+      "fontColor": "#1E344B",
+      "notes": "The exact revision was approved. Keep the item here until the job verifies the public page. Alert the release owner if verification fails.",
+      "attributes": [
+        {
+          "name": "State",
+          "value": "Publishing"
+        }
+      ]
+    },
+    {
+      "id": "PublishingGate",
+      "label": "**MOVE WHEN**\nThe approved revision is verified live.",
+      "x": 1523,
+      "y": 589,
+      "width": 270,
+      "height": 94,
+      "manualSize": {
+        "width": 270,
+        "height": 94
+      },
+      "parentId": "Publishing",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#FBF0E5",
+      "borderWidth": 1,
+      "fontColor": "#784B24"
     }
   ],
   "zones": [
@@ -618,9 +750,24 @@
       "collapsible": false
     },
     {
-      "id": "Review",
-      "label": "04  Review",
+      "id": "Checks",
+      "label": "04  Automated checks",
       "x": 922,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#215986",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Review",
+      "label": "05  Review",
+      "x": 1220,
       "y": 212,
       "width": 280,
       "height": 491,
@@ -633,9 +780,24 @@
       "collapsible": false
     },
     {
+      "id": "Publishing",
+      "label": "06  Publishing",
+      "x": 1518,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#784B24",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
       "id": "Released",
-      "label": "05  Released",
-      "x": 1220,
+      "label": "07  Released",
+      "x": 1816,
       "y": 212,
       "width": 280,
       "height": 491,
