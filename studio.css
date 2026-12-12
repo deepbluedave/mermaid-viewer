@@ -404,7 +404,6 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
   .topbar .wide-tools button{padding:5px 6px;min-width:28px}
   .topbar>.toolbar{gap:4px}
 }
-@media(min-width:851px) and (max-width:950px){.desktop-context>button:not(#desktop-selection-more){display:none}}
 @media(min-width:851px){
   .topbar .toolbar #btn-mobile-selection{display:none}
   .topbar .wide-tools button{padding-inline:7px}
@@ -416,7 +415,6 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 @media(min-width:851px) and (max-width:1800px){.file-toolbar .save-button>span{display:none}}
 @media(min-width:851px) and (max-width:1080px){
   .topbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}
-  .desktop-context>button:not(#desktop-selection-more){display:none}
 }
 @media(min-width:851px) and (max-width:920px){
   .topbar>.brand{display:none}
@@ -491,9 +489,6 @@ footer #status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:no
 @container (max-width:795px){
  .desktop-context .context-extra{display:none}
  #desktop-selection-more{display:inline-flex}
-}
-@container (max-width:645px){
- .desktop-context>button:not(#desktop-selection-more){display:none}
 }
 @container (max-width:610px){
  .toolbar .wide-tools :is([data-tool=node],[data-tool=zone]){display:none}

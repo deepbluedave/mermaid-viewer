@@ -202,48 +202,15 @@ export function createEditingControls(api) {
     show('commands',target,anchor,commandsButton,'Search commands');
     const search=searchField('command-search','Search commands','Try “trace”, “match size” or “PowerPoint”…');
     const status=discoveryStatus(),results=document.createElement('div');results.className='command-results';results.setAttribute('role','group');results.setAttribute('aria-label','Matching commands');overlay.append(status,results);
-    const row=(command,label,group,keywords='',options={})=>({command,label,group,keywords,...options});
-    const selectKind=(...kinds)=>({kinds});
-    const entries=[
-      row('find-diagram','Find in diagram','Review','search locate object node connection',{safe:true}),
-      row('compare-diagram','What changed? Compare diagrams','Review','diff baseline changes revision git',{safe:true}),
-      row('trace-flow','Trace a flow','Review','path dependency follow route upstream downstream',{safe:true}),
-      row('graph-paper','Graph Paper view','View','blueprint x-ray inspect geometry wireframe',{safe:true}),
-      row('route-audit','Check route readability','Review','connector warnings border inspect zone issues',{safe:true}),
-      row('fit-diagram','Fit diagram to canvas','Review','zoom frame all',{safe:true}),
-      row('presentation','Enter Presentation Mode','Review','full screen slideshow present',{safe:true}),
-      row('preview-pptx','Export PowerPoint…','Export','pptx preview slide deck multiple tabs legibility selection traced flow editable shapes exact picture speaker notes node details',{safe:true}),
-      row('export-drawio','Export editable draw.io','Export','diagrams.net drawio editable shapes connectors',{safe:true}),
-      row('export-pdf','Export PDF','Export','pdf print A4 document share',{safe:true}),
-      row('html-exports','Export HTML…','Export','html offline web page snapshot view-only rich review full context project json links notes metadata stakeholder share',{safe:true}),
-      row('export-svg','Export SVG','Export','vector image',{safe:true}),
-      row('export-png','Export PNG','Export','raster image',{safe:true}),
-      row('export-jpeg','Export high-quality JPEG','Export','jpg jpeg raster image',{safe:true}),
-      row('export-mermaid','Export Mermaid source','Export','mmd code text',{safe:true}),
-      row('source','Open Mermaid source panel','View','mmd code text'),
-      row('examples','Open examples gallery','File','templates AWS Kanban'),
-      row('open-github','Open from GitHub','File','import git repo URL'),
-      row('drawing-skill','Copy Drawing Skill','File','agent prompt portable example'),
-      row('download-copy','Download project copy','File','save as backup json',{safe:true}),
-      row('theme','Change diagram theme','Diagram','colors colours styling design'),
-      row('auto-layout','Auto layout','Diagram','rearrange organise diagram'),
-      row('format-painter','Format Painter','Selection','copy appearance brush colours styling',selectKind('node')),
-      row('fit-label','Fit to label','Selection','node resize text',selectKind('node')),
-      row('pick-node-icon','Change node icon','Selection','picture shape',selectKind('node')),
-      row('fit-zone','Fit zone to contents','Selection','size resize bounds',selectKind('zone')),
-      row('align','Align selection','Selection','line up arrange objects',selectKind('multiple')),
-      row('distribute','Distribute selection','Selection','space evenly arrange objects',selectKind('multiple')),
-      row('match-size','Match size','Selection','node width height same equal',{...selectKind('multiple'),value:true}),
-      row('insert-step','Insert step into connector','Selection','split add between nodes connection',selectKind('connection','waypoint','label')),
-      row('route-tools','Edit connector route','Selection','waypoint connection path attachments',selectKind('connection','waypoint'))
-    ];
     function why(entry,t) {
-      if(entry.kinds&&!entry.kinds.includes(t.kind))return {node:'Select one node',zone:'Select one zone',multiple:'Select multiple objects',connection:'Select a connector'}[entry.kinds[0]];
+      if(entry.kinds&&!entry.kinds.includes(t.kind))return 'Selection has changed';
+      if(entry.command==='match-size'&&t.kind!=='multiple')return 'Select multiple objects';
+      if(entry.command==='graph-units'&&!state().graphPaper)return 'Turn on Graph Paper view first';
       return reason(entry.command,t);
     }
     function renderResults(){
       const t=currentTarget(),query=normalizeDiscovery(search.value),review=state().review;
-      const matches=rankDiscovery(entries.filter(entry=>!review||entry.safe),query);
+      const matches=rankDiscovery(searchableCommands(t).filter(entry=>!review||entry.safe),query);
       const visible=query?matches:[...matches.filter(entry=>entry.kinds&&!why(entry,t)),...matches.filter(entry=>!entry.kinds)].slice(0,10);
       results.replaceChildren();
       for(const entry of visible){
@@ -252,7 +219,7 @@ export function createEditingControls(api) {
           if(why(entry,selected)||(state().review&&!entry.safe))return;
           dismiss(false);activate(entry.command,selected,anchor,commandsButton,entry.value);
         });
-        b.type='button';b.disabled=Boolean(why(entry,t));if(b.disabled)b.title=why(entry,t);
+        b.type='button';b.dataset.command=entry.command;b.disabled=Boolean(why(entry,t));if(b.disabled)b.title=why(entry,t);
         const name=document.createElement('strong'),detail=document.createElement('small');
         name.textContent=entry.label;detail.textContent=why(entry,t)||entry.group;
         b.append(name,detail);results.append(b);
@@ -443,21 +410,8 @@ export function createEditingControls(api) {
     if (command === 'flow') return choices('set-flow', ['TD', 'LR', 'BT', 'RL'].map(v => [v, {TD:'Top to bottom', LR:'Left to right', BT:'Bottom to top', RL:'Right to left'}[v]]), state().model.settings.direction, target, anchor, invoker, 'Flow direction');
     if (command === 'layout') return choices('set-layout', [['adaptive', 'Adaptive'], ['hierarchical', 'Hierarchical']], state().model.settings.layout, target, anchor, invoker, 'Layout style');
     if (command === 'theme') return themePicker(target,anchor,invoker);
-    if (command === 'export') return menu(target,anchor,invoker,[
-      {command:'preview-pptx',label:'PowerPoint…'},
-      {command:'html-exports',label:'HTML',submenu:true},
-      {command:'export-pdf',label:'PDF (one page)'},
-      {command:'export-svg',label:'SVG image',separated:true},
-      {command:'export-png',label:'PNG image'},
-      {command:'export-jpeg',label:'JPEG image (high quality)'},
-      {command:'export-drawio',label:'Editable draw.io',separated:true},
-      {command:'export-mermaid',label:'Mermaid source'},
-      {command:'export-mermaid-portable',label:'Portable Mermaid'}
-    ],'Export',parentMenu('export'));
-    if (command === 'html-exports') return menu(target,anchor,invoker,[
-      {command:'export-html',label:'View-only page'},
-      {command:'export-html-review',label:'Page with links and details'}
-    ],'HTML export',parentMenu('html-exports'));
+    if (command === 'export') return menu(target,anchor,invoker,exportEntries(),'Export',parentMenu('export'));
+    if (command === 'html-exports') return menu(target,anchor,invoker,htmlExportEntries(),'HTML export',parentMenu('html-exports'));
     if (['preview-pptx','export-html','export-html-review'].includes(command)) invoker=rootMenu()?.invoker||invoker;
     dismiss(false); api.execute(command, {...target,invoker}, value);
     if (command === 'details') {
@@ -698,6 +652,73 @@ export function createEditingControls(api) {
       {command:'align',label:'Align',submenu:true},{command:'distribute',label:'Distribute',submenu:true},{command:'match-size',label:'Match size',submenu:true},...layoutEntries().map((e,i)=>i===0?{...e,separated:true}:e)
     ]
   };
+  const exportEntries=()=>[
+    {command:'preview-pptx',label:'PowerPoint…'},
+    {command:'html-exports',label:'HTML',submenu:true},
+    {command:'export-pdf',label:'PDF (one page)'},
+    {command:'export-svg',label:'SVG image',separated:true},
+    {command:'export-png',label:'PNG image'},
+    {command:'export-jpeg',label:'JPEG image (high quality)'},
+    {command:'export-drawio',label:'Editable draw.io',separated:true},
+    {command:'export-mermaid',label:'Mermaid source'},
+    {command:'export-mermaid-portable',label:'Portable Mermaid'}
+  ];
+  const htmlExportEntries=()=>[
+    {command:'export-html',label:'View-only page'},
+    {command:'export-html-review',label:'Page with links and details'}
+  ];
+  // Search and menus use the same actions; only discovery wording and Review
+  // availability live here. Review keeps its explicit non-editing allowlist.
+  const reviewSearch=new Set(['find-diagram','compare-diagram','trace-flow','graph-paper','route-audit',
+    'fit-diagram','presentation','export','appearance','graph-units',...exportEntries().map(e=>e.command),...htmlExportEntries().map(e=>e.command)]);
+  const commandAliases={
+    open:'local file load import browse json zip mmd', 'open-github':'import git repo URL',
+    'save-as':'save project as rename file', 'download-copy':'backup project json',
+    examples:'gallery templates AWS Kanban', 'drawing-skill':'agent prompt portable example',
+    'find-diagram':'search locate object node connection', 'compare-diagram':'diff baseline changes revision git',
+    'trace-flow':'path dependency follow route upstream downstream', 'graph-paper':'blueprint x-ray inspect geometry wireframe',
+    'graph-units':'scale metres meters measurements ruler floor plan', 'route-audit':'connector warnings border inspect zone issues',
+    'fit-diagram':'zoom frame all', presentation:'full screen slideshow present',
+    'preview-pptx':'native pptx preview slide deck multiple tabs legibility selection traced flow editable shapes exact picture speaker notes node details',
+    'export-drawio':'diagrams.net drawio editable shapes connectors', 'export-pdf':'print A4 document share',
+    'html-exports':'offline web page snapshot view-only rich review full context project json links notes metadata stakeholder share',
+    'export-html':'html offline snapshot static', 'export-html-review':'rich html metadata notes links offline',
+    'export-svg':'vector image', 'export-png':'raster image', 'export-jpeg':'jpg jpeg raster image',
+    'export-mermaid':'mmd code text', 'export-mermaid-portable':'mmd code interoperable',
+    source:'mmd code text', theme:'colors colours styling design', appearance:'dark light follow system chrome',
+    'auto-layout':'rearrange organise diagram', 'format-painter':'copy appearance brush colours styling',
+    'fit-label':'node resize text', 'pick-node-icon':'change node icon picture glyph',
+    'fill-color':'fill background color colour paint', 'text-color':'text font color colour foreground',
+    'object-colors':'fill text color colour background foreground', font:'font size typography',
+    'fit-zone':'container size resize bounds', align:'line up arrange objects', distribute:'space evenly arrange objects',
+    'match-size':'node width height same equal', 'insert-step':'split add between nodes connection',
+    'route-tools':'connector waypoints connection path attachments', style:'stroke connector line style dashed',
+    arrows:'connector direction arrowheads', shape:'change shape rectangle diamond',
+  };
+  function searchableCommands(target) {
+    const result=new Map(),add=(group,entry,extra={})=>{
+      const {command,value}=entry,key=command+':'+(value??'');
+      result.set(key,{...entry,...extra,group,keywords:commandAliases[command]||'',safe:reviewSearch.has(command)});
+    };
+    for(const [id,group] of [['btn-project-menu','File'],['btn-edit-menu','Edit'],['btn-view-menu','View'],['btn-insert-menu','Insert'],['btn-format-menu','Format'],['btn-diagram-menu','Arrange']])
+      for(const entry of globals[id]())add(group,entry);
+    if(!state().graphPaper)add('View',{command:'graph-units',label:'Graph Paper units…'});
+    for(const entry of [...exportEntries(),...htmlExportEntries()]){
+      const label={'html-exports':'Export HTML…','export-html':'Export HTML: View-only page','export-html-review':'Export HTML: Page with links and details',
+        'preview-pptx':'Export PowerPoint…','export-mermaid':'Export Mermaid source'}[entry.command]||'Export '+entry.label;
+      add('Export',entry,{label});
+    }
+    for(const entry of desktopActions(target))if(!result.has(entry.command+':')){
+      const label={style:'Line style',arrows:'Arrows', 'route-tools':'Edit connector route','fit-zone':target.kind==='zone'?'Fit zone to contents':'Fit zones'}[entry.command]||entry.label;
+      add('Selection',entry,{label,kinds:[target.kind]});
+    }
+    if(target.kind==='node')add('Selection',{command:'format-painter',label:'Format Painter'},{kinds:['node']});
+    if(['connection','waypoint','label'].includes(target.kind))
+      add('Selection',{command:'insert-step',label:'Insert step into connector'},{kinds:[target.kind]});
+    if(target.kind==='label')add('Selection',{command:'route-tools',label:'Edit connector route'},{kinds:['label']});
+    const entries=[...result.values()];
+    return [...entries.filter(e=>e.kinds),...entries.filter(e=>!e.kinds)];
+  }
   function rootMenu(){let panel=open;while(panel?.parentMenu)panel=panel.parentMenu;return panel;}
   function toggleMenu(invoker,show){if(rootMenu()?.invoker===invoker&&open.type==='menu'){dismiss();return;}show();}
   function globalMenu(invoker){invoker.focus({preventScroll:true});const name=invoker.id==='btn-diagram-menu'?(narrow.matches?'Diagram':'Arrange'):invoker.textContent;menu(currentTarget(),anchorFor(invoker),invoker,globals[invoker.id](),name);}
