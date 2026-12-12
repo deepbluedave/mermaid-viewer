@@ -12,7 +12,27 @@ function segmentIntersectsBox(a,b,box,padding=0) {
   }
   return true;
 }
-export function zoneTitleBox(z,fontSize=13) {const metrics=zoneTitleMetrics(z,fontSize),width=Math.max(0,...metrics.lines.map(line=>objectTextWidth(z,line,fontSize)))+12;return{x:z.x+(z.width-width)/2,y:z.y+5,width,height:metrics.height-10};}
+// Fit the caption to the painted band, not the zone shape to the caption.
+export function zoneTitleDisplay(z,fontSize=13){
+  const metrics=zoneTitleMetrics(z,fontSize),backingLimit=Math.max(0,z.width-8);
+  const textLimit=Math.max(0,backingLimit-12),measure=(line,size)=>objectTextWidth(z,line,size);
+  const naturalWidth=Math.max(0,...metrics.lines.map(line=>measure(line,fontSize)));
+  const ratio=Math.min(1,textLimit/Math.max(1,naturalWidth),(metrics.height-6)/(metrics.lineHeight*metrics.lines.length));
+  const size=Math.max(Math.min(10,fontSize),Math.floor(fontSize*ratio*10)/10);
+  const ellipses=new Set();
+  const lines=metrics.lines.map((line,index)=>{
+    if(measure(line,size)<=textLimit)return line;
+    const allowed=textLimit-textWidth('…',size);
+    if(allowed<0)return '';
+    const chars=[...line];let lo=0,hi=chars.length;
+    while(lo<hi){const mid=Math.ceil((lo+hi)/2);if(measure(chars.slice(0,mid).join(''),size)<=allowed)lo=mid;else hi=mid-1;}
+    ellipses.add(index);return chars.slice(0,lo).join('').trimEnd();
+  });
+  const width=Math.min(backingLimit,Math.max(0,...lines.map((line,i)=>measure(line,size)+(ellipses.has(i)?textWidth('…',size):0)))+12);
+  const box={x:z.x+(z.width-width)/2,y:z.y+5,width,height:metrics.height-10};
+  return {box,lines,size,lineHeight:Math.ceil(size*1.35),ellipses,truncated:lines.some((line,i)=>line!==metrics.lines[i])};
+}
+export const zoneTitleBox=(z,fontSize=13)=>zoneTitleDisplay(z,fontSize).box;
 
 export function routeFrame(points, fraction) {
   const lengths=points.slice(1).map((p,i)=>Math.hypot(p.x-points[i].x,p.y-points[i].y));

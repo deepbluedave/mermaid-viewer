@@ -106,7 +106,17 @@ export function editableSlide(svg,{speakerNotes=null}={}){
       const paragraphs=[...el.children].filter(c=>c.localName==='tspan');if(!paragraphs.length)paragraphs.push(el);
       const align=el.getAttribute('text-anchor')==='middle'?'ctr':el.getAttribute('text-anchor')==='end'?'r':'l';
       const lines=paragraphs.map(row=>`<a:p><a:pPr algn="${align}"><a:lnSpc><a:spcPct val="110000"/></a:lnSpc></a:pPr>${runs(row).map(({value,bold,italic})=>`<a:r><a:rPr lang="en-GB" sz="${font}" b="${bold?1:0}" i="${italic?1:0}">${solid(rgb||'111827')}<a:latin typeface="Arial"/></a:rPr><a:t xml:space="preserve">${esc(value)}</a:t></a:r>`).join('')}<a:endParaRPr lang="en-GB" sz="${font}"/></a:p>`).join('');
-      const pad=rounded(8*scale);r.x-=pad;r.w+=2*pad;
+      const pad=rounded(8*scale);
+      if(align==='l'){
+        // Left-aligned label text starts at the authored tspan anchor. Moving
+        // the whole text box left for padding consumes the inline icon gap.
+        const x=paragraphs[0].x?.baseVal;
+        if(x?.numberOfItems){
+          const left=convert(el,x.getItem(0).value,0).x;
+          r.w=Math.max(1,r.x+r.w-left);r.x=left;
+        }
+        r.w+=2*pad;
+      }else{r.x-=pad;r.w+=2*pad;}
       return `<p:sp>${nv(name,'Sp',true)}${prop(r,preset('rect'),solid(null),'<a:ln><a:noFill/></a:ln>')}<p:txBody><a:bodyPr wrap="none" lIns="0" rIns="0" tIns="0" bIns="0" anchor="ctr"/><a:lstStyle/>${lines}</p:txBody></p:sp>`;
     }
     function shape(el,name){

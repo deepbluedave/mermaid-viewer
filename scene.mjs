@@ -4,7 +4,7 @@ import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
 import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics,labelIconSize } from './core.mjs?v=label-icons-1';
 import { sidePoint } from './routing.mjs?v=authored-fold-1';
-import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=local-label-clearance-1';
+import { layoutEdgeLabels, zoneTitleDisplay } from './labels.mjs?v=zone-caption-fit-1';
 import {graphPaperMarks} from './graph-paper.mjs?v=1';
 import {sameAuthoredPath} from './authored-path.mjs';
 import { bridgedPaths } from './bridges.mjs?v=editor-five-1';
@@ -43,8 +43,12 @@ export function createScene(model,routes,selection=new Set(),{controls=true,tool
     zoneLayer.append(group);
     // Titles sit over routes; translucent backing softens a crossing line without rerouting it.
     const title=svgElement('g',{class:'zone-title','data-object-id':z.id,'data-kind':'zone','data-zone-header':z.id});
-    const box=zoneTitleBox(z,fontSize);title.append(svgElement('rect',{class:'zone-label-backing',...box,rx:3,style:`fill:${colors.header}`}));
-    const metrics=zoneTitleMetrics(z,fontSize),text=svgElement('text',{class:'zone-label','text-anchor':'middle',style:`fill:${colors.font};font-size:${fontSize}px`});appendTextLines(text,z,metrics.lines,i=>({x:z.x+z.width/2,y:box.y+box.height/2-(metrics.lines.length-1)*metrics.lineHeight/2+fontSize*.35+i*metrics.lineHeight}));title.append(text);zoneTitleLayer.append(title);
+    const {box,lines,size,lineHeight,ellipses,truncated}=zoneTitleDisplay(z,fontSize);
+    title.append(svgElement('rect',{class:'zone-label-backing',...box,rx:3,style:`fill:${colors.header}`}));
+    if(truncated)title.append(svgElement('title',{},zoneTitleMetrics(z,fontSize).lines.join(' ')));
+    const text=svgElement('text',{class:'zone-label','text-anchor':'middle',style:`fill:${colors.font};font-size:${size}px`});
+    appendTextLines(text,z,lines,i=>({x:z.x+z.width/2,y:box.y+box.height/2-(lines.length-1)*lineHeight/2+size*.35+i*lineHeight}),ellipses);
+    title.append(text);zoneTitleLayer.append(title);
     if(controls&&z.collapsible!==false)appendCollapse(controlLayer,z,model.settings.view.scale);
     if(controls&&!z.collapsed&&tool==='select'&&selection.has(z.id))appendResizeHandles(controlLayer,z,model.settings.view.scale);
   }
@@ -131,7 +135,17 @@ function appendNodeLink(layer,n){
     svgElement('path',{d:'M0,-4 H4 V0 M4,-4 L-1,1 M-2,-3 H-4 V4 H3 V2','aria-hidden':'true'}));
   layer.append(anchor);
 }
-function appendTextLines(text,n,lines,position){let offset=0;lines.forEach((line,i)=>{const row=svgElement('tspan',position(i)),value=lineRuns(n,line,offset);offset=value.end;if(n.textFormat!=='markdown'){row.textContent=line;text.append(row);return;}for(const run of value.runs)row.append(svgElement('tspan',{'font-weight':run.bold?'700':'400','font-style':run.italic?'italic':'normal'},run.text));text.append(row);});}
+function appendTextLines(text,n,lines,position,ellipses=null){
+  let offset=0;
+  lines.forEach((line,i)=>{
+    const row=svgElement('tspan',position(i)),value=lineRuns(n,line,offset),ellipsis=ellipses?.has(i)?'…':'';
+    offset=value.end;
+    if(n.textFormat!=='markdown'){row.textContent=line+ellipsis;text.append(row);return;}
+    for(const run of value.runs)row.append(svgElement('tspan',{'font-weight':run.bold?'700':'400','font-style':run.italic?'italic':'normal'},run.text));
+    if(ellipsis)row.append(svgElement('tspan',{},ellipsis));
+    text.append(row);
+  });
+}
 function appendCollapse(layer,n,scale){const g=svgElement('g',{class:'collapse-control editor-only',transform:`translate(${n.x+n.width-14},${n.y+14}) scale(${1/scale})`,'data-collapse':n.id,role:'button',tabindex:0,'aria-label':`${n.collapsed?'Expand':'Collapse'} ${identityText(n)}`});g.append(svgElement('circle',{r:9,fill:'#fff',stroke:'#94a3b8'}),svgElement('path',{d:n.collapsed?'M-2,-4 L2,0 L-2,4':'M-4,-2 L0,2 L4,-2',fill:'none',stroke:'#475569','stroke-width':1.5,'pointer-events':'none'}));layer.append(g);}
 function appendQuickConnect(layer,n){
   const label=identityText(n)||n.id;
