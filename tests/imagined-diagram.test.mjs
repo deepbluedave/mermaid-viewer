@@ -54,3 +54,28 @@ test('WebMCP uses a new-tab host operation and revision and cancellation guards'
  assert.deepEqual(await submit.execute(input),{ok:true,title:e.title,revision:9,opened:'new unsaved tab',nodes:3,zones:1,connections:2});
  assert.equal(opened,1);
 });
+
+test('file-open repair treats bare identifier placeholders as literal text and preserves other fields',()=>{
+ const input=ex(),node=input.diagram.nodes[0];
+ Object.assign(node,{textFormat:'markdown',label:'**Send a request**\nBearer <access_token>',showDescription:true,
+  description:'*Placeholder:* <session_id>',notes:'Keep <offline_note> unchanged.'});
+ const before=structuredClone(input);
+ assert.throws(()=>makeImaginedProject(input.title,input.diagram),/Agent\.label: Markdown/);
+ const result=makeImaginedProject(input.title,input.diagram,{repairMarkdownPlaceholders:true});
+ assert.equal(result.repairedPlaceholders,2);
+ const checked=result.model.nodes[0];
+ assert.equal(checked.label,'**Send a request**\nBearer [access_token]');
+ assert.equal(checked.description,'*Placeholder:* [session_id]');
+ assert.equal(checked.notes,node.notes);
+ assert.equal(checked.textFormat,'markdown');
+ assert.deepEqual(input,before);
+ assert.deepEqual(result.model.edges.map(e=>e.authoredPath),input.diagram.connections.map(e=>e.points));
+});
+
+test('placeholder repair still rejects real markup and reports the responsible field',()=>{
+ for(const value of ['<em>emphasis</em>','<build_id data-example="x">','<build_id/>','<build_id>text</build_id>','[docs](https://example.com)','[<build_id>](https://example.com)','`<build_id>`','- <build_id>','# List','<<build_id>>']){
+  const input=ex();Object.assign(input.diagram.nodes[0],{textFormat:'markdown',showDescription:true,
+   description:value,label:'**Authored label** <build_id>'});
+  assert.throws(()=>makeImaginedProject(input.title,input.diagram,{repairMarkdownPlaceholders:true}),/Agent\.description: Markdown/);
+ }
+});

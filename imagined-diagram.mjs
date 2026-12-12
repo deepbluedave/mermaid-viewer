@@ -3,6 +3,7 @@ import {usableAuthoredPath} from './routing.mjs?v=authored-fold-1';
 import {MAX_NODE_LINK_LENGTH} from './node-links.mjs';
 import {MAX_ATTRIBUTES,MAX_ATTRIBUTE_NAME,MAX_ATTRIBUTE_VALUE} from './diagram-find.mjs?v=editor-five-1';
 import {MAX_AUTHORED_POINTS} from './authored-path.mjs';
+import {validateMarkdown} from './rich-text.mjs?v=editor-five-1';
 import {repairImportedRoute} from './import-route-repair.mjs';
 
 const shapeNames=['rectangle','rounded','diamond','circle','cylinder','stadium','hexagon','document','cloud','person','icon'];
@@ -51,16 +52,37 @@ function check(schema,value,at){
     if(!Number.isFinite(value)||value<schema.minimum||value>schema.maximum)fail('number outside the allowed range.');
   }
 }
-export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
+export function makeImaginedProject(title,diagram,{repairRouteEnds=false,repairMarkdownPlaceholders=false}={}){
   check(imaginedTitleSchema,title,'title');
   title=title.trim();
   if(!title||/[\u0000-\u001f\u007f]/.test(title))throw new Error('Give the new diagram a short, single-line title.');
   check(imaginedDiagramSchema,diagram,'diagram');
   for(const n of diagram.nodes)if(n.showDescription&&!n.description?.trim())throw new Error(n.id+': showDescription needs a non-empty description.');
+  let repairedPlaceholders=0;
+  const richText=node=>{
+    if(node.textFormat!=='markdown')return node;
+    const result={...node};
+    for(const field of ['label',...(node.showDescription?['description']:[])]){
+      try{
+        if(repairMarkdownPlaceholders){
+          // Accept only bare snake_case identifiers, never attributes, closing
+          // tags, self-closing tags or HTML element names. Verify syntax before
+          // and after adding brackets so it cannot hide other Markdown.
+          const tokenPattern=/(?<!<)<([A-Za-z][A-Za-z0-9]{0,31}(?:_[A-Za-z0-9]{1,31}){1,5})>(?!>)/g;
+          validateMarkdown(result[field].replace(tokenPattern,'$1'));
+          result[field]=result[field].replace(tokenPattern,(_match,token)=>{
+            repairedPlaceholders++;return '['+token+']';
+          });
+        }
+        validateMarkdown(result[field]);
+      }catch(err){throw new Error(node.id+'.'+field+': '+err.message);}
+    }
+    return result;
+  };
   const m=emptyModel();m.settings.authoredLayout=true;
   if(diagram.fontSize!==undefined)m.settings.fontSize=diagram.fontSize;
   m.zones=diagram.zones.map(({collapsible,...z})=>({...z,...(collapsible===true?{}:{collapsible:false}),parentId:z.parentId??null}));
-  m.nodes=diagram.nodes.map(n=>({...n,shape:n.shape||'rounded',parentId:n.parentId??null,manualSize:{width:n.width,height:n.height}}));
+  m.nodes=diagram.nodes.map(richText).map(n=>({...n,shape:n.shape||'rounded',parentId:n.parentId??null,manualSize:{width:n.width,height:n.height}}));
   m.edges=diagram.connections.map(({points,...e})=>({label:'',style:'normal',direction:'forward',...e,routing:'orthogonal',authoredPath:points.map(p=>({...p}))}));
   const model=validateModel(m),objects=new Map([...model.nodes,...model.zones].map(n=>[n.id,n]));
   for(const o of objects.values())if(o.parentId){
@@ -73,7 +95,7 @@ export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
     if(!repair)throw new Error(e.id+': path must leave and enter the named sides on the actual outlines. No diagram was imported.');
     e.authoredPath=repair.path;repairedEnds+=repair.ends;
   }
-  return {title,model,...(repairedEnds?{repairedEnds}:{})};
+  return {title,model,...(repairedEnds?{repairedEnds}:{}),...(repairedPlaceholders?{repairedPlaceholders}:{})};
 }
 const point=(x,y)=>({x,y});
 const node=(id,label,x,y,w=160,h=64,extras={})=>({id,label,x,y,width:w,height:h,...extras});
@@ -92,7 +114,7 @@ const examples=[
 export function imaginedGuide(exampleId){
   if(exampleId!==undefined&&!examples.some(e=>e.id===exampleId))throw new Error('Choose an example ID returned by the guide.');
   return {version:1,coordinates:'Absolute canvas units, x right and y down. Supply entire polylines including attachment points, not routing hints.',
-    rules:['Optional diagram.fontSize sets the global text size (whole number, 10–48 px). Omit it to use 13 px. Coordinates stay as authored.', 'Use short labels. Add a one-sentence description explaining the role of a key component, notes for evidence, assumptions or open questions, and searchable node attributes as {name,value} strings for facts confirmed by the brief or sources. Do not fill unknown fields by guessing.', 'Keep plain labels by default. Set showDescription: true only when a short description needs to replace a node label on canvas; keep the label as its name. Use textFormat: markdown only for meaningful emphasis (bold, italic or line breaks).', 'Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
+    rules:['Optional diagram.fontSize sets the global text size (whole number, 10–48 px). Omit it to use 13 px. Coordinates stay as authored.', 'Use short labels. Add a one-sentence description explaining the role of a key component, notes for evidence, assumptions or open questions, and searchable node attributes as {name,value} strings for facts confirmed by the brief or sources. Do not fill unknown fields by guessing.', 'Keep plain labels by default. Set showDescription: true only when a short description needs to replace a node label on canvas; keep the label as its name. Use textFormat: markdown only for meaningful emphasis (bold, italic or line breaks).', 'Use square brackets for Markdown placeholders, such as [access_token], not angle brackets.', 'Nodes can have an optional link: a complete http(s) URL that the person can open with its external-link badge.','Decide what the reader should see first; place all boxes and zones before drawing paths.',
       'Zones stay expanded by default. Set zone.collapsible: true only when it helps readers fold a self-contained section.',
       'Use generous dimensions and leave space for labels and boundary captions; fit children inside parents.',
       'Keep the same identifiers and endpoints if revising an existing diagram. Studio validates structure, not the intended meaning.',
