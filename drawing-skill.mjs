@@ -78,7 +78,23 @@ export function browserFreeDrawingGuide(){
     .replace('Do not publish or contact services.','Do not publish, upload or call the editor to create the diagram. For researched briefs, use verified evidence if available; otherwise mark any unverified claims.')
     .replace(JSON.stringify(portableExample(),null,2),JSON.stringify(example,null,2))
     .replace('See the icon references in the Markdown guide.', 'See the icon references below.')
-    .replace('- Studio preserves valid authored paths rather than rearranging the layout.', '- Keep the file below 512 KiB. Use plain UTF-8 JSON: no comments, trailing commas, Markdown fences or surrounding prose inside the file. Node labels and connection labels are at most 320 and 180 characters respectively. Omit unsupported or unused keys rather than writing null. For a new standalone file, omit the optional browser revision token.\n- Studio preserves valid authored paths rather than rearranging the layout.')
+    .replace(' Studio keeps your dimensions and routes; allow enough room for the text at the size you choose.', '')
+    .replace(', including room to read zone headings', '')
+    .replace(' Keep labels short enough to fit their boxes.', '')
+    .replace(' Rectangular side midpoints are easiest.', '')
+    .replace(' Reserve about 28 extra units at the default text size and height for wrapped lines. Lines align to the right of the icon, which stays vertically centred beside the full text block. Connectors attach to the card outline, not the glyph.', '')
+    .replace('- Studio preserves valid authored paths rather than rearranging the layout.\n', '- Keep the file below 512 KiB. Use plain UTF-8 JSON: no comments, trailing commas, Markdown fences or surrounding prose inside the file. Node labels and connection labels are at most 320 and 180 characters respectively. Omit unsupported or unused keys rather than writing null. For a new standalone file, omit the optional browser revision token.\n')
+    .replace('## Port geometry', `## What you place and what Studio fits
+
+You choose the boxes and exact paths. Studio lays out text inside or around that geometry; it does not move boxes or reroute valid authored paths to make text fit.
+
+- **Card text.** Plain labels wrap at words. For an ordinary rectangular or rounded card, budget 16 units per side and 18 units per line at the default 13 px, plus 28 units of height for padding. At other sizes, line height is ceil(1.35 × font size). A \`labelIcon\` takes 26 more units of width at that size (18 for the icon, 8 for the gap), plus 10 if the card has a link. It sits centred vertically at the left, and all lines start to its right. Shortening the text or widening the card can free a line; Studio does not enlarge an imported box to stop overflow.
+- **Zone titles.** A plain title is centred in the top band, which is 30 units tall at 13 px, or font size plus 16 if that is larger. Keep children below the band and routes out of the title area; a line can cross the zone elsewhere. A tight title can shrink or end in an ellipsis; the zone does not widen.
+- **Shared and crossing runs.** Lines that cross or overlap do not join. Each connection keeps its own source, target and points, even if it shares a stretch with others. For a common label, set it on one connection and omit it on the others; keep each route identifiable.
+- **Connection labels.** You choose the words; Studio chooses where they sit, sometimes using a callout. The standalone format has no label coordinates. An open stretch gives the label room, not a fixed position. The validator checks structure and attachments, not clearance around titles, text or unrelated boxes.
+
+## Port geometry`)
+    .replace('This is unchanged by an icon beside the label.', 'You can move a port off centre along the flat part of its side: change x on north/south or y on west/east, and keep the approach perpendicular. An inline label icon does not change the outline.')
     .replace('See the [Markdown guide](https://deepbluedave.github.io/mermaid-viewer/agent.md) for worked icon, workflow and floor-plan layouts and editable design references.', 'Use the worked layouts and design references below.')
     .replace('## Worked example\n', `## Bundled icons
 
@@ -108,7 +124,7 @@ For citations, prefer a section or page that supports the specific node. If one 
 - [Canvas text · highlight an approval rule](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-canvas-text.imagined.json): one Markdown description on the canvas, with plain labels and off-canvas detail on neighboring nodes.
 - [Icon turn · restore prior release](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-icon-turn.imagined.json): a precise elbow between icon-shaped nodes.
 - [Decision workflow · invoice exception](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-decision.imagined.json): a decision with a main path and an exception branch.
-- [Physical layout · two workshop floors](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-floor.imagined.json): rooms inside two floor plans, joined by a stair route.
+- [Physical layout · two workshop floors](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/agent-floor.imagined.json): rooms inside two floor plans, joined by a stair route. For a scaled plan, use consistent canvas units per metre. After opening it, choose **View → Graph Paper view**, then **Units…** on the toolbar, and save a native Studio project to keep that calibration.
 - [Release review JSON](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.imagined.json): wrapped labels and a separate return lane. [SVG preview](https://deepbluedave.github.io/mermaid-viewer/diagrams/examples/release-review.svg).
 
 ### Larger design references: Studio project JSON
