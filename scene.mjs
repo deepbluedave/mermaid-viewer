@@ -4,7 +4,7 @@ import {shapeParts,iconFrame} from './node-shapes.mjs?v=editor-five-1';
 import {lineRuns} from './rich-text.mjs?v=editor-five-1';
 import { nodeMetrics,identityText, depth,diagramFontSize,zoneHeaderHeight,objectColors,containerTitleBox,object,zoneTitleMetrics,labelIconSize } from './core.mjs?v=label-icons-1';
 import { sidePoint } from './routing.mjs?v=authored-fold-1';
-import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=parallel-label-clearance-1';
+import { layoutEdgeLabels, zoneTitleBox } from './labels.mjs?v=local-label-clearance-1';
 import {graphPaperMarks} from './graph-paper.mjs?v=1';
 import {sameAuthoredPath} from './authored-path.mjs';
 import { bridgedPaths } from './bridges.mjs?v=editor-five-1';

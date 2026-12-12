@@ -21,9 +21,9 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=graph-paper-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=local-label-clearance-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
-import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
+import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=local-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=graph-paper-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
@@ -945,7 +945,7 @@ async function exportDiagram(){if(busy||gesture||(editingControls&&!editingContr
   if((type==='pdf'||type==='html'||type==='html-review'||type==='drawio'||type==='jpeg')&&!items(exported).length){status('Add a node or zone before exporting.');return;}
   await ensureIconPacks(modelIconReferences(exported));
   if(type==='drawio'){
-    const {exportDrawio}=await import('./drawio-export.mjs?v=export-docs-1');
+    const {exportDrawio}=await import('./drawio-export.mjs?v=local-label-clearance-1');
     let fullRoutes=exportRoutes;
     // The editable interchange file includes all contents, including groups
     // that are folded in Studio. Route expanded geometry on a throwaway copy.
