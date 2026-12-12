@@ -51,6 +51,7 @@ export function labelLeader(origin, box) {
 }
 
 // Label placement changes only text and its optional callout, never a routed edge.
+const LABEL_STROKE_GAP=12, MAX_LOCAL_LABEL_SHIFT=96;
 export function layoutEdgeLabels(model,routes) {
   const records=[],groups=new Map(),segments=[],arrowBoxes=[],fontSize=diagramFontSize(model);
   for(const edge of model.edges) {
@@ -84,33 +85,68 @@ export function layoutEdgeLabels(model,routes) {
     const anchor={x:origin.x+tangent.x*offsetAlong-tangent.y*offsetNormal,y:origin.y+tangent.y*offsetAlong+tangent.x*offsetNormal},box={x:anchor.x-record.width/2,y:anchor.y-record.height/2,width:record.width,height:record.height};
     const chosen={...record,anchor,box,leader:labelLeader(origin,box)};occupied.push(box);result.set(record.edge.id,chosen);
   }
-  for(const record of records) {
-    if(record.edge.labelPosition)continue;
-    const {edge,parts,width,height}=record;let chosen;
+  const clearOfOtherRoutes=(record,box)=>!segments.some(s=>s.id!==record.edge.id
+    &&segmentIntersectsBox(s.a,s.b,box,s.stroke/2+LABEL_STROKE_GAP));
+
+  function findPosition(record,reserved,near=null){
+    const {edge,parts,width,height}=record;
+    let best,bestCost=Infinity;
     const fractions=[.5,.25,.75,.125,.875,.375,.625,.0625,.9375];
-    search:for(let ring=-2;ring<8;ring++)for(const part of parts){
+    for(let ring=-2;ring<8;ring++)for(const part of parts){
       const extent=part.horizontal?height:width,sign=record.preferredOffset<0?-1:1;
       const preferred=record.parallel?sign*Math.max(Math.abs(record.preferredOffset),extent/2+6):record.preferredOffset;
       const offsets=ring===-2?[preferred]:ring===-1?[0]:[sign*(extent/2+6+ring*(extent+8)),-sign*(extent/2+6+ring*(extent+8))];
       const margin=(part.horizontal?width:height)/2+14,positions=[...fractions];if(part.length>margin*2)positions.push(margin/part.length,1-margin/part.length);
+      if(near){
+        if(ring===0)for(const extra of [LABEL_STROKE_GAP+2,LABEL_STROKE_GAP+8])offsets.push(sign*(extent/2+extra),-sign*(extent/2+extra));
+        // The coarse layout samples can straddle a usable local pocket.
+        const dx=part.b.x-part.a.x,dy=part.b.y-part.a.y;
+        const nearest=((near.anchor.x-part.a.x)*dx+(near.anchor.y-part.a.y)*dy)/(part.length**2);
+        for(const step of [0,-4,4,-8,8,-12,12,-20,20]){
+          const t=nearest+step/part.length;
+          if(t>0&&t<1)positions.push(t);
+        }
+      }
       for(const offset of offsets)for(const t of positions){
         const origin={x:part.a.x+(part.b.x-part.a.x)*t,y:part.a.y+(part.b.y-part.a.y)*t};
         const anchor={x:origin.x+(part.horizontal?0:offset),y:origin.y+(part.horizontal?offset:0)};
         const box={x:anchor.x-width/2,y:anchor.y-height/2,width,height};
-        if([...fixed,...occupied].some(b=>overlaps(box,b)))continue;
+        const shift=near?Math.hypot(anchor.x-near.anchor.x,anchor.y-near.anchor.y):0;
+        if(near&&(shift>MAX_LOCAL_LABEL_SHIFT||shift>=bestCost))continue;
+        if([...fixed,...reserved].some(b=>overlaps(box,b)))continue;
         // Parallel links need readable uninterrupted strokes, including the label's own link.
         if(segments.some(s=>(record.parallel||s.id!==edge.id)&&segmentIntersectsBox(s.a,s.b,box,record.parallel?s.stroke/2+3:0)))continue;
         const leader=labelLeader(origin,box),end=leader?.end;
-        if(leader&&[...leafNodes,...titleBoxes,...occupied].some(b=>segmentIntersectsBox(origin,end,b,2)))continue;
-        chosen={...record,anchor,box,leader};break search;
+        if(leader&&[...leafNodes,...titleBoxes,...reserved].some(b=>segmentIntersectsBox(origin,end,b,2)))continue;
+        const candidate={...record,anchor,box,leader};
+        if(!near)return candidate;
+        if(!clearOfOtherRoutes(record,box))continue;
+        const cost=shift+(leader?Math.hypot(end.x-origin.x,end.y-origin.y)*.5:0);
+        if(cost<bestCost){bestCost=cost;best=candidate;}
       }
     }
+    return best;
+  }
+  for(const record of records) {
+    if(record.edge.labelPosition)continue;
+    const {edge,width,height}=record;
+    let chosen=findPosition(record,occupied);
     if(!chosen){
       const top=Math.min(0,...fixed.map(b=>b.y),...occupied.map(b=>b.y),...segments.flatMap(s=>[s.a.y,s.b.y]));
       const anchor={x:record.base.x,y:top-height/2-8},box={x:anchor.x-width/2,y:anchor.y-height/2,width,height};
       chosen={...record,anchor,box,leader:{start:record.base,end:{x:anchor.x,y:box.y+height}}};
     }
     occupied.push(chosen.box);result.set(edge.id,chosen);
+  }
+  // Refine only cramped automatic labels after the initial layout. All other
+  // label boxes are reserved, so a local improvement cannot shove a good label away.
+  for(const record of records){
+    if(record.edge.labelPosition)continue;
+    const old=result.get(record.edge.id);
+    if(clearOfOtherRoutes(record,old.box))continue;
+    const reserved=occupied.filter(box=>box!==old.box);
+    const next=findPosition(record,reserved,old);
+    if(next){occupied[occupied.indexOf(old.box)]=next.box;result.set(record.edge.id,next);}
   }
   return result;
 }

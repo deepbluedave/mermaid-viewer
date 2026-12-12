@@ -72,3 +72,22 @@ test('automatic labels clear both weather-station connector strokes',()=>{
  m.edges=[m.edges[0]];
  assert.equal(layoutEdgeLabels(m,routes).get('readings').leader,null,'a single unambiguous connector can still use an inline label');
 });
+
+test('local clearance gives neighbouring strokes room without moving an already clear label',()=>{
+ const m=emptyModel();
+ m.edges=[
+   {...edge('upper',''),source:'C',target:'D',direction:'none',borderWidth:4},
+   {...edge('cramped','If fail'),direction:'none'},
+   {...edge('lower',''),source:'E',target:'F',direction:'none'},
+   {...edge('clear','Already clear'),source:'G',target:'H',direction:'none'}
+ ];
+ const line=y=>[{x:100,y},{x:500,y}],routes=new Map([['upper',line(105)],['cramped',line(120)],['lower',line(135)],['clear',line(250)]]);
+ const snapshot=JSON.stringify([...routes]),model=JSON.stringify(m),labels=layoutEdgeLabels(m,routes);
+ const label=labels.get('cramped'),box=label.box;
+ for(const [y,stroke] of [[105,4],[135,1.5]])
+  assert.ok(Math.max(y-box.y-box.height,box.y-y)>=12+stroke/2);
+ assert.equal(label.leader.start.y,120);
+ assert.deepEqual(labels.get('clear').anchor,{x:300,y:250});
+ assert.equal(JSON.stringify([...routes]),snapshot);
+ assert.equal(JSON.stringify(m),model);
+});

@@ -5,7 +5,7 @@ import {diagramTheme} from './themes.mjs';
 import {formattedText} from './rich-text.mjs';
 import {validateNodeLink} from './node-links.mjs';
 import {usableAuthoredPath} from './routing.mjs';
-import {layoutEdgeLabels} from './labels.mjs';
+import {layoutEdgeLabels} from './labels.mjs?v=local-label-clearance-1';
 
 const xml = value => Array.from(String(value ?? ''), ch => {
   const n = ch.codePointAt(0);
