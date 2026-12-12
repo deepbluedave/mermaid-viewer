@@ -10,7 +10,7 @@ import {AvoidLib} from '../vendor/libavoid/dist/index-node.mjs';
 const node=(id,label,x,y,width,height,parentId)=>({id,label,x,y,width,height,...(parentId?{parentId}:{})});
 const e=(id,source,target,x,y,x2)=>({id,source,target,sourceSide:'east',targetSide:'west',points:[{x,y},{x:x2,y}]});
 const make=()=>makeImaginedProject('Plan',{
- zones:[node('Floor','Floor',0,0,900,700),node('Room','Living room',50,110,290,230,'Floor'),node('Closet','Closet',75,244,115,42,'Room'),node('Hall','Hall',375,110,178,490,'Floor')],
+ zones:[node('Floor','Floor',0,0,900,700),{...node('Room','Living room',50,110,290,230,'Floor'),collapsible:true},{...node('Closet','Closet',75,244,115,42,'Room'),collapsible:true},node('Hall','Hall',375,110,178,490,'Floor')],
  nodes:[node('Seat','Seat',85,167,120,64,'Room'),node('Box','Box',88,250,45,25,'Closet'),node('Entry','Entry',390,455,100,66,'Hall'),node('Bath','Bath',610,174,100,66,'Floor')],
  connections:[e('Door','Room','Hall',340,224,375),e('SeatExit','Seat','Bath',205,190,610)]
 }).model;

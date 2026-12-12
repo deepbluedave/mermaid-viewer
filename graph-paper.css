@@ -1,0 +1,32 @@
+/* Screen only. The editor scene is reused, so text boxes and geometry match. */
+html #viewport[data-graph-paper] {
+  background-color:#f1f6fc;
+  background-image:linear-gradient(to right,#d3e0ed 1px,transparent 1px),linear-gradient(to bottom,#d3e0ed 1px,transparent 1px);
+}
+[data-graph-paper] #canvas-help {color:#163650;background:#f5faffee}
+[data-graph-paper] [data-graph-inspector] {
+  position:absolute;right:12px;top:12px;z-index:4;max-width:min(300px,45%);max-height:40%;
+  overflow:hidden;white-space:pre-line;pointer-events:none;background:#102b43;color:white;border-radius:5px;
+  padding:8px 10px;font:12px/1.42 system-ui,sans-serif;box-shadow:0 2px 8px #16365033
+}
+.graph-paper-scene .diagram-zone>rect:not(.zone-header),
+.graph-paper-scene .container-node>.node-shape {fill:transparent!important;stroke:#64809a!important;stroke-width:1!important;stroke-dasharray:4 3!important}
+.graph-paper-scene .diagram-zone>.zone-header,
+.graph-paper-scene .node-title-backing {fill:url(#graph-paper-hatch)!important;fill-opacity:1!important}
+.graph-paper-scene .zone-label-backing {fill:#eef6fc!important;fill-opacity:.90}
+.graph-paper-scene .diagram-node:not(.container-node)>.node-shape {fill:#f8fbff!important;stroke:#5a7892!important;stroke-width:1!important;stroke-dasharray:none!important}
+.graph-paper-scene .diagram-node.selected>.node-shape,
+.graph-paper-scene .diagram-zone.selected>rect:not(.zone-header) {stroke:#006cb3!important;stroke-width:2!important}
+.graph-paper-scene .actor-icon,.graph-paper-scene .label-icon {visibility:hidden}
+.graph-paper-scene .graph-glyph-frame {fill:none;stroke:#5a7892;stroke-dasharray:3 2}
+.graph-paper-scene text {fill:#173850!important}
+.graph-paper-scene .edge-line {stroke:#466b88!important;stroke-width:1.25!important}
+.graph-paper-scene .selected>.edge-line {stroke:#006cb3!important;stroke-width:2!important}
+.graph-paper-scene .edge-label>rect {fill:#fbfdff!important;stroke:#64839c;stroke-dasharray:2 2}
+.graph-paper-scene .edge-label.manual-label>rect {stroke-dasharray:none}
+.graph-paper-scene .edge-label-leader {stroke:#64839c}
+.graph-paper-marks .graph-port,.graph-paper-marks .graph-bend {fill:#f8fbff;stroke:#2c5877;stroke-width:1;pointer-events:none;vector-effect:non-scaling-stroke}
+.graph-paper-marks .graph-port {fill:#2c5877;stroke:#f8fbff}
+.graph-shared {stroke:#00749b;stroke-opacity:.38;stroke-width:5;vector-effect:non-scaling-stroke;pointer-events:none}
+.graph-shared-hit {stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:help}
+.graph-shared.is-inspected {stroke-opacity:1}

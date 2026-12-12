@@ -99,6 +99,11 @@
               "fontColor": {
                 "type": "string",
                 "pattern": "^#[0-9A-Fa-f]{6}$"
+              },
+              "collapsible": {
+                "type": "boolean",
+                "default": false,
+                "description": "Keep this zone expanded unless explicitly set to true."
               }
             },
             "required": [

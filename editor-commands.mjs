@@ -16,7 +16,7 @@ export function applyOperations(original,operations){
    keys(op,['action','id','label','shape','x','y','parentId','properties']);
    const node=op.action==='add_node',id=op.id||nextId(model,node?'Node':'Zone');if(object(model,id))throw new Error(`ID ${id} already exists.`);
    const n={id,label:op.label??(node?'New node':'New zone'),parentId:null,x:op.x??0,y:op.y??0,width:node?120:320,height:node?54:220};finite(n.x,n.y);
-   if(node){chooseShape(n,op.shape||'rectangle');resizeNode(n,diagramFontSize(model));n.x=op.x??0;n.y=op.y??0;model.nodes.push(n);}else model.zones.push(n);
+   if(node){chooseShape(n,op.shape||'rectangle');resizeNode(n,diagramFontSize(model));n.x=op.x??0;n.y=op.y??0;model.nodes.push(n);}else{n.collapsible=false;model.zones.push(n);}
    if(op.properties){keys(op.properties,nodeFields.filter(k=>k!=='shape'&&(node?!['collapsible'].includes(k):!['attributes','link'].includes(k))));const {collapsible,...properties}=op.properties;Object.assign(n,properties);if(collapsible!==undefined&&collapsible!==null)setContainerCollapsible(model,n,collapsible);if(n.link===null)delete n.link;if(node)resizeNode(n,diagramFontSize(model));}
    if(op.parentId)reparent(model,id,op.parentId);affected.push(id);
   }else if(op.action==='add_edge'){
@@ -36,7 +36,7 @@ export function applyOperations(original,operations){
    keys(op,['action','ids']);if(!Array.isArray(op.ids)||op.ids.some(id=>!object(model,id)))throw new Error('Choose existing objects to delete.');deleteSelection(model,new Set(op.ids));affected.push(...op.ids);
   }else if(['collapse','container'].includes(op.action)){
    keys(op,['action','id','enabled']);const n=object(model,op.id);if(!n||typeof op.enabled!=='boolean')throw new Error('Choose a container and a Boolean enabled value.');
-   if(op.action==='container')setNodeContainer(model,n.id,op.enabled);else{if(!isContainer(model,n))throw new Error('Only containers can collapse.');if(op.enabled&&!isCollapsible(model,n))throw new Error('This container stays expanded because Collapsible is off.');n.collapsed=op.enabled;}affected.push(n.id);
+   if(op.action==='container'){const wasContainer=isContainer(model,n);setNodeContainer(model,n.id,op.enabled);if(op.enabled&&!wasContainer)setContainerCollapsible(model,n,false);}else{if(!isContainer(model,n))throw new Error('Only containers can collapse.');if(op.enabled&&!isCollapsible(model,n))throw new Error('This container stays expanded because Collapsible is off.');n.collapsed=op.enabled;}affected.push(n.id);
   }else throw new Error(`Unsupported edit action: ${op.action}.`);
  }
  if(operations.every(op=>op.action==='collapse'||op.action==='update'&&Object.keys(op.properties).every(key=>['attributes','link','collapsible'].includes(key))))return{model:validateModel(model),affected:[...new Set(affected)]};
