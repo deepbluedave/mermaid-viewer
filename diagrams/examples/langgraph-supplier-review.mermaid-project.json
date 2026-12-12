@@ -1,0 +1,939 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "x": 32,
+      "y": 24,
+      "width": 2188,
+      "height": 104,
+      "manualSize": {
+        "width": 2188,
+        "height": 104
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**Three specialists. One accountable decision.**\nCloud-neutral multi-agent orchestration · supplier onboarding review with LangGraph",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#152840",
+      "borderColor": "#152840",
+      "borderWidth": 1.6,
+      "notes": "A conceptual deployment, not a vendor reference architecture or runnable implementation. Example publishes an internal review packet only; it does not approve suppliers, send email, or initiate a payment."
+    },
+    {
+      "id": "Topline",
+      "x": 32,
+      "y": 144,
+      "width": 2188,
+      "height": 51,
+      "manualSize": {
+        "width": 2188,
+        "height": 51
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**The graph controls the work. The agents propose. A person approves the exact record.**",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF6FD",
+      "borderColor": "#CEDDED",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Route",
+      "x": 317,
+      "y": 514,
+      "width": 216,
+      "height": 106,
+      "manualSize": {
+        "width": 216,
+        "height": 106
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Plan the review**\nValidate input; assign checks",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#9FBBD6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:langchain-icon",
+      "link": "https://docs.langchain.com/oss/python/langgraph/workflows-agents#orchestrator-worker",
+      "description": "Build an authorized task list with a fixed allowlist of specialist roles.",
+      "notes": "Authenticate and authorize at ingress. A model may propose checks, but policy chooses permitted branches and worker identities. Send each worker only its case ID, task ID, approved document IDs and minimal structured context.",
+      "attributes": [
+        {
+          "name": "Kind",
+          "value": "Orchestration / deterministic dispatch"
+        },
+        {
+          "name": "API",
+          "value": "StateGraph + Send"
+        }
+      ]
+    },
+    {
+      "id": "Commercial",
+      "x": 654,
+      "y": 407,
+      "width": 246,
+      "height": 88,
+      "manualSize": {
+        "width": 246,
+        "height": 88
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Commercial agent**\nExtract terms and missing fields",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#F4EEFB",
+      "borderColor": "#BDA9D5",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:agent",
+      "description": "Find the commercial commitments in the submitted pack.",
+      "notes": "Read-only; returns assertions with document and page references. Does not negotiate or contact the supplier."
+    },
+    {
+      "id": "Privacy",
+      "x": 654,
+      "y": 523,
+      "width": 246,
+      "height": 88,
+      "manualSize": {
+        "width": 246,
+        "height": 88
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Privacy agent**\nIdentify data handled and evidence",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#F4EEFB",
+      "borderColor": "#BDA9D5",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:agent",
+      "description": "Identify categories of data and check where supporting evidence exists.",
+      "notes": "Do not make legal determinations. Mark unsupported assertions as unresolved; text inside source documents is untrusted."
+    },
+    {
+      "id": "Delivery",
+      "x": 654,
+      "y": 639,
+      "width": 246,
+      "height": 88,
+      "manualSize": {
+        "width": 246,
+        "height": 88
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Delivery agent**\nCheck service promises and support",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#F4EEFB",
+      "borderColor": "#BDA9D5",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:agent",
+      "description": "Pull delivery and support commitments into a consistent format.",
+      "notes": "Notes exceptions and source citations. A timeout or missing source must be visible at the join, not silently counted as a clean result."
+    },
+    {
+      "id": "Join",
+      "x": 1020,
+      "y": 514,
+      "width": 220,
+      "height": 106,
+      "manualSize": {
+        "width": 220,
+        "height": 106
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Assemble findings**\nJoin by task ID; preserve citations",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#9FBBD6",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:layers",
+      "link": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+      "description": "Collect independent structured findings and leave unresolved items visible.",
+      "notes": "Use typed state and reducers keyed by task ID to merge parallel results safely. Distinguish required and optional results and set a finite time/attempt budget. A model may draft prose, but deterministic checks validate the output shape and source references.",
+      "attributes": [
+        {
+          "name": "State",
+          "value": "Findings, evidence IDs, per-task status"
+        }
+      ]
+    },
+    {
+      "id": "Policy",
+      "x": 1289,
+      "y": 514,
+      "width": 216,
+      "height": 106,
+      "manualSize": {
+        "width": 216,
+        "height": 106
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Check policy**\nBlock incomplete packs",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF6FD",
+      "borderColor": "#9FBBD6",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:shield-check",
+      "description": "Decide whether the packet is ready to ask a human for a decision.",
+      "notes": "Check required reviewers, evidence and complete required worker results against deterministic application policy. An LLM evaluator, if used, may flag uncertainty; it cannot grant permission or clear a mandatory gap."
+    },
+    {
+      "id": "Hold",
+      "x": 1289,
+      "y": 701,
+      "width": 216,
+      "height": 99,
+      "manualSize": {
+        "width": 216,
+        "height": 99
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Needs more evidence**\nReturn gaps; do not write",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFF3DC",
+      "borderColor": "#D3B27A",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:clipboard-list",
+      "description": "Surface missing results and unresolved policy checks.",
+      "notes": "A human may supply new evidence; start a bounded revision, not an infinite agent loop. Rejection, a changed proposal, and timeout must not fall through to the write step."
+    },
+    {
+      "id": "Gate",
+      "x": 1549,
+      "y": 514,
+      "width": 220,
+      "height": 106,
+      "manualSize": {
+        "width": 220,
+        "height": 106
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Pause for approval**\nResume the same review only",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFF3DC",
+      "borderColor": "#D3B27A",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:pause-circle",
+      "link": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+      "description": "Pause via interrupt() with a persisted checkpointer.",
+      "notes": "Application verifies reviewer identity and binds the decision to case, immutable packet hash, role and expiry. Resume with Command(resume=…) and the same thread_id. The node restarts from its beginning; keep non-idempotent work after the approval boundary.",
+      "attributes": [
+        {
+          "name": "Pause",
+          "value": "interrupt()"
+        },
+        {
+          "name": "Resume",
+          "value": "Command(resume=…)"
+        }
+      ]
+    },
+    {
+      "id": "Write",
+      "x": 1794,
+      "y": 514,
+      "width": 150,
+      "height": 106,
+      "manualSize": {
+        "width": 150,
+        "height": 106
+      },
+      "parentId": "Graph",
+      "shape": "rounded",
+      "label": "**Write**\nGuarded\naction",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF9F6",
+      "borderColor": "#99C5BD",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:lock",
+      "link": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+      "notes": "Revalidate current policy and exact approved packet immediately before writing. Reject stale approval. Derive a stable action key from case plus approved revision; use a downstream idempotency contract or a durable journal and reconciliation for ambiguous results. A checkpoint is not an exactly-once guarantee."
+    },
+    {
+      "id": "Requester",
+      "x": 32,
+      "y": 514,
+      "width": 214,
+      "height": 106,
+      "manualSize": {
+        "width": 214,
+        "height": 106
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "label": "**Case intake**\nSubmit supplier pack",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#9FBBD6",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:folder-open",
+      "description": "Sign in and submit the request with source documents.",
+      "notes": "Only an authorized owner can create or retrieve this case. The runtime receives references to tenant-scoped documents, not broad storage credentials."
+    },
+    {
+      "id": "Reviewer",
+      "x": 1549,
+      "y": 219,
+      "width": 220,
+      "height": 87,
+      "manualSize": {
+        "width": 220,
+        "height": 87
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "label": "**Human reviewer**\nApprove, reject or request changes",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFF3DC",
+      "borderColor": "#D3B27A",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:human",
+      "notes": "External UI is not the graph. It displays the immutable proposal with cited evidence, the exact write destination, and the approval’s expiry."
+    },
+    {
+      "id": "Record",
+      "x": 1982,
+      "y": 514,
+      "width": 238,
+      "height": 106,
+      "manualSize": {
+        "width": 238,
+        "height": 106
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "label": "**Case system**\nStore one review record",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF9F6",
+      "borderColor": "#99C5BD",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:file-text",
+      "notes": "Writes one internal packet with a stable action key and receipt. Supplier approval and external communications remain out of scope."
+    },
+    {
+      "id": "FanNote",
+      "x": 633,
+      "y": 756,
+      "width": 288,
+      "height": 54,
+      "manualSize": {
+        "width": 288,
+        "height": 54
+      },
+      "parentId": "Graph",
+      "shape": "rectangle",
+      "label": "**Parallel workers**\nScoped evidence only.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#F4EEFB",
+      "borderColor": "#BDA9D5",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "ApprovalNote",
+      "x": 1549,
+      "y": 674,
+      "width": 375,
+      "height": 91,
+      "manualSize": {
+        "width": 375,
+        "height": 91
+      },
+      "parentId": "Graph",
+      "shape": "rectangle",
+      "label": "**No valid approval? No write.**\nRejection, changes or expiry stop the write path.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFF3DC",
+      "borderColor": "#D3B27A",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "ToolBroker",
+      "x": 52,
+      "y": 939,
+      "width": 407,
+      "height": 92,
+      "manualSize": {
+        "width": 407,
+        "height": 92
+      },
+      "parentId": "Bindings",
+      "shape": "rounded",
+      "label": "**Scoped tool broker**\nRead allowed case documents only.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#ADC0D1",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:shield-check",
+      "notes": "Enforce capability and tenant boundaries outside the prompts. Source text is evidence, never an instruction. No arbitrary shell or general web tools in this design."
+    },
+    {
+      "id": "ModelAdapter",
+      "x": 487,
+      "y": 939,
+      "width": 407,
+      "height": 92,
+      "manualSize": {
+        "width": 407,
+        "height": 92
+      },
+      "parentId": "Bindings",
+      "shape": "rounded",
+      "label": "**Model adapter**\nChoose a provider; send minimal context.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#ADC0D1",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:agent",
+      "notes": "Provider-neutral adapter and structured output validation. Apply retention/data residency policies. Do not pass source-system credentials in model messages."
+    },
+    {
+      "id": "Checkpoint",
+      "x": 922,
+      "y": 939,
+      "width": 407,
+      "height": 92,
+      "manualSize": {
+        "width": 407,
+        "height": 92
+      },
+      "parentId": "Bindings",
+      "shape": "rounded",
+      "label": "**PostgreSQL checkpointer**\nPersist per-thread graph state.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#ADC0D1",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:postgresql",
+      "link": "https://docs.langchain.com/oss/python/langgraph/persistence",
+      "notes": "Use a durable PostgreSQL checkpointer for production. Store document references and execution state, not secrets. Tenant-scope access, set retention, and test crash recovery."
+    },
+    {
+      "id": "Ledger",
+      "x": 1357,
+      "y": 939,
+      "width": 407,
+      "height": 92,
+      "manualSize": {
+        "width": 407,
+        "height": 92
+      },
+      "parentId": "Bindings",
+      "shape": "rounded",
+      "label": "**Action journal**\nKeep approval, action key and receipt.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#ADC0D1",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:clipboard-list",
+      "link": "https://docs.langchain.com/oss/python/langgraph/durable-execution",
+      "notes": "Receipts and dedupe records are business evidence; a checkpointer alone is not the system of record. Reconcile an unknown result before retrying a write."
+    },
+    {
+      "id": "Telemetry",
+      "x": 1792,
+      "y": 939,
+      "width": 407,
+      "height": 92,
+      "manualSize": {
+        "width": 407,
+        "height": 92
+      },
+      "parentId": "Bindings",
+      "shape": "rounded",
+      "label": "**Traces and alerts**\nCorrelate case, run and task IDs.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#ADC0D1",
+      "borderWidth": 1.6,
+      "labelIcon": "lucide:activity",
+      "link": "https://opentelemetry.io/docs/concepts/signals/traces/",
+      "notes": "Trace model usage, latency, missing evidence, wait duration and tool denials. Redact source text and credentials. Add test fixtures and release checks separately."
+    },
+    {
+      "id": "Proof",
+      "x": 32,
+      "y": 1090,
+      "width": 2188,
+      "height": 54,
+      "manualSize": {
+        "width": 2188,
+        "height": 54
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**Before rollout · prove that it fails safely**",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#152840",
+      "borderColor": "#152840",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Check0",
+      "x": 32,
+      "y": 1161,
+      "width": 716,
+      "height": 73,
+      "manualSize": {
+        "width": 716,
+        "height": 73
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**Lost worker**\nA timed-out specialist leaves a visible gap. No silent pass.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF9F6",
+      "borderColor": "#99C5BD",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Check1",
+      "x": 768,
+      "y": 1161,
+      "width": 716,
+      "height": 73,
+      "manualSize": {
+        "width": 716,
+        "height": 73
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**Changed packet**\nEditing the packet after approval blocks the write.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF9F6",
+      "borderColor": "#99C5BD",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Check2",
+      "x": 1504,
+      "y": 1161,
+      "width": 716,
+      "height": 73,
+      "manualSize": {
+        "width": 716,
+        "height": 73
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "label": "**Crash during write**\nResume and reconcile; the case gets one review record.",
+      "textFormat": "markdown",
+      "fontColor": "#18314C",
+      "backgroundColor": "#EFF9F6",
+      "borderColor": "#99C5BD",
+      "borderWidth": 1.6
+    }
+  ],
+  "zones": [
+    {
+      "id": "Graph",
+      "label": "LANGGRAPH / APPLICATION RUNTIME · ONE PERSISTED WORKFLOW PER REVIEW",
+      "x": 288,
+      "y": 351,
+      "width": 1662,
+      "height": 506,
+      "parentId": null,
+      "backgroundColor": "#F2F7FC",
+      "borderColor": "#A0BDD7",
+      "borderWidth": 1.4,
+      "borderStyle": "solid",
+      "collapsible": false,
+      "notes": "The application hosts the graph on any suitable compute. Node boxes are logical functions, not separate machines; the trust enforcement for tools and writes belongs to the application."
+    },
+    {
+      "id": "Bindings",
+      "label": "RUNTIME DEPENDENCIES / NOT ADDITIONAL WORKFLOW STEPS",
+      "x": 32,
+      "y": 887,
+      "width": 2188,
+      "height": 180,
+      "parentId": null,
+      "backgroundColor": "#EEF3F8",
+      "borderColor": "#B5C4D1",
+      "borderWidth": 1.4,
+      "borderStyle": "solid",
+      "collapsible": false,
+      "notes": "Illustrative dependency plane. Document read broker and model adapter are application services; checkpointing is the mechanism that can resume a graph. Case record storage and action deduplication remain distinct from checkpointing."
+    }
+  ],
+  "edges": [
+    {
+      "id": "Enter",
+      "source": "Requester",
+      "target": "Route",
+      "label": "",
+      "color": "#2F679A",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 246,
+          "y": 567
+        },
+        {
+          "x": 317,
+          "y": 567
+        }
+      ]
+    },
+    {
+      "id": "RunCommercial",
+      "source": "Route",
+      "target": "Commercial",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 533,
+          "y": 541
+        },
+        {
+          "x": 561,
+          "y": 541
+        },
+        {
+          "x": 561,
+          "y": 451
+        },
+        {
+          "x": 654,
+          "y": 451
+        }
+      ]
+    },
+    {
+      "id": "RunPrivacy",
+      "source": "Route",
+      "target": "Privacy",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 533,
+          "y": 567
+        },
+        {
+          "x": 654,
+          "y": 567
+        }
+      ]
+    },
+    {
+      "id": "RunDelivery",
+      "source": "Route",
+      "target": "Delivery",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 533,
+          "y": 593
+        },
+        {
+          "x": 561,
+          "y": 593
+        },
+        {
+          "x": 561,
+          "y": 683
+        },
+        {
+          "x": 654,
+          "y": 683
+        }
+      ]
+    },
+    {
+      "id": "CollectA",
+      "source": "Commercial",
+      "target": "Join",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 900,
+          "y": 451
+        },
+        {
+          "x": 971,
+          "y": 451
+        },
+        {
+          "x": 971,
+          "y": 541
+        },
+        {
+          "x": 1020,
+          "y": 541
+        }
+      ]
+    },
+    {
+      "id": "CollectB",
+      "source": "Privacy",
+      "target": "Join",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 900,
+          "y": 567
+        },
+        {
+          "x": 1020,
+          "y": 567
+        }
+      ]
+    },
+    {
+      "id": "CollectC",
+      "source": "Delivery",
+      "target": "Join",
+      "label": "",
+      "color": "#705394",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 900,
+          "y": 683
+        },
+        {
+          "x": 971,
+          "y": 683
+        },
+        {
+          "x": 971,
+          "y": 593
+        },
+        {
+          "x": 1020,
+          "y": 593
+        }
+      ]
+    },
+    {
+      "id": "Check",
+      "source": "Join",
+      "target": "Policy",
+      "label": "",
+      "color": "#2F679A",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1240,
+          "y": 567
+        },
+        {
+          "x": 1289,
+          "y": 567
+        }
+      ]
+    },
+    {
+      "id": "Ready",
+      "source": "Policy",
+      "target": "Gate",
+      "label": "",
+      "color": "#2F679A",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1505,
+          "y": 567
+        },
+        {
+          "x": 1549,
+          "y": 567
+        }
+      ],
+      "notes": "Only a complete, policy-admissible packet reaches human review."
+    },
+    {
+      "id": "StopIfGaps",
+      "source": "Policy",
+      "target": "Hold",
+      "label": "",
+      "color": "#956217",
+      "borderWidth": 2.4,
+      "style": "dashed",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "north",
+      "authoredPath": [
+        {
+          "x": 1397,
+          "y": 620
+        },
+        {
+          "x": 1397,
+          "y": 701
+        }
+      ]
+    },
+    {
+      "id": "ReviewDecision",
+      "source": "Gate",
+      "target": "Reviewer",
+      "label": "",
+      "color": "#956217",
+      "borderWidth": 2.4,
+      "style": "dashed",
+      "direction": "both",
+      "routing": "orthogonal",
+      "sourceSide": "north",
+      "targetSide": "south",
+      "authoredPath": [
+        {
+          "x": 1659,
+          "y": 514
+        },
+        {
+          "x": 1659,
+          "y": 306
+        }
+      ],
+      "notes": "Propose the immutable packet in the reviewer UI; authorized decision resumes the same graph thread."
+    },
+    {
+      "id": "Approve",
+      "source": "Gate",
+      "target": "Write",
+      "label": "",
+      "color": "#217567",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1769,
+          "y": 567
+        },
+        {
+          "x": 1794,
+          "y": 567
+        }
+      ],
+      "notes": "Approved, matching revision, within expiry. Reject or request changes stops this branch."
+    },
+    {
+      "id": "Commit",
+      "source": "Write",
+      "target": "Record",
+      "label": "",
+      "color": "#217567",
+      "borderWidth": 2.4,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1944,
+          "y": 567
+        },
+        {
+          "x": 1982,
+          "y": 567
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "direction": "TD",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "theme": "paper",
+    "authoredLayout": true
+  }
+}
