@@ -36,9 +36,9 @@
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#FDF0D5",
-      "borderColor": "#FDF0D5",
-      "fontColor": "#644012",
+      "backgroundColor": "#754817",
+      "borderColor": "#754817",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Blocked work still counts against the work-in-progress limit."
     },
@@ -56,9 +56,9 @@
       "parentId": "Backlog",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EDF2F7",
-      "borderColor": "#EDF2F7",
-      "fontColor": "#475B70",
+      "backgroundColor": "#475B70",
+      "borderColor": "#475B70",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Clarify the request and agree who owns it before committing it to Ready.",
       "attributes": [
@@ -117,9 +117,9 @@
       "parentId": "Backlog",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EDF2F7",
-      "borderColor": "#EDF2F7",
-      "fontColor": "#475B70",
+      "backgroundColor": "#475B70",
+      "borderColor": "#475B70",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {
@@ -136,9 +136,9 @@
       "parentId": "Ready",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EAF3FC",
-      "borderColor": "#EAF3FC",
-      "fontColor": "#29547A",
+      "backgroundColor": "#29547A",
+      "borderColor": "#29547A",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Pull from Ready only when one of the two in-progress slots is free.",
       "attributes": [
@@ -227,9 +227,9 @@
       "parentId": "Ready",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EAF3FC",
-      "borderColor": "#EAF3FC",
-      "fontColor": "#29547A",
+      "backgroundColor": "#29547A",
+      "borderColor": "#29547A",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {
@@ -246,9 +246,9 @@
       "parentId": "Build",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E6F4F1",
-      "borderColor": "#E6F4F1",
-      "fontColor": "#17655F",
+      "backgroundColor": "#17655F",
+      "borderColor": "#17655F",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Capture source evidence with the draft. Agent output is a proposal, not an approval.",
       "attributes": [
@@ -337,9 +337,9 @@
       "parentId": "Build",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E6F4F1",
-      "borderColor": "#E6F4F1",
-      "fontColor": "#17655F",
+      "backgroundColor": "#17655F",
+      "borderColor": "#17655F",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {
@@ -356,9 +356,9 @@
       "parentId": "Review",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F3EDF8",
-      "borderColor": "#F3EDF8",
-      "fontColor": "#67447F",
+      "backgroundColor": "#67447F",
+      "borderColor": "#67447F",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Approve the exact revision before the publishing job may pick up the item.",
       "attributes": [
@@ -417,9 +417,9 @@
       "parentId": "Review",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F3EDF8",
-      "borderColor": "#F3EDF8",
-      "fontColor": "#67447F",
+      "backgroundColor": "#67447F",
+      "borderColor": "#67447F",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {
@@ -436,9 +436,9 @@
       "parentId": "Released",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EAF5EE",
-      "borderColor": "#EAF5EE",
-      "fontColor": "#2F6650",
+      "backgroundColor": "#2F6650",
+      "borderColor": "#2F6650",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "description": "Live page checked; record the receipt.",
       "attributes": [
@@ -527,9 +527,9 @@
       "parentId": "Released",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EAF5EE",
-      "borderColor": "#EAF5EE",
-      "fontColor": "#2F6650",
+      "backgroundColor": "#2F6650",
+      "borderColor": "#2F6650",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {
@@ -546,9 +546,9 @@
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E9F0F6",
-      "borderColor": "#E9F0F6",
-      "fontColor": "#1E344B",
+      "backgroundColor": "#244764",
+      "borderColor": "#244764",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5
     },
     {
@@ -565,9 +565,9 @@
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E7F3ED",
-      "borderColor": "#E7F3ED",
-      "fontColor": "#1E344B",
+      "backgroundColor": "#285A48",
+      "borderColor": "#285A48",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5
     },
     {
@@ -584,10 +584,10 @@
       "parentId": "Checks",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E6F1FC",
-      "borderColor": "#E6F1FC",
+      "backgroundColor": "#215986",
+      "borderColor": "#215986",
       "borderWidth": 1,
-      "fontColor": "#215986",
+      "fontColor": "#FFFFFF",
       "notes": "A script runs repeatable tests on the current revision. Report pass or fail, grouping any failed checks with an owner. A passing run is not approval.",
       "labelIcon": "studio:server",
       "description": "Run mechanical checks after the evidence checklist is complete."
@@ -632,10 +632,10 @@
       "parentId": "Checks",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#E6F1FC",
-      "borderColor": "#E6F1FC",
+      "backgroundColor": "#215986",
+      "borderColor": "#215986",
       "borderWidth": 1,
-      "fontColor": "#215986"
+      "fontColor": "#FFFFFF"
     },
     {
       "id": "PublishingOwner",
@@ -651,10 +651,10 @@
       "parentId": "Publishing",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#FBF0E5",
-      "borderColor": "#FBF0E5",
+      "backgroundColor": "#784B24",
+      "borderColor": "#784B24",
       "borderWidth": 1,
-      "fontColor": "#784B24",
+      "fontColor": "#FFFFFF",
       "notes": "Only a currently approved revision can be published. Do not publish a changed draft or retry by creating a duplicate release. Failed verification keeps the item here and alerts the release owner.",
       "labelIcon": "studio:server"
     },
@@ -698,10 +698,10 @@
       "parentId": "Publishing",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#FBF0E5",
-      "borderColor": "#FBF0E5",
+      "backgroundColor": "#784B24",
+      "borderColor": "#784B24",
       "borderWidth": 1,
-      "fontColor": "#784B24"
+      "fontColor": "#FFFFFF"
     },
     {
       "id": "EvidenceCheckOwner",
@@ -717,9 +717,9 @@
       "parentId": "EvidenceCheck",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EDF6E7",
-      "borderColor": "#EDF6E7",
-      "fontColor": "#365830",
+      "backgroundColor": "#486C38",
+      "borderColor": "#486C38",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
       "attributes": [
         {
@@ -748,9 +748,9 @@
       "parentId": "EvidenceCheck",
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#EDF6E7",
-      "borderColor": "#EDF6E7",
-      "fontColor": "#365830",
+      "backgroundColor": "#486C38",
+      "borderColor": "#486C38",
+      "fontColor": "#FFFFFF",
       "borderWidth": 1
     },
     {

@@ -188,7 +188,16 @@ test('Kanban board and workflow share stages but distinguish instance cards from
  for(const [stage,role] of [['Backlog','HUMAN'],['Ready','HUMAN'],['Build','AGENT'],['EvidenceCheck','AGENT'],['Checks','SYSTEM'],['Review','HUMAN'],['Publishing','SYSTEM'],['Released','SYSTEM']]){
   const footer=board.nodes.find(n=>n.id===stage+'Gate');
   assert.equal(footer.shape,'rectangle');
-  assert.equal(footer.borderColor,board.zones.find(z=>z.id===stage).backgroundColor);
+  const header=board.nodes.find(n=>n.id===stage+'Owner');
+  const body=board.zones.find(z=>z.id===stage).backgroundColor;
+  const light=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+    .map((c,i)=>(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4)*[.2126,.7152,.0722][i]).reduce((a,b)=>a+b,0);
+  for (const band of [header,footer]) {
+   assert.equal(band.shape,'rectangle');
+   assert.equal(band.borderColor,band.backgroundColor);
+   assert.ok((light(body)+.05)/(light(band.backgroundColor)+.05)>=3,band.id+' is distinct from the card area');
+   assert.ok((light(band.fontColor)+.05)/(light(band.backgroundColor)+.05)>=4.5,band.id+' text contrast');
+  }
   const actor=design.nodes.find(n=>n.id===stage+'Owner');
   assert.ok(actor.label.includes(role)&&actor.labelIcon&&actor.notes);
   for(const key of ['In','Action','Out'])assert.ok(design.nodes.some(n=>n.id===stage+key&&n.parentId===stage));
