@@ -1,0 +1,914 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "DesignTitle",
+      "label": "**Museum website release · Kanban workflow design**\nDesign view: who does what, what gets handed over, and when work can move",
+      "x": 28,
+      "y": 22,
+      "width": 2366,
+      "height": 86,
+      "manualSize": {
+        "width": 2366,
+        "height": 86
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#162E46",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#162E46",
+      "borderWidth": 1
+    },
+    {
+      "id": "DesignPrinciple",
+      "label": "**One agent drafts. Another checks its sources. A human approves; the system publishes.**",
+      "x": 28,
+      "y": 108,
+      "width": 2366,
+      "height": 62,
+      "manualSize": {
+        "width": 2366,
+        "height": 62
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6EEF7",
+      "fontColor": "#224F76",
+      "borderColor": "#E6EEF7",
+      "borderWidth": 1
+    },
+    {
+      "id": "BacklogOwner",
+      "label": "**HUMAN**\nEditorial lead · 2 intake slots",
+      "x": 30,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Backlog",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#475B70",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#475B70",
+      "borderWidth": 1,
+      "labelIcon": "studio:human",
+      "notes": "Two human triage slots. New requests stay in the inbox until a slot opens. Move to Ready only after the brief is agreed and Ready has room.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "HUMAN"
+        },
+        {
+          "name": "Owner",
+          "value": "Editorial lead"
+        }
+      ]
+    },
+    {
+      "id": "BacklogIn",
+      "label": "**START WITH**\nA proposed site change.",
+      "x": 35,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Backlog",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF2F7",
+      "fontColor": "#1E344B",
+      "borderColor": "#EDF2F7",
+      "borderWidth": 1
+    },
+    {
+      "id": "BacklogAction",
+      "label": "**DO THIS**\nClarify the outcome, evidence needed and who owns it.",
+      "x": 35,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Backlog",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF2F7",
+      "fontColor": "#1E344B",
+      "borderColor": "#EDF2F7",
+      "borderWidth": 1
+    },
+    {
+      "id": "BacklogOut",
+      "label": "**HAND OVER**\nA brief with an owner and a test for done.",
+      "x": 35,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Backlog",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF2F7",
+      "fontColor": "#475B70",
+      "borderColor": "#EDF2F7",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReadyOwner",
+      "label": "**HUMAN**\nContent editor · 3 ready slots",
+      "x": 328,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Ready",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#29547A",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#29547A",
+      "borderWidth": 1,
+      "labelIcon": "studio:human",
+      "notes": "Up to three prepared briefs wait here. The editor sets priority and names the human owner. Move a brief to In progress when the drafting agent takes it; that column has no board limit.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "HUMAN"
+        },
+        {
+          "name": "Owner",
+          "value": "Content editor"
+        }
+      ]
+    },
+    {
+      "id": "ReadyIn",
+      "label": "**START WITH**\nAgreed brief and approved sources.",
+      "x": 333,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Ready",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF3FC",
+      "fontColor": "#1E344B",
+      "borderColor": "#EAF3FC",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReadyAction",
+      "label": "**DO THIS**\nRank ready work and confirm the next item can be pulled.",
+      "x": 333,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Ready",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF3FC",
+      "fontColor": "#1E344B",
+      "borderColor": "#EAF3FC",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReadyOut",
+      "label": "**HAND OVER**\nThe next brief the drafting agent accepts.",
+      "x": 333,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Ready",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF3FC",
+      "fontColor": "#29547A",
+      "borderColor": "#EAF3FC",
+      "borderWidth": 1
+    },
+    {
+      "id": "BuildOwner",
+      "label": "**AGENT**\nDrafting assistant",
+      "x": 626,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Build",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#17655F",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#17655F",
+      "borderWidth": 1,
+      "labelIcon": "studio:agent",
+      "notes": "The agent can draft and flag unknowns. It cannot clear image rights, approve copy or publish. The human owner handles permission gaps; keep those cards blocked while other drafts can continue. This column has no board limit.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "AGENT"
+        },
+        {
+          "name": "Owner",
+          "value": "Drafting assistant"
+        }
+      ]
+    },
+    {
+      "id": "BuildIn",
+      "label": "**START WITH**\nOne brief and its approved sources.",
+      "x": 631,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Build",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F4F1",
+      "fontColor": "#1E344B",
+      "borderColor": "#E6F4F1",
+      "borderWidth": 1
+    },
+    {
+      "id": "BuildAction",
+      "label": "**DO THIS**\nDraft content, show sources and flag unknowns.",
+      "x": 631,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Build",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F4F1",
+      "fontColor": "#1E344B",
+      "borderColor": "#E6F4F1",
+      "borderWidth": 1
+    },
+    {
+      "id": "BuildOut",
+      "label": "**HAND OVER**\nVersioned draft and sources for the evidence checker.",
+      "x": 631,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Build",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F4F1",
+      "fontColor": "#17655F",
+      "borderColor": "#E6F4F1",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReviewOwner",
+      "label": "**HUMAN**\nRelease reviewer · 1 review slot",
+      "x": 1520,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Review",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#67447F",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#67447F",
+      "borderWidth": 1,
+      "labelIcon": "studio:human",
+      "notes": "One human review slot. Approve the exact revision or return for rework. A revised draft needs a fresh check and approval. An approved revision can move to Publishing, which has no board limit.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "HUMAN"
+        },
+        {
+          "name": "Owner",
+          "value": "Release reviewer"
+        }
+      ]
+    },
+    {
+      "id": "ReviewIn",
+      "label": "**START WITH**\nDraft, evidence checklist and passing automated checks.",
+      "x": 1525,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Review",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F3EDF8",
+      "fontColor": "#1E344B",
+      "borderColor": "#F3EDF8",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReviewAction",
+      "label": "**DO THIS**\nCheck facts, rights and access. Approve the exact revision or return it.",
+      "x": 1525,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Review",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F3EDF8",
+      "fontColor": "#1E344B",
+      "borderColor": "#F3EDF8",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReviewOut",
+      "label": "**HAND OVER**\nExact-revision approval for Publishing, or the reasons for rework.",
+      "x": 1525,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Review",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F3EDF8",
+      "fontColor": "#67447F",
+      "borderColor": "#F3EDF8",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReleasedOwner",
+      "label": "**SYSTEM**\nRelease register",
+      "x": 2116,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Released",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#2F6650",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#2F6650",
+      "borderWidth": 1,
+      "labelIcon": "studio:server",
+      "notes": "Record the published revision and its evidence; keep a link back to the original brief and approval. Do not mark Released until there is successful live verification.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "SYSTEM"
+        },
+        {
+          "name": "Owner",
+          "value": "Publishing job"
+        }
+      ]
+    },
+    {
+      "id": "ReleasedIn",
+      "label": "**START WITH**\nVerified URL and publish receipt.",
+      "x": 2121,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Released",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF5EE",
+      "fontColor": "#1E344B",
+      "borderColor": "#EAF5EE",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReleasedAction",
+      "label": "**DO THIS**\nRecord the live revision, URL and publish time.",
+      "x": 2121,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Released",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF5EE",
+      "fontColor": "#1E344B",
+      "borderColor": "#EAF5EE",
+      "borderWidth": 1
+    },
+    {
+      "id": "ReleasedOut",
+      "label": "**HAND OVER**\nA release record anyone on the team can check.",
+      "x": 2121,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Released",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF5EE",
+      "fontColor": "#2F6650",
+      "borderColor": "#EAF5EE",
+      "borderWidth": 1
+    },
+    {
+      "id": "DesignReturn",
+      "label": "**Only human queues have board limits**\nKeep blocked work in place. Passing automated checks does not bypass human Review.",
+      "x": 28,
+      "y": 689,
+      "width": 1183,
+      "height": 94,
+      "manualSize": {
+        "width": 1183,
+        "height": 94
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FDF0D5",
+      "fontColor": "#644012",
+      "borderColor": "#FDF0D5",
+      "borderWidth": 1
+    },
+    {
+      "id": "DesignFailure",
+      "label": "**Publish failed? It is not Released.**\nKeep it in Publishing, record the failure and notify its owner before retrying.",
+      "x": 1211,
+      "y": 689,
+      "width": 1183,
+      "height": 94,
+      "manualSize": {
+        "width": 1183,
+        "height": 94
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E7F3ED",
+      "fontColor": "#2F6650",
+      "borderColor": "#E7F3ED",
+      "borderWidth": 1
+    },
+    {
+      "id": "ChecksOwner",
+      "label": "**SYSTEM**\nQuality checks",
+      "x": 1222,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Checks",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#215986",
+      "borderColor": "#215986",
+      "borderWidth": 1,
+      "fontColor": "#FFFFFF",
+      "notes": "A script runs repeatable tests on the exact revision. A passing report is not approval. Keep checked work here until the single human Review slot opens.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "SYSTEM"
+        }
+      ],
+      "labelIcon": "studio:server"
+    },
+    {
+      "id": "ChecksIn",
+      "label": "**START WITH**\nEvidence-checked draft and source checklist.",
+      "x": 1227,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Checks",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#E6F1FC",
+      "borderWidth": 1,
+      "fontColor": "#1E344B"
+    },
+    {
+      "id": "ChecksAction",
+      "label": "**DO THIS**\nCheck links, image size and page structure. Attach the results to this revision.",
+      "x": 1227,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Checks",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#E6F1FC",
+      "borderWidth": 1,
+      "fontColor": "#1E344B"
+    },
+    {
+      "id": "ChecksOut",
+      "label": "**HAND OVER**\nPassing report; wait for the Review slot.",
+      "x": 1227,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Checks",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#E6F1FC",
+      "borderWidth": 1,
+      "fontColor": "#215986"
+    },
+    {
+      "id": "PublishingOwner",
+      "label": "**SYSTEM**\nPublishing job",
+      "x": 1818,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "Publishing",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#784B24",
+      "borderColor": "#784B24",
+      "borderWidth": 1,
+      "fontColor": "#FFFFFF",
+      "notes": "Only a currently approved revision can be published. Do not publish a changed draft or retry by creating a duplicate release. Failed verification keeps the item here and alerts the release owner.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "SYSTEM"
+        }
+      ],
+      "labelIcon": "studio:server"
+    },
+    {
+      "id": "PublishingIn",
+      "label": "**START WITH**\nAn exact revision with approval.",
+      "x": 1823,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "Publishing",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#FBF0E5",
+      "borderWidth": 1,
+      "fontColor": "#1E344B"
+    },
+    {
+      "id": "PublishingAction",
+      "label": "**DO THIS**\nPublish that revision once, then verify the public page.",
+      "x": 1823,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "Publishing",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#FBF0E5",
+      "borderWidth": 1,
+      "fontColor": "#1E344B"
+    },
+    {
+      "id": "PublishingOut",
+      "label": "**HAND OVER**\nA verified URL and publish receipt, or a visible failure.",
+      "x": 1823,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "Publishing",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#FBF0E5",
+      "borderWidth": 1,
+      "fontColor": "#784B24"
+    },
+    {
+      "id": "EvidenceCheckOwner",
+      "label": "**AGENT**\nEvidence checker",
+      "x": 924,
+      "y": 250,
+      "width": 276,
+      "height": 78,
+      "manualSize": {
+        "width": 276,
+        "height": 78
+      },
+      "parentId": "EvidenceCheck",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#486C38",
+      "fontColor": "#FFFFFF",
+      "borderColor": "#486C38",
+      "borderWidth": 1,
+      "labelIcon": "studio:agent",
+      "notes": "A separate evidence-checking agent compares claims with the approved catalogue and licence records. It flags missing or conflicting support; it cannot infer that rights are cleared, rewrite claims silently, or approve the release.",
+      "attributes": [
+        {
+          "name": "Actor",
+          "value": "AGENT"
+        },
+        {
+          "name": "Owner",
+          "value": "Evidence checker"
+        }
+      ]
+    },
+    {
+      "id": "EvidenceCheckIn",
+      "label": "**START WITH**\nVersioned draft and approved sources.",
+      "x": 929,
+      "y": 337,
+      "width": 266,
+      "height": 90,
+      "manualSize": {
+        "width": 266,
+        "height": 90
+      },
+      "parentId": "EvidenceCheck",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF6E7",
+      "fontColor": "#365830",
+      "borderColor": "#EDF6E7",
+      "borderWidth": 1
+    },
+    {
+      "id": "EvidenceCheckAction",
+      "label": "**DO THIS**\nCheck claims and image rights against records. Flag anything unsupported.",
+      "x": 929,
+      "y": 438,
+      "width": 266,
+      "height": 110,
+      "manualSize": {
+        "width": 266,
+        "height": 110
+      },
+      "parentId": "EvidenceCheck",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF6E7",
+      "fontColor": "#365830",
+      "borderColor": "#EDF6E7",
+      "borderWidth": 1
+    },
+    {
+      "id": "EvidenceCheckOut",
+      "label": "**HAND OVER**\nClaim-to-source checklist with unresolved items marked.",
+      "x": 929,
+      "y": 559,
+      "width": 266,
+      "height": 94,
+      "manualSize": {
+        "width": 266,
+        "height": 94
+      },
+      "parentId": "EvidenceCheck",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF6E7",
+      "fontColor": "#365830",
+      "borderColor": "#EDF6E7",
+      "borderWidth": 1
+    }
+  ],
+  "zones": [
+    {
+      "id": "Backlog",
+      "label": "01  Backlog",
+      "x": 28,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#EDF2F7",
+      "borderColor": "#475B70",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Ready",
+      "label": "02  Ready",
+      "x": 326,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#EAF3FC",
+      "borderColor": "#29547A",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Build",
+      "label": "03  In progress",
+      "x": 624,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#E6F4F1",
+      "borderColor": "#17655F",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "EvidenceCheck",
+      "label": "04  Evidence check",
+      "x": 922,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#EDF6E7",
+      "borderColor": "#486C38",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Checks",
+      "label": "05  Automated checks",
+      "x": 1220,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#E6F1FC",
+      "borderColor": "#215986",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Review",
+      "label": "06  Review",
+      "x": 1518,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#F3EDF8",
+      "borderColor": "#67447F",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Publishing",
+      "label": "07  Publishing",
+      "x": 1816,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#FBF0E5",
+      "borderColor": "#784B24",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Released",
+      "label": "08  Released",
+      "x": 2114,
+      "y": 212,
+      "width": 280,
+      "height": 466,
+      "parentId": null,
+      "backgroundColor": "#EAF5EE",
+      "borderColor": "#2F6650",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    }
+  ],
+  "edges": [],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "theme": "paper",
+    "authoredLayout": true
+  }
+}

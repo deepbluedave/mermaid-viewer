@@ -154,3 +154,80 @@ test('optional standalone font size survives import and revision without changin
  assert.equal(portable.diagram.fontSize,19);
  assert.equal(openDrawingEnvelope(portable,()=>mapping).model.settings.fontSize,19);
 });
+
+test('worked Kanban board uses editable columns and makes blocked work visible',async()=>{
+ const path='diagrams/examples/kanban-museum-release.mermaid-project.json';
+ const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const graph=validateModel(await parse(path));
+ assert.ok(md.includes(pageBase+path));
+ assert.ok(md.includes(pageBase+'diagrams/examples/kanban-museum-release.svg'));
+ assert.match(await load('diagrams/examples/kanban-museum-release.svg'),/<svg\b/);
+ assert.equal(graph.settings.fontSize,17);
+ assert.deepEqual(graph.zones.map(x=>x.id),['Backlog','Ready','Build','EvidenceCheck','Checks','Review','Publishing','Released']);
+ const byId=new Map(graph.nodes.map(node=>[node.id,node]));
+ assert.equal(byId.get('Task09').parentId,'Build');
+ assert.match(byId.get('Task09').label,/Blocked: licence not confirmed/);
+ assert.match(byId.get('BuildOwner').label,/No board limit/);
+ for(const [stage,count] of [['Ready',2],['Build',2],['EvidenceCheck',1],['Checks',1],['Review',1],['Publishing',1],['Released',2]]){
+  const cards=graph.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
+  assert.equal(cards.length,count);
+  assert.ok(cards.every(n=>n.notes&&n.attributes?.length));
+ }
+ assert.match(byId.get('Policy').label,/free human slots/);
+ assert.match(byId.get('Evidence').label,/verified live/);
+});
+
+test('Kanban board and workflow share stages but distinguish instance cards from policy',async()=>{
+ const prefix='diagrams/examples/kanban-museum-release',md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const board=validateModel(await parse(prefix+'.mermaid-project.json'));
+ const design=validateModel(await parse(prefix+'-process.mermaid-project.json'));
+ assert.deepEqual(design.zones.map(x=>x.id),board.zones.map(x=>x.id));
+ assert.ok(md.includes(pageBase+prefix+'-process.mermaid-project.json'));
+ assert.ok(md.includes(pageBase+prefix+'-process.svg'));
+ assert.match(await load(prefix+'-process.svg'),/<svg\b/);
+ for(const [stage,role] of [['Backlog','HUMAN'],['Ready','HUMAN'],['Build','AGENT'],['EvidenceCheck','AGENT'],['Checks','SYSTEM'],['Review','HUMAN'],['Publishing','SYSTEM'],['Released','SYSTEM']]){
+  const footer=board.nodes.find(n=>n.id===stage+'Gate');
+  assert.equal(footer.shape,'rectangle');
+  const header=board.nodes.find(n=>n.id===stage+'Owner');
+  const body=board.zones.find(z=>z.id===stage).backgroundColor;
+  const light=hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255)
+    .map((c,i)=>(c<=0.04045?c/12.92:((c+0.055)/1.055)**2.4)*[.2126,.7152,.0722][i]).reduce((a,b)=>a+b,0);
+  for (const band of [header,footer]) {
+   assert.equal(band.shape,'rectangle');
+   assert.equal(band.borderColor,band.backgroundColor);
+   assert.ok((light(body)+.05)/(light(band.backgroundColor)+.05)>=3,band.id+' is distinct from the card area');
+   assert.ok((light(band.fontColor)+.05)/(light(band.backgroundColor)+.05)>=4.5,band.id+' text contrast');
+  }
+  const actor=design.nodes.find(n=>n.id===stage+'Owner');
+  assert.ok(actor.label.includes(role)&&actor.labelIcon&&actor.notes);
+  for(const key of ['In','Action','Out'])assert.ok(design.nodes.some(n=>n.id===stage+key&&n.parentId===stage));
+ }
+ assert.match(design.nodes.find(n=>n.id==='BuildOwner').notes,/cannot clear image rights, approve copy or publish/);
+ assert.match(design.nodes.find(n=>n.id==='ReleasedOwner').notes,/Do not mark Released/);
+ assert.equal(design.nodes.filter(n=>n.id.startsWith('Task')).length,0);
+ assert.equal(design.nodes.filter(n=>n.attributes?.some(a=>a.name==='Actor'&&a.value==='AGENT')).length,2);
+ for(const [graph,ids] of [[board,['Title','Signal','Policy','Evidence']],[design,['DesignTitle','DesignPrinciple','DesignReturn','DesignFailure']]])
+  for(const id of ids)assert.equal(graph.nodes.find(x=>x.id===id).shape,'rectangle');
+
+});
+
+test('human Kanban capacity uses dashed empty slots without limiting agents or systems',async()=>{
+ const stem='diagrams/examples/kanban-museum-release';
+ const board=await parse(stem+'.mermaid-project.json');
+ const design=await parse(stem+'-process.mermaid-project.json');
+ const lookup=(data,id)=>data.nodes.find(n=>n.id===id);
+ for(const [stage,used,cap] of [['Backlog',1,2],['Ready',2,3],['Review',1,1]]){
+  assert.ok(lookup(board,stage+'Owner').label.includes(used+' of '+cap+' slots used'));
+  const cards=board.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
+  assert.equal(cards.length,used);
+  const slots=board.nodes.filter(n=>n.parentId===stage&&n.label==='Open slot');
+  assert.equal(slots.length,cap-used);assert.ok(slots.every(n=>n.borderStyle==='dashed'));
+  assert.match(lookup(design,stage+'Owner').label,new RegExp(String(cap)));
+ }
+ for(const stage of ['Build','EvidenceCheck','Checks','Publishing','Released']){
+  if(stage!=='Released')assert.match(lookup(board,stage+'Owner').label,/No board limit/);
+  assert.ok(!board.nodes.some(n=>n.parentId===stage&&n.label==='Open slot'));
+ }
+ assert.match(lookup(board,'Signal').label,/Review is full/);
+ assert.match(lookup(design,'ChecksOut').label,/wait for the Review slot/);
+});
