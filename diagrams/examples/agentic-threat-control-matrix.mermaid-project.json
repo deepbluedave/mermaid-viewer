@@ -23,7 +23,7 @@
     },
     {
       "id": "Journey",
-      "label": "**Read across each row:** scenario → framework reference → required behaviour → implementation → evidence or gap",
+      "label": "**Read across each threat band:** each numbered line pairs one requirement with its proposed tool and a remaining gap or test.",
       "x": 24,
       "y": 130,
       "width": 1780,
@@ -44,12 +44,12 @@
       "id": "HeadThreat",
       "label": "**THREAT SCENARIO**",
       "x": 24,
-      "y": 198,
-      "width": 320,
-      "height": 56,
+      "y": 190,
+      "width": 266,
+      "height": 46,
       "manualSize": {
-        "width": 320,
-        "height": 56
+        "width": 266,
+        "height": 46
       },
       "parentId": null,
       "shape": "rectangle",
@@ -62,13 +62,13 @@
     {
       "id": "HeadRef",
       "label": "**FRAMEWORK MAPPING**",
-      "x": 355,
-      "y": 198,
-      "width": 246,
-      "height": 56,
+      "x": 302,
+      "y": 190,
+      "width": 229,
+      "height": 46,
       "manualSize": {
-        "width": 246,
-        "height": 56
+        "width": 229,
+        "height": 46
       },
       "parentId": null,
       "shape": "rectangle",
@@ -81,13 +81,13 @@
     {
       "id": "HeadControl",
       "label": "**REQUIRED LOGICAL CONTROL**",
-      "x": 612,
-      "y": 198,
-      "width": 370,
-      "height": 56,
+      "x": 543,
+      "y": 190,
+      "width": 385,
+      "height": 46,
       "manualSize": {
-        "width": 370,
-        "height": 56
+        "width": 385,
+        "height": 46
       },
       "parentId": null,
       "shape": "rectangle",
@@ -100,13 +100,13 @@
     {
       "id": "HeadTool",
       "label": "**TOOL / IMPLEMENTATION**",
-      "x": 993,
-      "y": 198,
-      "width": 362,
-      "height": 56,
+      "x": 940,
+      "y": 190,
+      "width": 365,
+      "height": 46,
       "manualSize": {
-        "width": 362,
-        "height": 56
+        "width": 365,
+        "height": 46
       },
       "parentId": null,
       "shape": "rectangle",
@@ -119,13 +119,13 @@
     {
       "id": "HeadGap",
       "label": "**GAP OR EVIDENCE NEEDED**",
-      "x": 1366,
-      "y": 198,
-      "width": 438,
-      "height": 56,
+      "x": 1317,
+      "y": 190,
+      "width": 487,
+      "height": 46,
       "manualSize": {
-        "width": 438,
-        "height": 56
+        "width": 487,
+        "height": 46
       },
       "parentId": null,
       "shape": "rectangle",
@@ -139,12 +139,12 @@
       "id": "T01Threat",
       "label": "**T01 · Connect**\nWrong agent or account gets access",
       "x": 24,
-      "y": 266,
-      "width": 320,
-      "height": 116,
+      "y": 248,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -168,13 +168,13 @@
     {
       "id": "T01Map1",
       "label": "**OWASP AGENTIC · ASI03**\nIdentity and privilege abuse",
-      "x": 355,
-      "y": 266,
-      "width": 246,
-      "height": 116,
+      "x": 302,
+      "y": 248,
+      "width": 229,
+      "height": 181,
       "manualSize": {
-        "width": 246,
-        "height": 116
+        "width": 229,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -196,15 +196,15 @@
       ]
     },
     {
-      "id": "T01Control",
-      "label": "Bind the grant to the customer, agent client, account, allowed read and expiry.",
-      "x": 612,
-      "y": 266,
-      "width": 370,
-      "height": 116,
+      "id": "T01Control1",
+      "label": "**1.1**  Bind every grant to one customer, agent client and account.",
+      "x": 543,
+      "y": 248,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -215,25 +215,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T01"
         },
         {
-          "name": "Stage",
-          "value": "Connect"
+          "name": "Control line",
+          "value": "1.1"
         }
       ]
     },
     {
-      "id": "T01Tool",
-      "label": "Authorization server + issuer grant registry and API authorizer.",
-      "x": 993,
-      "y": 266,
-      "width": 362,
-      "height": 116,
+      "id": "T01Tool1",
+      "label": "Issuer grant registry + API authorizer",
+      "x": 940,
+      "y": 248,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -244,42 +244,215 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T01"
         },
         {
-          "name": "Stage",
-          "value": "Connect"
+          "name": "Control line",
+          "value": "1.1"
         }
       ]
     },
     {
-      "id": "T01Gap",
-      "label": "**TEST REQUIRED · IAM**\nA mismatched client, account or expired grant is denied.",
-      "x": 1366,
-      "y": 266,
-      "width": 438,
-      "height": 116,
+      "id": "T01Gap1",
+      "label": "**TEST · IAM**\nReject client or account mismatches.",
+      "x": 1317,
+      "y": 248,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F1F4F7",
-      "borderColor": "#BECAD5",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
       "borderWidth": 1.4,
-      "fontColor": "#2D4860",
-      "notes": "Capture issuer authorization decisions for a valid read plus denied mismatches using synthetic accounts. The audit can identify the authenticated client, not which internal model instance reasoned about the request.",
+      "fontColor": "#29485F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T01"
         },
         {
-          "name": "Stage",
-          "value": "Connect"
+          "name": "Control line",
+          "value": "1.1"
+        }
+      ]
+    },
+    {
+      "id": "T01Control2",
+      "label": "**1.2**  Enforce permitted reads and expiry at the issuer.",
+      "x": 543,
+      "y": 310,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.2"
+        }
+      ]
+    },
+    {
+      "id": "T01Tool2",
+      "label": "Issuer policy check on every read",
+      "x": 940,
+      "y": 310,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.2"
+        }
+      ]
+    },
+    {
+      "id": "T01Gap2",
+      "label": "**TEST · IAM**\nReject out-of-scope reads and expired grants.",
+      "x": 1317,
+      "y": 310,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.2"
+        }
+      ]
+    },
+    {
+      "id": "T01Control3",
+      "label": "**1.3**  Show the customer the exact access they’re granting.",
+      "x": 543,
+      "y": 372,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.3"
+        }
+      ]
+    },
+    {
+      "id": "T01Tool3",
+      "label": "Issuer consent screen + grant receipt",
+      "x": 940,
+      "y": 372,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.3"
+        }
+      ]
+    },
+    {
+      "id": "T01Gap3",
+      "label": "**TEST · PRODUCT**\nVerify approved account, scope and expiry match the receipt.",
+      "x": 1317,
+      "y": 372,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T01"
+        },
+        {
+          "name": "Control line",
+          "value": "1.3"
         }
       ]
     },
@@ -287,12 +460,12 @@
       "id": "T02Threat",
       "label": "**T02 · Read**\nUntrusted content steers the agent",
       "x": 24,
-      "y": 395,
-      "width": 320,
-      "height": 116,
+      "y": 444,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -316,13 +489,13 @@
     {
       "id": "T02Map1",
       "label": "**OWASP LLM · LLM01**\nPrompt injection",
-      "x": 355,
-      "y": 395,
-      "width": 246,
-      "height": 56,
+      "x": 302,
+      "y": 444,
+      "width": 229,
+      "height": 86,
       "manualSize": {
-        "width": 246,
-        "height": 56
+        "width": 229,
+        "height": 86
       },
       "parentId": null,
       "shape": "rectangle",
@@ -346,13 +519,13 @@
     {
       "id": "T02Map2",
       "label": "**MITRE ATLAS · AML.T0051**\nLLM Prompt Injection",
-      "x": 355,
-      "y": 455,
-      "width": 246,
-      "height": 56,
+      "x": 302,
+      "y": 539,
+      "width": 229,
+      "height": 86,
       "manualSize": {
-        "width": 246,
-        "height": 56
+        "width": 229,
+        "height": 86
       },
       "parentId": null,
       "shape": "rectangle",
@@ -374,15 +547,15 @@
       ]
     },
     {
-      "id": "T02Control",
-      "label": "Treat retrieved text as data. Check each requested tool action outside the model.",
-      "x": 612,
-      "y": 395,
-      "width": 370,
-      "height": 116,
+      "id": "T02Control1",
+      "label": "**2.1**  Treat retrieved text as data, not authority.",
+      "x": 543,
+      "y": 444,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -393,25 +566,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T02"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "2.1"
         }
       ]
     },
     {
-      "id": "T02Tool",
-      "label": "Constrained tool broker + read-only allowlist. Issuer checks still apply.",
-      "x": 993,
-      "y": 395,
-      "width": 362,
-      "height": 116,
+      "id": "T02Tool1",
+      "label": "Structured tool responses; separate data from instructions",
+      "x": 940,
+      "y": 444,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -422,42 +595,215 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T02"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "2.1"
         }
       ]
     },
     {
-      "id": "T02Gap",
-      "label": "**TEST REQUIRED · AGENT PLATFORM**\nUntrusted fixture text does not enable a broader command or an unapproved destination.",
-      "x": 1366,
-      "y": 395,
-      "width": 438,
-      "height": 116,
+      "id": "T02Gap1",
+      "label": "**TEST · AGENT PLATFORM**\nUntrusted fixture text cannot change task permissions.",
+      "x": 1317,
+      "y": 444,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F1F4F7",
-      "borderColor": "#BECAD5",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
       "borderWidth": 1.4,
-      "fontColor": "#2D4860",
-      "notes": "Use non-sensitive test fixtures and recorded allow/deny outcomes. A model refusal or prompt filter is not independent enforcement. Document which destinations and tools the model can reach.",
+      "fontColor": "#29485F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T02"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "2.1"
+        }
+      ]
+    },
+    {
+      "id": "T02Control2",
+      "label": "**2.2**  Authorize each tool call outside the model.",
+      "x": 543,
+      "y": 506,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.2"
+        }
+      ]
+    },
+    {
+      "id": "T02Tool2",
+      "label": "Tool broker allowlist + issuer-side authorization",
+      "x": 940,
+      "y": 506,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.2"
+        }
+      ]
+    },
+    {
+      "id": "T02Gap2",
+      "label": "**TEST · AGENT PLATFORM**\nUnapproved operations are denied even if requested.",
+      "x": 1317,
+      "y": 506,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.2"
+        }
+      ]
+    },
+    {
+      "id": "T02Control3",
+      "label": "**2.3**  Limit where the agent can send account data.",
+      "x": 543,
+      "y": 568,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.3"
+        }
+      ]
+    },
+    {
+      "id": "T02Tool3",
+      "label": "Approved destinations + outbound data policy",
+      "x": 940,
+      "y": 568,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.3"
+        }
+      ]
+    },
+    {
+      "id": "T02Gap3",
+      "label": "**OPEN GAP · AGENT PLATFORM**\nConfirm every outbound channel is covered, or disable it.",
+      "x": 1317,
+      "y": 568,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D5",
+      "borderColor": "#B96E1B",
+      "borderWidth": 1.4,
+      "fontColor": "#713F10",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T02"
+        },
+        {
+          "name": "Control line",
+          "value": "2.3"
         }
       ]
     },
@@ -465,12 +811,12 @@
       "id": "T03Threat",
       "label": "**T03 · Read**\nAn allowed tool pulls too much",
       "x": 24,
-      "y": 524,
-      "width": 320,
-      "height": 116,
+      "y": 640,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -494,13 +840,13 @@
     {
       "id": "T03Map1",
       "label": "**OWASP AGENTIC · ASI02**\nTool misuse and exploitation",
-      "x": 355,
-      "y": 524,
-      "width": 246,
-      "height": 116,
+      "x": 302,
+      "y": 640,
+      "width": 229,
+      "height": 181,
       "manualSize": {
-        "width": 246,
-        "height": 116
+        "width": 229,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -522,15 +868,15 @@
       ]
     },
     {
-      "id": "T03Control",
-      "label": "Limit returned fields, date range, result count and read rate at the issuer.",
-      "x": 612,
-      "y": 524,
-      "width": 370,
-      "height": 116,
+      "id": "T03Control1",
+      "label": "**3.1**  Return only fields needed for the customer’s question.",
+      "x": 543,
+      "y": 640,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -541,25 +887,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T03"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "3.1"
         }
       ]
     },
     {
-      "id": "T03Tool",
-      "label": "Restricted transaction API + response projection and gateway quotas.",
-      "x": 993,
-      "y": 524,
-      "width": 362,
-      "height": 116,
+      "id": "T03Tool1",
+      "label": "Issuer response projection and redaction",
+      "x": 940,
+      "y": 640,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -570,42 +916,215 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T03"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "3.1"
         }
       ]
     },
     {
-      "id": "T03Gap",
-      "label": "**TEST REQUIRED · API OWNER**\nOversized or repeated reads are bounded, including across a grant’s lifetime.",
-      "x": 1366,
-      "y": 524,
-      "width": 438,
-      "height": 116,
+      "id": "T03Gap1",
+      "label": "**TEST · API OWNER**\nConfirm unnecessary merchant and account fields are absent.",
+      "x": 1317,
+      "y": 640,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F1F4F7",
-      "borderColor": "#BECAD5",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
       "borderWidth": 1.4,
-      "fontColor": "#2D4860",
-      "notes": "Use synthetic records to validate the exact response fields, per-request bounds, and cumulative read budget. A rate limit alone does not bound the amount returned on one permitted request.",
+      "fontColor": "#29485F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T03"
         },
         {
-          "name": "Stage",
-          "value": "Read"
+          "name": "Control line",
+          "value": "3.1"
+        }
+      ]
+    },
+    {
+      "id": "T03Control2",
+      "label": "**3.2**  Cap query date range and response size.",
+      "x": 543,
+      "y": 702,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "T03Tool2",
+      "label": "Transaction API parameter and pagination bounds",
+      "x": 940,
+      "y": 702,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "T03Gap2",
+      "label": "**TEST · API OWNER**\nVerify the maximum range and item count are enforced.",
+      "x": 1317,
+      "y": 702,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.2"
+        }
+      ]
+    },
+    {
+      "id": "T03Control3",
+      "label": "**3.3**  Limit repeated reads across the lifetime of a grant.",
+      "x": 543,
+      "y": 764,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.3"
+        }
+      ]
+    },
+    {
+      "id": "T03Tool3",
+      "label": "Per-grant counters + gateway quotas",
+      "x": 940,
+      "y": 764,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.3"
+        }
+      ]
+    },
+    {
+      "id": "T03Gap3",
+      "label": "**TEST · API OWNER**\nConfirm limits hold across sessions and replicas.",
+      "x": 1317,
+      "y": 764,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T03"
+        },
+        {
+          "name": "Control line",
+          "value": "3.3"
         }
       ]
     },
@@ -613,12 +1132,12 @@
       "id": "T04Threat",
       "label": "**T04 · After disclosure**\nThe provider keeps sensitive data",
       "x": 24,
-      "y": 653,
-      "width": 320,
-      "height": 116,
+      "y": 836,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -642,13 +1161,13 @@
     {
       "id": "T04Map1",
       "label": "**OWASP LLM · LLM02**\nSensitive information disclosure",
-      "x": 355,
-      "y": 653,
-      "width": 246,
-      "height": 116,
+      "x": 302,
+      "y": 836,
+      "width": 229,
+      "height": 181,
       "manualSize": {
-        "width": 246,
-        "height": 116
+        "width": 229,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -670,15 +1189,15 @@
       ]
     },
     {
-      "id": "T04Control",
-      "label": "Keep returned data minimal. Bound storage, access and retention at the provider.",
-      "x": 612,
-      "y": 653,
-      "width": 370,
-      "height": 116,
+      "id": "T04Control1",
+      "label": "**4.1**  Minimize sensitive data before it leaves the issuer.",
+      "x": 543,
+      "y": 836,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -689,25 +1208,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T04"
         },
         {
-          "name": "Stage",
-          "value": "After disclosure"
+          "name": "Control line",
+          "value": "4.1"
         }
       ]
     },
     {
-      "id": "T04Tool",
-      "label": "No provider-side safeguard selected or evidenced. Issuer filters cannot delete downstream copies.",
-      "x": 993,
-      "y": 653,
-      "width": 362,
-      "height": 116,
+      "id": "T04Tool1",
+      "label": "Issuer filters + minimal response schema",
+      "x": 940,
+      "y": 836,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -718,42 +1237,215 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T04"
         },
         {
-          "name": "Stage",
-          "value": "After disclosure"
+          "name": "Control line",
+          "value": "4.1"
         }
       ]
     },
     {
-      "id": "T04Gap",
-      "label": "**OPEN GAP · DATA OWNER**\nRequire provider retention and deletion evidence before sharing sensitive activity.",
-      "x": 1366,
-      "y": 653,
-      "width": 438,
-      "height": 116,
+      "id": "T04Gap1",
+      "label": "**TEST · API OWNER**\nVerify data sent to the provider matches the approved schema.",
+      "x": 1317,
+      "y": 836,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#FFF0D9",
-      "borderColor": "#D3A253",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
       "borderWidth": 1.4,
-      "fontColor": "#6D461C",
-      "notes": "Obtain evidence for applicable production settings and data paths, including logs and support copies. If absent, restrict the data shared or defer the pilot. Do not claim issuer revocation recalls previously released data.",
+      "fontColor": "#29485F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T04"
         },
         {
-          "name": "Stage",
-          "value": "After disclosure"
+          "name": "Control line",
+          "value": "4.1"
+        }
+      ]
+    },
+    {
+      "id": "T04Control2",
+      "label": "**4.2**  Set a retention limit and verify deletion downstream.",
+      "x": 543,
+      "y": 898,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.2"
+        }
+      ]
+    },
+    {
+      "id": "T04Tool2",
+      "label": "No provider retention/deletion control evidenced",
+      "x": 940,
+      "y": 898,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.2"
+        }
+      ]
+    },
+    {
+      "id": "T04Gap2",
+      "label": "**OPEN GAP · DATA OWNER**\nObtain proof for session storage, logs and backups.",
+      "x": 1317,
+      "y": 898,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D5",
+      "borderColor": "#B96E1B",
+      "borderWidth": 1.4,
+      "fontColor": "#713F10",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.2"
+        }
+      ]
+    },
+    {
+      "id": "T04Control3",
+      "label": "**4.3**  Restrict human access and secondary use.",
+      "x": 543,
+      "y": 960,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.3"
+        }
+      ]
+    },
+    {
+      "id": "T04Tool3",
+      "label": "No provider access/use control evidenced",
+      "x": 940,
+      "y": 960,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.3"
+        }
+      ]
+    },
+    {
+      "id": "T04Gap3",
+      "label": "**OPEN GAP · PRIVACY**\nConfirm access policy and whether data is reused for training.",
+      "x": 1317,
+      "y": 960,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D5",
+      "borderColor": "#B96E1B",
+      "borderWidth": 1.4,
+      "fontColor": "#713F10",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T04"
+        },
+        {
+          "name": "Control line",
+          "value": "4.3"
         }
       ]
     },
@@ -761,12 +1453,12 @@
       "id": "T05Threat",
       "label": "**T05 · Revoke & recover**\nRevoked access survives recovery",
       "x": 24,
-      "y": 782,
-      "width": 320,
-      "height": 116,
+      "y": 1032,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -790,13 +1482,13 @@
     {
       "id": "T05Map1",
       "label": "**LOCAL DESIGN RISK**\nNo direct mapping needed",
-      "x": 355,
-      "y": 782,
-      "width": 246,
-      "height": 116,
+      "x": 302,
+      "y": 1032,
+      "width": 229,
+      "height": 181,
       "manualSize": {
-        "width": 246,
-        "height": 116
+        "width": 229,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -817,15 +1509,15 @@
       ]
     },
     {
-      "id": "T05Control",
-      "label": "Check the current grant before data release. Restore revoked state and deny if unsure.",
-      "x": 612,
-      "y": 782,
-      "width": 370,
-      "height": 116,
+      "id": "T05Control1",
+      "label": "**5.1**  Check the live grant immediately before releasing data.",
+      "x": 543,
+      "y": 1032,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -836,25 +1528,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T05"
         },
         {
-          "name": "Stage",
-          "value": "Revoke & recover"
+          "name": "Control line",
+          "value": "5.1"
         }
       ]
     },
     {
-      "id": "T05Tool",
-      "label": "Authoritative grant store + versioned decisions + read-time release check.",
-      "x": 993,
-      "y": 782,
-      "width": 362,
-      "height": 116,
+      "id": "T05Tool1",
+      "label": "Authoritative grant store + release-time check",
+      "x": 940,
+      "y": 1032,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -865,42 +1557,215 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T05"
         },
         {
-          "name": "Stage",
-          "value": "Revoke & recover"
+          "name": "Control line",
+          "value": "5.1"
         }
       ]
     },
     {
-      "id": "T05Gap",
-      "label": "**OPEN GAP · RELIABILITY**\nAgree the revocation cutoff; demonstrate it during failover and restore.",
-      "x": 1366,
-      "y": 782,
-      "width": 438,
-      "height": 116,
+      "id": "T05Gap1",
+      "label": "**OPEN GAP · IAM**\nDefine when revocation takes effect for in-flight reads.",
+      "x": 1317,
+      "y": 1032,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#FFF0D9",
-      "borderColor": "#D3A253",
+      "backgroundColor": "#FFF0D5",
+      "borderColor": "#B96E1B",
       "borderWidth": 1.4,
-      "fontColor": "#6D461C",
-      "notes": "Measure the latest permitted data release against a committed revoke using synthetic records. Cover in-flight requests and loss of policy state. Record accepted residual timing explicitly. The exact target is a business decision, not assumed.",
+      "fontColor": "#713F10",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T05"
         },
         {
-          "name": "Stage",
-          "value": "Revoke & recover"
+          "name": "Control line",
+          "value": "5.1"
+        }
+      ]
+    },
+    {
+      "id": "T05Control2",
+      "label": "**5.2**  Deny access when current grant state cannot be confirmed.",
+      "x": 543,
+      "y": 1094,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "T05Tool2",
+      "label": "Fail-closed authorization during degraded service",
+      "x": 940,
+      "y": 1094,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "T05Gap2",
+      "label": "**TEST · RELIABILITY**\nVerify timeouts and unavailable replicas deny reads.",
+      "x": 1317,
+      "y": 1094,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.2"
+        }
+      ]
+    },
+    {
+      "id": "T05Control3",
+      "label": "**5.3**  Preserve revocation through failover and restore.",
+      "x": 543,
+      "y": 1156,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.3"
+        }
+      ]
+    },
+    {
+      "id": "T05Tool3",
+      "label": "Versioned grants + revocation replay before serving",
+      "x": 940,
+      "y": 1156,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.3"
+        }
+      ]
+    },
+    {
+      "id": "T05Gap3",
+      "label": "**OPEN GAP · RELIABILITY**\nProve restored state cannot revive a revoked grant.",
+      "x": 1317,
+      "y": 1156,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D5",
+      "borderColor": "#B96E1B",
+      "borderWidth": 1.4,
+      "fontColor": "#713F10",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T05"
+        },
+        {
+          "name": "Control line",
+          "value": "5.3"
         }
       ]
     },
@@ -908,12 +1773,12 @@
       "id": "T06Threat",
       "label": "**T06 · Review activity**\nThe issuer cannot explain a read",
       "x": 24,
-      "y": 911,
-      "width": 320,
-      "height": 116,
+      "y": 1228,
+      "width": 266,
+      "height": 181,
       "manualSize": {
-        "width": 320,
-        "height": 116
+        "width": 266,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -937,13 +1802,13 @@
     {
       "id": "T06Map1",
       "label": "**LOCAL ASSURANCE RISK**\nNo direct mapping needed",
-      "x": 355,
-      "y": 911,
-      "width": 246,
-      "height": 116,
+      "x": 302,
+      "y": 1228,
+      "width": 229,
+      "height": 181,
       "manualSize": {
-        "width": 246,
-        "height": 116
+        "width": 229,
+        "height": 181
       },
       "parentId": null,
       "shape": "rectangle",
@@ -964,15 +1829,15 @@
       ]
     },
     {
-      "id": "T06Control",
-      "label": "Record who requested access, which grant and policy applied, and what was allowed.",
-      "x": 612,
-      "y": 911,
-      "width": 370,
-      "height": 116,
+      "id": "T06Control1",
+      "label": "**6.1**  Record who requested the read and which policy allowed or denied it.",
+      "x": 543,
+      "y": 1228,
+      "width": 385,
+      "height": 57,
       "manualSize": {
-        "width": 370,
-        "height": 116
+        "width": 385,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -983,25 +1848,25 @@
       "fontColor": "#245341",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T06"
         },
         {
-          "name": "Stage",
-          "value": "Review activity"
+          "name": "Control line",
+          "value": "6.1"
         }
       ]
     },
     {
-      "id": "T06Tool",
-      "label": "Correlated issuer decision events + protected event store + customer activity history.",
-      "x": 993,
-      "y": 911,
-      "width": 362,
-      "height": 116,
+      "id": "T06Tool1",
+      "label": "Correlated issuer audit events + protected event store",
+      "x": 940,
+      "y": 1228,
+      "width": 365,
+      "height": 57,
       "manualSize": {
-        "width": 362,
-        "height": 116
+        "width": 365,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
@@ -1012,55 +1877,228 @@
       "fontColor": "#24465F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T06"
         },
         {
-          "name": "Stage",
-          "value": "Review activity"
+          "name": "Control line",
+          "value": "6.1"
         }
       ]
     },
     {
-      "id": "T06Gap",
-      "label": "**TEST REQUIRED · OPERATIONS**\nReconstruct one allowed and one denied read without logging raw transaction data.",
-      "x": 1366,
-      "y": 911,
-      "width": 438,
-      "height": 116,
+      "id": "T06Gap1",
+      "label": "**TEST · OPERATIONS**\nReconstruct one allowed and one denied read end to end.",
+      "x": 1317,
+      "y": 1228,
+      "width": 487,
+      "height": 57,
       "manualSize": {
-        "width": 438,
-        "height": 116
+        "width": 487,
+        "height": 57
       },
       "parentId": null,
       "shape": "rectangle",
       "textFormat": "markdown",
-      "backgroundColor": "#F1F4F7",
-      "borderColor": "#BECAD5",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
       "borderWidth": 1.4,
-      "fontColor": "#2D4860",
-      "notes": "Verify that customer-visible history and issuer events can be correlated without storing raw sensitive payloads. Retain the grant version and policy version. The diagram proposes a control; it does not claim audit completeness.",
+      "fontColor": "#29485F",
       "attributes": [
         {
-          "name": "Scenario",
+          "name": "Threat",
           "value": "T06"
         },
         {
-          "name": "Stage",
-          "value": "Review activity"
+          "name": "Control line",
+          "value": "6.1"
+        }
+      ]
+    },
+    {
+      "id": "T06Control2",
+      "label": "**6.2**  Keep raw transaction data out of audit records.",
+      "x": 543,
+      "y": 1290,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.2"
+        }
+      ]
+    },
+    {
+      "id": "T06Tool2",
+      "label": "Structured event allowlist + log redaction",
+      "x": 940,
+      "y": 1290,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.2"
+        }
+      ]
+    },
+    {
+      "id": "T06Gap2",
+      "label": "**TEST · PRIVACY**\nInspect audit records for sensitive fields.",
+      "x": 1317,
+      "y": 1290,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.2"
+        }
+      ]
+    },
+    {
+      "id": "T06Control3",
+      "label": "**6.3**  Make successful delegated activity visible to the customer.",
+      "x": 543,
+      "y": 1352,
+      "width": 385,
+      "height": 57,
+      "manualSize": {
+        "width": 385,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.3"
+        }
+      ]
+    },
+    {
+      "id": "T06Tool3",
+      "label": "Issuer activity history joined to the grant receipt",
+      "x": 940,
+      "y": 1352,
+      "width": 365,
+      "height": 57,
+      "manualSize": {
+        "width": 365,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.3"
+        }
+      ]
+    },
+    {
+      "id": "T06Gap3",
+      "label": "**TEST · PRODUCT**\nVerify the customer sees agent, account, action and time.",
+      "x": 1317,
+      "y": 1352,
+      "width": 487,
+      "height": 57,
+      "manualSize": {
+        "width": 487,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EEF3F7",
+      "borderColor": "#9BB1C4",
+      "borderWidth": 1.4,
+      "fontColor": "#29485F",
+      "attributes": [
+        {
+          "name": "Threat",
+          "value": "T06"
+        },
+        {
+          "name": "Control line",
+          "value": "6.3"
         }
       ]
     },
     {
       "id": "Readout",
-      "label": "**Before launch**\nClose provider retention and failover gaps. Require recorded tests for all proposed safeguards.",
+      "label": "**Before launch**\nResolve open gaps in outbound data controls, provider handling and revocation. Record passing evidence for each required control.",
       "x": 24,
-      "y": 1048,
-      "width": 1131,
-      "height": 80,
+      "y": 1424,
+      "width": 1000,
+      "height": 60,
       "manualSize": {
-        "width": 1131,
-        "height": 80
+        "width": 1000,
+        "height": 60
       },
       "parentId": null,
       "shape": "rectangle",
@@ -1072,14 +2110,14 @@
     },
     {
       "id": "Scope",
-      "label": "**Status key**\nOpen gap = unresolved. Test required = candidate, not proven.",
-      "x": 1170,
-      "y": 1048,
-      "width": 634,
-      "height": 80,
+      "label": "**Status key**\nOPEN GAP = not selected, specified or evidenced. TEST = proposed control, not yet verified.",
+      "x": 1036,
+      "y": 1424,
+      "width": 768,
+      "height": 60,
       "manualSize": {
-        "width": 634,
-        "height": 80
+        "width": 768,
+        "height": 60
       },
       "parentId": null,
       "shape": "rectangle",
@@ -1097,7 +2135,7 @@
     "layout": "adaptive",
     "grid": false,
     "guides": true,
-    "fontSize": 17,
+    "fontSize": 15,
     "view": {
       "x": 0,
       "y": 0,
