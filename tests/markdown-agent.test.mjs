@@ -163,12 +163,12 @@ test('worked Kanban board uses editable columns and makes blocked work visible',
  assert.ok(md.includes(pageBase+'diagrams/examples/kanban-museum-release.svg'));
  assert.match(await load('diagrams/examples/kanban-museum-release.svg'),/<svg\b/);
  assert.equal(graph.settings.fontSize,17);
- assert.deepEqual(graph.zones.map(x=>x.id),['Backlog','Ready','Build','Checks','Review','Publishing','Released']);
+ assert.deepEqual(graph.zones.map(x=>x.id),['Backlog','Ready','Build','EvidenceCheck','Checks','Review','Publishing','Released']);
  const byId=new Map(graph.nodes.map(node=>[node.id,node]));
  assert.equal(byId.get('Task09').parentId,'Build');
  assert.match(byId.get('Task09').label,/Blocked: licence not confirmed/);
  assert.match(byId.get('BuildOwner').label,/2 of 2 slots used/);
- for(const [stage,count] of [['Ready',2],['Build',2],['Checks',1],['Review',1],['Publishing',1],['Released',2]]){
+ for(const [stage,count] of [['Ready',2],['Build',2],['EvidenceCheck',1],['Checks',1],['Review',1],['Publishing',1],['Released',2]]){
   const cards=graph.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
   assert.equal(cards.length,count);
   assert.ok(cards.every(n=>n.notes&&n.attributes?.length));
@@ -185,7 +185,7 @@ test('Kanban board and workflow share stages but distinguish instance cards from
  assert.ok(md.includes(pageBase+prefix+'-process.mermaid-project.json'));
  assert.ok(md.includes(pageBase+prefix+'-process.svg'));
  assert.match(await load(prefix+'-process.svg'),/<svg\b/);
- for(const [stage,role] of [['Backlog','HUMAN'],['Ready','HUMAN'],['Build','AGENT'],['Checks','SYSTEM'],['Review','HUMAN'],['Publishing','SYSTEM'],['Released','SYSTEM']]){
+ for(const [stage,role] of [['Backlog','HUMAN'],['Ready','HUMAN'],['Build','AGENT'],['EvidenceCheck','AGENT'],['Checks','SYSTEM'],['Review','HUMAN'],['Publishing','SYSTEM'],['Released','SYSTEM']]){
   const footer=board.nodes.find(n=>n.id===stage+'Gate');
   assert.equal(footer.shape,'rectangle');
   assert.equal(footer.borderColor,board.zones.find(z=>z.id===stage).backgroundColor);
@@ -196,4 +196,8 @@ test('Kanban board and workflow share stages but distinguish instance cards from
  assert.match(design.nodes.find(n=>n.id==='BuildOwner').notes,/cannot clear image rights, approve copy or publish/);
  assert.match(design.nodes.find(n=>n.id==='ReleasedOwner').notes,/Do not mark Released/);
  assert.equal(design.nodes.filter(n=>n.id.startsWith('Task')).length,0);
+ assert.equal(design.nodes.filter(n=>n.attributes?.some(a=>a.name==='Actor'&&a.value==='AGENT')).length,2);
+ for(const [graph,ids] of [[board,['Title','Signal','Policy','Evidence']],[design,['DesignTitle','DesignPrinciple','DesignReturn','DesignFailure']]])
+  for(const id of ids)assert.equal(graph.nodes.find(x=>x.id===id).shape,'rectangle');
+
 });
