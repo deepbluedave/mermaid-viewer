@@ -103,7 +103,7 @@ Select a node and open **Properties → Attributes** to add unique name–value 
 
 ## Open several diagrams or a ZIP
 
-Use **Open** (or **File → Open…**) and select several local files at once, or choose a ZIP with Studio projects, Imagined Layout JSON or Mermaid source. Each supported diagram opens in its own tab and existing edits stay in place. ZIP entries open as local copies; save them separately if you change them. Folder paths are not extracted or written, and nested ZIPs, encrypted entries and unrelated files are skipped. A selection supports up to 16 diagrams, 4 MiB per diagram and 16 MiB total diagram data (Imagined Layouts retain their 512 KiB limit). ZIPs can be up to 16 MiB. Unreadable items are reported without blocking other valid diagrams.
+Use **Open** (or **File → Open…**) and select several local files at once, or choose a ZIP with Studio projects, Imagined Layout JSON or Mermaid source. Each supported diagram opens in its own tab and existing edits stay in place. ZIP entries open as local copies; save them separately if you change them. Folder paths are not extracted or written, and nested ZIPs, encrypted entries and unrelated files are skipped. A selection supports up to 16 diagrams, 4 MiB per diagram and 16 MiB total diagram data (Imagined Layouts retain their 512 KiB limit). ZIPs can be up to 16 MiB. Unreadable items are reported without blocking other valid diagrams. If an Imagined Layout has invalid connector attachments, open that file on its own. Studio lists the affected connectors and can open a copy with just those routes rebuilt. Valid routes and node positions stay in place.
 
 ## Open from GitHub
 

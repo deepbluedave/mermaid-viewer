@@ -157,3 +157,28 @@ test('nearby tangent routes get distinct tracks rather than a newly shared segme
   assert.equal(repairedEnds,2);
   assert.deepEqual(model.edges.map(e=>e.authoredPath[1].y),[68,66]);
 });
+
+test('opt-in routing recovery diagnoses every unusable outline and preserves valid and locally repaired paths',()=>{
+  const file=repairFixture();
+  file.diagram.nodes.push(simpleRoom('C',350,0),simpleRoom('D',510,200),simpleRoom('E',700,0),simpleRoom('F',860,200),simpleRoom('G',1020,0),simpleRoom('H',1180,200));
+  file.diagram.connections.push(
+    {id:'C_D',source:'C',target:'D',sourceSide:'south',targetSide:'north',points:[xy(390,60),xy(390,140),xy(550,140),xy(550,200)]},
+    {id:'E_F',source:'E',target:'F',sourceSide:'south',targetSide:'north',points:[xy(740,59),xy(900,59),xy(900,200)],label:'Keep',style:'dashed'},
+    {id:'G_H',source:'G',target:'H',sourceSide:'south',targetSide:'north',points:[xy(1060,60),xy(1060,50),xy(1220,50),xy(1220,200)]}
+  );
+  const unedited=structuredClone(file);
+  assert.throws(()=>importWithRepair(file),err=>{
+    assert.equal(err.name,'InvalidImaginedRoutes');
+    assert.deepEqual(err.routes,[{id:'E_F',source:'E',target:'F'},{id:'G_H',source:'G',target:'H'}]);
+    return true;
+  });
+  const {model,reroutedIds,repairedEnds}=openDrawingEnvelope(file,undefined,{repairRouteEnds:true,rerouteInvalidPaths:true});
+  assert.deepEqual(reroutedIds,['E_F','G_H']);assert.equal(repairedEnds,1);
+  assert.deepEqual(model.edges[1].authoredPath,file.diagram.connections[1].points);
+  assert.deepEqual(model.edges[0].authoredPath,[xy(40,60),xy(40,68),xy(200,68),xy(200,200)]);
+  assert.ok(model.edges.slice(2).every(e=>e.authoredPath===undefined));
+  assert.deepEqual([model.edges[2].source,model.edges[2].target,model.edges[2].label,model.edges[2].style,model.edges[2].targetSide],['E','F','Keep','dashed','north']);
+  assert.deepEqual(file,unedited);
+  file.diagram.connections[3].points[1].x++;
+  assert.throws(()=>openDrawingEnvelope(file,undefined,{rerouteInvalidPaths:true}),/nonzero horizontal or vertical/);
+});

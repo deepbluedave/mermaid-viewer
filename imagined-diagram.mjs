@@ -51,7 +51,15 @@ function check(schema,value,at){
     if(!Number.isFinite(value)||value<schema.minimum||value>schema.maximum)fail('number outside the allowed range.');
   }
 }
-export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
+export class InvalidImaginedRoutes extends Error {
+  constructor(edges){
+    const first=edges[0].id;
+    super(first+': path must leave and enter the named sides on the actual outlines. '+(edges.length>1?edges.length+' connector routes need attention. ':'')+'No diagram was imported.');
+    this.name='InvalidImaginedRoutes';
+    this.routes=edges.map(({id,source,target})=>({id,source,target}));
+  }
+}
+export function makeImaginedProject(title,diagram,{repairRouteEnds=false,rerouteInvalidPaths=false}={}){
   check(imaginedTitleSchema,title,'title');
   title=title.trim();
   if(!title||/[\u0000-\u001f\u007f]/.test(title))throw new Error('Give the new diagram a short, single-line title.');
@@ -68,12 +76,17 @@ export function makeImaginedProject(title,diagram,{repairRouteEnds=false}={}){
     if(o.x<p.x||o.y<p.y||o.x+o.width>p.x+p.width||o.y+o.height>p.y+p.height)throw new Error(o.id+' must fit fully inside its parent '+p.id+'.');
   }
   let repairedEnds=0;
+  const invalid=[];
   for(const e of model.edges)if(!usableAuthoredPath(e,objects)){
     const repair=repairRouteEnds&&repairImportedRoute(e,objects,model.nodes,model.edges.filter(other=>other!==e).map(other=>other.authoredPath));
-    if(!repair)throw new Error(e.id+': path must leave and enter the named sides on the actual outlines. No diagram was imported.');
-    e.authoredPath=repair.path;repairedEnds+=repair.ends;
+    if(repair){e.authoredPath=repair.path;repairedEnds+=repair.ends;}
+    else invalid.push(e);
   }
-  return {title,model,...(repairedEnds?{repairedEnds}:{})};
+  if(invalid.length&&!rerouteInvalidPaths)throw new InvalidImaginedRoutes(invalid);
+  // The ordinary Studio router supplies paths only for the rejected geometry.
+  // Keep the graph, authored sides, valid routes and safely repaired ends.
+  for(const e of invalid)delete e.authoredPath;
+  return {title,model,...(repairedEnds?{repairedEnds}:{}),...(invalid.length?{reroutedIds:invalid.map(e=>e.id)}:{})};
 }
 const point=(x,y)=>({x,y});
 const node=(id,label,x,y,w=160,h=64,extras={})=>({id,label,x,y,width:w,height:h,...extras});

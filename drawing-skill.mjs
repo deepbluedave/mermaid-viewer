@@ -1,6 +1,7 @@
+export {InvalidImaginedRoutes} from './imagined-diagram.mjs?v=import-route-choice-1';
 import {iconTurnProof} from './drawing-playbook.mjs?v=coordinate-medium-1';
 import {newSessionId} from './files.mjs?v=diagram-tabs-1';
-import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=standalone-font-1';
+import {imaginedGuide,makeImaginedProject} from './imagined-diagram.mjs?v=import-route-choice-1';
 import {validateModel} from './core.mjs?v=label-icons-1';
 
 export const DRAWING_FORMAT='studio-imagined';

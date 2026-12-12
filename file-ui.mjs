@@ -1,4 +1,4 @@
-import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=standalone-font-1';
+import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES,InvalidImaginedRoutes} from './drawing-skill.mjs?v=import-route-choice-1';
 import {projectContentKey,describeDocument} from './document-state.mjs?v=imagined-1';
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
@@ -173,9 +173,11 @@ export function createProjectFiles(api){
       action('Close',()=>expandNotice(false,true));
     }
   }
-  function ask(title,message,choices){
+  function ask(title,message,choices,details=[]){
     return new Promise(resolve=>{
-      const dialog=$('file-dialog');$('file-dialog-list').hidden=true;$('file-dialog-title').textContent=title;$('file-dialog-message').textContent=message;
+      const dialog=$('file-dialog'),list=$('file-dialog-list');list.replaceChildren();list.hidden=!details.length;
+      if(details.length){const rows=document.createElement('ul');for(const value of details){const item=document.createElement('li');item.textContent=value;rows.append(item);}list.append(rows);}
+      $('file-dialog-title').textContent=title;$('file-dialog-message').textContent=message;
       const host=$('file-dialog-actions');host.replaceChildren();
       const finish=value=>{dialog.close();dialog.oncancel=null;resolve(value);};
       for(const [value,label,disabled=false]of choices){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.addEventListener('click',()=>finish(value));host.append(b);}
@@ -266,7 +268,18 @@ export function createProjectFiles(api){
         const mustBePortable=/\.imagined\.json$/i.test(file.name),data=mustBePortable?parseDrawingJSON(raw):JSON.parse(raw);
         if(mustBePortable||data?.format===DRAWING_FORMAT){
           if(replace)throw new Error('Use Open to import an Imagined Layout without replacing this working file.');
-          portable=openDrawingEnvelope(mustBePortable?data:parseDrawingJSON(raw),token=>revisions.get(token),{repairRouteEnds:true});
+          const envelope=mustBePortable?data:parseDrawingJSON(raw),lookup=token=>revisions.get(token);
+          try{portable=openDrawingEnvelope(envelope,lookup,{repairRouteEnds:true});}
+          catch(err){
+            if(!(err instanceof InvalidImaginedRoutes)||beforeLoad||signal)throw err;
+            if(fromBatch)throw new Error(err.routes.length+' invalid connector route'+(err.routes.length===1?'':'s')+'; open this file on its own to review and reroute');
+            const n=err.routes.length,details=err.routes.map(({id,source,target})=>id+' · '+source+' → '+target);
+            const answer=await ask('Connector routes need attention',
+              n+' connector route'+(n===1?' is':'s are')+' invalid. Studio can route only these connectors automatically and open an editable copy. The original file and node positions stay unchanged.',
+              [['reroute','Reroute and open copy'],['cancel','Cancel']],details);
+            if(answer!=='reroute'){api.status('Open cancelled. The current diagram is unchanged.');return false;}
+            portable=openDrawingEnvelope(envelope,lookup,{repairRouteEnds:true,rerouteInvalidPaths:true});
+          }
           portableName=imaginedFilename(portable.title);
           raw=JSON.stringify(portable.model);handle=null;remote=forceNew=true;source={kind:'imagined',title:portable.title};
         }else validateModel(data);
@@ -283,7 +296,7 @@ export function createProjectFiles(api){
       if(active.origin.kind!=='imagined')recentFiles.remember({handle,name:file.name,content:raw});
       active.lastError=null;active.recoveryKey='';api.newIdentity();success=true;
       if(portable?.repairedEnds)onRepair?.(portable.repairedEnds);
-      api.status((portable?.unlinked?'Opened a new tab. The original was not available here, so names remain as returned.':active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.')+repairNotice(portable?.repairedEnds));return true;
+      api.status((portable?.unlinked?'Opened a new tab. The original was not available here, so names remain as returned.':active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.')+repairNotice(portable?.repairedEnds)+(portable?.reroutedIds?.length?` Automatically routed ${portable.reroutedIds.length} connector${portable.reroutedIds.length===1?'':'s'}.`:''));return true;
     }catch(err){if(beforeLoad||throwErrors)throw err;api.error(err);return false;}
     finally{
       if(candidate&&!success){tabs.splice(tabs.indexOf(candidate),1);candidate.session.stop();active=original;api.activate(original.app,{clearError:false});}
