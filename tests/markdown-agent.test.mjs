@@ -154,3 +154,25 @@ test('optional standalone font size survives import and revision without changin
  assert.equal(portable.diagram.fontSize,19);
  assert.equal(openDrawingEnvelope(portable,()=>mapping).model.settings.fontSize,19);
 });
+
+test('worked Kanban board uses editable columns and makes blocked work visible',async()=>{
+ const path='diagrams/examples/kanban-museum-release.mermaid-project.json';
+ const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const graph=validateModel(await parse(path));
+ assert.ok(md.includes(pageBase+path));
+ assert.ok(md.includes(pageBase+'diagrams/examples/kanban-museum-release.svg'));
+ assert.match(await load('diagrams/examples/kanban-museum-release.svg'),/<svg\b/);
+ assert.equal(graph.settings.fontSize,17);
+ assert.deepEqual(graph.zones.map(x=>x.id),['Backlog','Ready','Build','Review','Released']);
+ const byId=new Map(graph.nodes.map(node=>[node.id,node]));
+ assert.equal(byId.get('Task09').parentId,'Build');
+ assert.match(byId.get('Task09').label,/Blocked: licence not confirmed/);
+ assert.match(byId.get('BuildOwner').label,/2 of 2 slots used/);
+ for(const [stage,count] of [['Ready',2],['Build',2],['Review',1],['Released',2]]){
+  const cards=graph.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
+  assert.equal(cards.length,count);
+  assert.ok(cards.every(n=>n.notes&&n.attributes?.length));
+ }
+ assert.match(byId.get('Policy').label,/blocked work stays/);
+ assert.match(byId.get('Evidence').label,/verified live/);
+});

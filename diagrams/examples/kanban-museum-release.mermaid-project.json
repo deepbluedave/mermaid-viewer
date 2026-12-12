@@ -1,0 +1,666 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**Releasing a museum exhibition website**\nA Kanban snapshot of fictional work items",
+      "x": 28,
+      "y": 22,
+      "width": 1472,
+      "height": 94,
+      "manualSize": {
+        "width": 1472,
+        "height": 94
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#162E46",
+      "borderColor": "#162E46",
+      "fontColor": "#FFFFFF",
+      "borderWidth": 1.5,
+      "description": "A board about which work can move next, not who is busiest.",
+      "notes": "Read left to right. A card stays in its column until the exit rule is met. The example illustrates workflow design; no cards represent actual work."
+    },
+    {
+      "id": "Signal",
+      "label": "**In progress is full. Unblock the image rights before starting more work.**",
+      "x": 28,
+      "y": 131,
+      "width": 1472,
+      "height": 57,
+      "manualSize": {
+        "width": 1472,
+        "height": 57
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FDF0D5",
+      "borderColor": "#D4A049",
+      "fontColor": "#644012",
+      "borderWidth": 1.5,
+      "description": "Blocked work still counts against the work-in-progress limit."
+    },
+    {
+      "id": "BacklogOwner",
+      "label": "**Editorial queue**\nNo commitment yet",
+      "x": 42,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Backlog",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#475B70",
+      "fontColor": "#475B70",
+      "borderWidth": 1.5,
+      "description": "Clarify the request and agree who owns it before committing it to Ready.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "Backlog"
+        },
+        {
+          "name": "Role",
+          "value": "Editorial queue"
+        }
+      ],
+      "labelIcon": "lucide:file-text"
+    },
+    {
+      "id": "Task17",
+      "label": "**WEB-17 · Schools visit page**\nClarify booking and access",
+      "x": 42,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Backlog",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "Unprioritised: confirm that schools need this before writing copy.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Editorial team"
+        },
+        {
+          "name": "State",
+          "value": "Backlog"
+        }
+      ]
+    },
+    {
+      "id": "BacklogGate",
+      "label": "**Move when**\nBrief, owner and acceptance check are agreed.",
+      "x": 42,
+      "y": 589,
+      "width": 252,
+      "height": 94,
+      "manualSize": {
+        "width": 252,
+        "height": 94
+      },
+      "parentId": "Backlog",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF2F7",
+      "borderColor": "#475B70",
+      "fontColor": "#475B70",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "ReadyOwner",
+      "label": "**Editor**\n2 of 3 slots used",
+      "x": 340,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Ready",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#29547A",
+      "fontColor": "#29547A",
+      "borderWidth": 1.5,
+      "description": "Pull from Ready only when one of the two in-progress slots is free.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "Ready"
+        },
+        {
+          "name": "Role",
+          "value": "Editor"
+        }
+      ],
+      "labelIcon": "studio:human"
+    },
+    {
+      "id": "Task12",
+      "label": "**WEB-12 · Mobile captions**\nCheck with large text enabled",
+      "x": 340,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Ready",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "Acceptance: captions stay visible at large text size on a narrow screen. Pull only when an in-progress slot frees up.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Front-end editor"
+        },
+        {
+          "name": "State",
+          "value": "Ready"
+        }
+      ]
+    },
+    {
+      "id": "Task16",
+      "label": "**WEB-16 · Venue access map**\nUse the approved floor plan",
+      "x": 340,
+      "y": 466,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Ready",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "Acceptance: venue staff confirm step-free entrance and accessible route against the current floor plan.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Access lead"
+        },
+        {
+          "name": "State",
+          "value": "Ready"
+        }
+      ]
+    },
+    {
+      "id": "ReadyGate",
+      "label": "**Move when**\nAn in-progress slot opens.",
+      "x": 340,
+      "y": 589,
+      "width": 252,
+      "height": 94,
+      "manualSize": {
+        "width": 252,
+        "height": 94
+      },
+      "parentId": "Ready",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF3FC",
+      "borderColor": "#29547A",
+      "fontColor": "#29547A",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "BuildOwner",
+      "label": "**Maker**\n2 of 2 slots used",
+      "x": 638,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Build",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#17655F",
+      "fontColor": "#17655F",
+      "borderWidth": 1.5,
+      "description": "Capture source evidence with the draft. Agent output is a proposal, not an approval.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "In progress"
+        },
+        {
+          "name": "Role",
+          "value": "Maker"
+        }
+      ],
+      "labelIcon": "studio:agent"
+    },
+    {
+      "id": "Task09",
+      "label": "**WEB-09 · Hero image rights**\nBlocked: licence not confirmed",
+      "x": 638,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Build",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF1DC",
+      "borderColor": "#BD7A31",
+      "fontColor": "#65381E",
+      "borderWidth": 1.5,
+      "notes": "The source image licence has not been confirmed. The collections team can confirm use or offer an approved replacement. It stays in progress and counts toward the limit.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Collections lead"
+        },
+        {
+          "name": "State",
+          "value": "Blocked, in progress"
+        }
+      ]
+    },
+    {
+      "id": "Task11",
+      "label": "**WEB-11 · Object labels**\nAgent drafts from catalogue",
+      "x": 638,
+      "y": 466,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Build",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "The agent can propose concise wording using approved catalogue records. An editor checks claims and wording before review.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Content editor"
+        },
+        {
+          "name": "State",
+          "value": "In progress"
+        }
+      ]
+    },
+    {
+      "id": "BuildGate",
+      "label": "**Move when**\nThe draft and its sources are ready.",
+      "x": 638,
+      "y": 589,
+      "width": 252,
+      "height": 94,
+      "manualSize": {
+        "width": 252,
+        "height": 94
+      },
+      "parentId": "Build",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#E6F4F1",
+      "borderColor": "#17655F",
+      "fontColor": "#17655F",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "ReviewOwner",
+      "label": "**Release reviewer**\n1 of 2 slots used",
+      "x": 936,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Review",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#67447F",
+      "fontColor": "#67447F",
+      "borderWidth": 1.5,
+      "description": "The reviewer approves one exact revision; the publishing system verifies that revision is live.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "Review"
+        },
+        {
+          "name": "Role",
+          "value": "Release reviewer"
+        }
+      ],
+      "labelIcon": "studio:human"
+    },
+    {
+      "id": "Task08",
+      "label": "**WEB-08 · Visitor guide**\nReviewer checks final copy",
+      "x": 936,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Review",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "The reviewer signs off the exact revision. The draft returns to its owner if a fact or accessibility check fails.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Release reviewer"
+        },
+        {
+          "name": "State",
+          "value": "Review"
+        }
+      ]
+    },
+    {
+      "id": "ReviewGate",
+      "label": "**Move when**\nThe approved revision is verified live.",
+      "x": 936,
+      "y": 589,
+      "width": 252,
+      "height": 94,
+      "manualSize": {
+        "width": 252,
+        "height": 94
+      },
+      "parentId": "Review",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#F3EDF8",
+      "borderColor": "#67447F",
+      "fontColor": "#67447F",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "ReleasedOwner",
+      "label": "**Publishing system**\n2 items released",
+      "x": 1234,
+      "y": 259,
+      "width": 252,
+      "height": 68,
+      "manualSize": {
+        "width": 252,
+        "height": 68
+      },
+      "parentId": "Released",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#2F6650",
+      "fontColor": "#2F6650",
+      "borderWidth": 1.5,
+      "description": "Live page checked; record the receipt.",
+      "attributes": [
+        {
+          "name": "Stage",
+          "value": "Released"
+        },
+        {
+          "name": "Role",
+          "value": "Publishing system"
+        }
+      ],
+      "labelIcon": "studio:server"
+    },
+    {
+      "id": "Task04",
+      "label": "**WEB-04 · Opening hours**\nLive page checked",
+      "x": 1234,
+      "y": 344,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Released",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "The publishing job checks that the approved page is live, then records the revision and timestamp.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Publishing job"
+        },
+        {
+          "name": "State",
+          "value": "Released"
+        }
+      ]
+    },
+    {
+      "id": "Task06",
+      "label": "**WEB-06 · Ticket link**\nBooking route verified",
+      "x": 1234,
+      "y": 466,
+      "width": 252,
+      "height": 104,
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "parentId": "Released",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5,
+      "notes": "The publishing job records the external-link check. A successful check is evidence for this release, not a guarantee about future availability.",
+      "attributes": [
+        {
+          "name": "Owner",
+          "value": "Publishing job"
+        },
+        {
+          "name": "State",
+          "value": "Released"
+        }
+      ]
+    },
+    {
+      "id": "ReleasedGate",
+      "label": "**Done means**\nLive page checked; receipt saved.",
+      "x": 1234,
+      "y": 589,
+      "width": 252,
+      "height": 94,
+      "manualSize": {
+        "width": 252,
+        "height": 94
+      },
+      "parentId": "Released",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#EAF5EE",
+      "borderColor": "#2F6650",
+      "fontColor": "#2F6650",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Policy",
+      "label": "**Pull work only when there is room**\nReady → In progress only when a slot opens; blocked work stays in its column.",
+      "x": 28,
+      "y": 729,
+      "width": 724,
+      "height": 90,
+      "manualSize": {
+        "width": 724,
+        "height": 90
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F0F6",
+      "borderColor": "#BCCDDD",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5
+    },
+    {
+      "id": "Evidence",
+      "label": "**“Released” means verified live**\nApproval alone is not release. Keep the approved version and the publish receipt.",
+      "x": 775,
+      "y": 729,
+      "width": 725,
+      "height": 90,
+      "manualSize": {
+        "width": 725,
+        "height": 90
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "backgroundColor": "#E7F3ED",
+      "borderColor": "#AACABA",
+      "fontColor": "#1E344B",
+      "borderWidth": 1.5
+    }
+  ],
+  "zones": [
+    {
+      "id": "Backlog",
+      "label": "01  Backlog",
+      "x": 28,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#EDF2F7",
+      "borderColor": "#475B70",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Ready",
+      "label": "02  Ready",
+      "x": 326,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#EAF3FC",
+      "borderColor": "#29547A",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Build",
+      "label": "03  In progress",
+      "x": 624,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#E6F4F1",
+      "borderColor": "#17655F",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Review",
+      "label": "04  Review",
+      "x": 922,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#F3EDF8",
+      "borderColor": "#67447F",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    },
+    {
+      "id": "Released",
+      "label": "05  Released",
+      "x": 1220,
+      "y": 212,
+      "width": 280,
+      "height": 491,
+      "parentId": null,
+      "backgroundColor": "#EAF5EE",
+      "borderColor": "#2F6650",
+      "fontColor": "#162E46",
+      "borderWidth": 1.6,
+      "borderStyle": "solid",
+      "collapsible": false
+    }
+  ],
+  "edges": [],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "theme": "paper",
+    "authoredLayout": true
+  }
+}
