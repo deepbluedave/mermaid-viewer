@@ -1,6 +1,6 @@
 # Draw a Diagram Studio file without a browser
 
-Given a brief, return one complete `.imagined.json` file (or one JSON block if you cannot attach a file). The diagram is editable geometry, not an image. You can design it entirely in coordinates. No browser, WebMCP, account, or code execution is needed.
+For a diagram brief, the default is to return one complete `.imagined.json` file (or one JSON block if you cannot attach a file). The diagram is editable geometry, not an image. You can design it entirely in coordinates. No browser, WebMCP, account, or code execution is needed.
 
 ## Decide what the reader should understand
 
@@ -64,6 +64,12 @@ Read enters Gateway at (398,132). Lookup leaves its south midpoint (478,164), tu
 
 Check valid JSON, real attachments and the parts where the layout could be misread. The importer verifies the file and attachments, not visual clearance, comprehension or source accuracy. If you already have the repo and Node, optionally run `node tools/check-imagined-layout.mjs your-diagram.imagined.json`; do not claim a check you did not run.
 
-Give the reader the JSON, not a screenshot or program. They can open it with **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). You do not need to launch Studio or publish anything.
+By default, give the reader the JSON, not a screenshot or program. They can open it with **File → Open…** in [Diagram Studio](https://deepbluedave.github.io/mermaid-viewer/viewer.html). You do not need to launch Studio or publish anything.
+
+## Optional SVG preview
+
+If the user asks for SVG, project the finished or supplied JSON directly into a self-contained SVG file or complete `<svg>` markup. Preserve every box, port and route point; set the viewBox to fit all objects and routes, not just the zones. No Studio session, image generator or automatic layout is needed.
+
+For a graph-paper preview, a faint grid and greyscale are enough. Keep meaningful distinctions such as dashed routes. If asked for both greyscale and themed views, change the paint without moving boxes or routes, or rewrapping text. Check that no objects or connections were omitted. Keep the JSON as the editable source.
 
 [More worked layouts, editable examples and icon references](https://deepbluedave.github.io/mermaid-viewer/agent-examples.md) · [Exact standalone schema](https://deepbluedave.github.io/mermaid-viewer/standalone-layout.schema.json)
