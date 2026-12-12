@@ -77,7 +77,8 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
     await button('Present').click();assert.equal(await q('#present-dialog').isVisible(),true);
     await q('#present-exit').click();assert.equal(await button('Back to Edit').isVisible(),true);
     await button('Export ▾').click();
-    const [download]=await Promise.all([page.waitForEvent('download'),q('[data-command="export-pptx-editable"]').click()]);
+ await q('[data-command="preview-pptx"]').click();
+    const [download]=await Promise.all([page.waitForEvent('download'),q('#pptx-save').click()]);
     assert.equal(fs.readFileSync(await download.path()).subarray(0,2).toString(),'PK');
 
     await button('Back to Edit').click();assert.equal(await view(),savedView);

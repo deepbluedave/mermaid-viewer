@@ -23,7 +23,7 @@ export function scopedExportIds(model, scope, selected, trace) {
   return ids;
 }
 
-export function createPptxPreview({dialog,read,renderDiagram,generate,download,report}) {
+export function createPptxPreview({dialog,read,renderDiagram,generate,download,report,openDeck}) {
   const choose=dialog.querySelector('#pptx-scope'), slide=dialog.querySelector('#pptx-slide'),
     img=slide.querySelector('img'), metric=dialog.querySelector('#pptx-legibility'), downloadButton=dialog.querySelector('#pptx-save'),
     stats=dialog.querySelector('#pptx-stats'),format=dialog.querySelector('#pptx-format'),
@@ -63,7 +63,12 @@ export function createPptxPreview({dialog,read,renderDiagram,generate,download,r
   choose.addEventListener('change',update);
   format.addEventListener('change',updateControls);
   dialog.querySelector('#pptx-close').addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{if(dialog.open)return;++version;clearUrl();snapshot=null;current=null;initialFocus?.focus?.();});
+  dialog.querySelector('#pptx-open-deck').addEventListener('click',()=>{
+    const from=initialFocus,preferences={scope:choose.value,format:format.value,notes:includeNotes.checked};
+    ++version;dialog.close();
+    openDeck(from,preferences);
+  });
+  dialog.addEventListener('close',()=>{if(dialog.open)return;++version;clearUrl();snapshot=null;current=null;if(!dialog.ownerDocument.querySelector('dialog[open]'))initialFocus?.focus?.();});
   downloadButton.addEventListener('click',async()=>{
     if(!current||!snapshot)return;
     const job=current,doc=snapshot,generation=version,kind=format.value,speakerNotes=includeNotes.checked&&job.notes.length?job.notes:null;
@@ -76,12 +81,13 @@ export function createPptxPreview({dialog,read,renderDiagram,generate,download,r
       report(speakerNotes?'PowerPoint exported with speaker notes.':kind==='editable'?'PowerPoint exported as editable shapes.':'PowerPoint exported as one widescreen slide.');dialog.close();
     }catch(e){if(version===generation){message(e.message||'Could not export the slide.','warning');downloadButton.disabled=false;}}
   });
-  return {open(invoker){
+  return {open(invoker,preferences={}){
     if(dialog.open)return;
     snapshot=read();initialFocus=invoker?.isConnected?invoker:null;
     choose.querySelector('[value="selection"]').disabled=!snapshot.selected.size;
     choose.querySelector('[value="trace"]').disabled=!snapshot.trace?.found;
-    choose.value='all';format.value='editable';includeNotes.checked=false;
+    choose.value=[...choose.options].some(o=>o.value===preferences.scope&&!o.disabled)?preferences.scope:'all';
+    format.value=preferences.format==='picture'?'picture':'editable';includeNotes.checked=Boolean(preferences.notes);
     dialog.showModal();choose.focus();update();
   },isOpen:()=>dialog.open};
 }

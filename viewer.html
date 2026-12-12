@@ -132,7 +132,8 @@
   </main>
   <footer><span id="status" role="status">Loading…</span><span id="file-info"><span id="file-origin" hidden></span><span id="file-name">Untitled</span> · <span id="file-state" role="status">Loading…</span><button id="file-notice-toggle" type="button" aria-controls="file-notice" aria-expanded="false" hidden>Save details</button></span><span id="webmcp-status" hidden title="WebMCP tools are available to compatible browser agents">Agent tools ready</span><span id="counts"></span></footer>
   <dialog id="pptx-preview" class="pptx-preview" aria-labelledby="pptx-preview-title">
-    <header><h2 id="pptx-preview-title">PowerPoint slide preview</h2><button id="pptx-close" type="button">Close</button></header>
+    <header><h2 id="pptx-preview-title">PowerPoint export · Slide preview</h2><button id="pptx-close" type="button">Close</button></header>
+    <div class="pptx-controls"><button id="pptx-open-deck" type="button">Build a deck from tabs…</button><small>One slide per selected diagram.</small></div>
     <div class="pptx-controls"><label for="pptx-scope">Include</label><select id="pptx-scope">
       <option value="all">Entire diagram</option>
       <option value="selection">Selection</option>
@@ -144,7 +145,8 @@
     <footer><small>Preview shows the fit and artwork. Text sizes are measured from the editable export; Office rendering can differ.</small><button id="pptx-save" type="button" disabled>Download editable PowerPoint</button></footer>
   </dialog>
   <dialog id="pptx-deck" class="pptx-preview pptx-deck" aria-labelledby="pptx-deck-title">
-    <header><h2 id="pptx-deck-title">PowerPoint deck from tabs</h2><button id="deck-close" type="button">Close</button></header>
+    <header><h2 id="pptx-deck-title">PowerPoint export · Deck from tabs</h2><button id="deck-close" type="button">Close</button></header>
+    <div class="pptx-controls"><button id="deck-back" type="button" hidden>Back to slide preview</button></div>
     <p>Pick and order open diagrams. Each selected tab becomes one widescreen slide.</p>
     <div class="pptx-controls"><label for="deck-name">Deck name</label><input id="deck-name" type="text" maxlength="120">
       <label for="deck-format">Format</label><select id="deck-format"><option value="editable">Editable shapes</option><option value="picture">Exact picture</option></select></div>
@@ -231,6 +233,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=html-badges-1"></script>
+  <script type="module" src="./app.mjs?v=grouped-export-1"></script>
 </body>
 </html>

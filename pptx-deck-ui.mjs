@@ -2,10 +2,10 @@ import {MAX_DECK_SLIDES} from './pptx-export.mjs?v=tab-deck-1';
 
 export function createPptxDeck({dialog,read,generate,download,report}){
   const list=dialog.querySelector('#deck-tabs'),all=dialog.querySelector('#deck-all');
-  const save=dialog.querySelector('#deck-save'),close=dialog.querySelector('#deck-close');
+  const save=dialog.querySelector('#deck-save'),close=dialog.querySelector('#deck-close'),back=dialog.querySelector('#deck-back');
   const status=dialog.querySelector('#deck-status'),format=dialog.querySelector('#deck-format');
   const notes=dialog.querySelector('#deck-notes'),name=dialog.querySelector('#deck-name');
-  let tabs=[],selected=new Set(),working=false,invoker=null,run=0;
+  let tabs=[],selected=new Set(),working=false,invoker=null,returnToPreview=null,run=0;
   const picked=()=>tabs.filter(t=>selected.has(t.id));
   function el(tag,text){const e=document.createElement(tag);if(text)e.textContent=text;return e;}
   function shift(tab,dir){
@@ -55,7 +55,13 @@ export function createPptxDeck({dialog,read,generate,download,report}){
     selected=top.every(t=>selected.has(t.id))?new Set():new Set(top.map(t=>t.id));render();
   });
   close.addEventListener('click',()=>dialog.close());
-  dialog.addEventListener('close',()=>{if(dialog.open)return;++run;working=false;tabs=[];selected.clear();invoker?.isConnected&&invoker.focus();});
+  back.addEventListener('click',()=>{
+    if(!returnToPreview)return;
+    const reopen=returnToPreview,settings={format:format.value,notes:notes.checked};
+    ++run;dialog.close();
+    reopen(settings);
+  });
+  dialog.addEventListener('close',()=>{if(dialog.open)return;++run;working=false;tabs=[];selected.clear();returnToPreview=null;if(invoker?.isConnected&&!dialog.ownerDocument.querySelector('dialog[open]'))invoker.focus();});
   function safeName(){
     const base=name.value.replace(/\.pptx$/i,'').replace(/[<>:"/\\|?*\x00-\x1f]/g,'-').trim();
     return (base||'Diagram review').slice(0,120)+'.pptx';
@@ -74,10 +80,11 @@ export function createPptxDeck({dialog,read,generate,download,report}){
     }catch(e){if(token===run&&dialog.open){working=false;format.disabled=notes.disabled=name.disabled=false;render();status.textContent=e.message||'Could not create the PowerPoint deck.';}}
   });
   return {
-    open(from){
+    open(from,preferences={},onBack=null){
       if(dialog.open)return;
       invoker=from;tabs=read();selected=new Set(tabs.filter(t=>t.active&&!t.empty).map(t=>t.id));working=false;
-      name.disabled=format.disabled=notes.disabled=false;name.value='Diagram review';format.value='editable';notes.checked=false;
+      returnToPreview=onBack;back.hidden=!onBack;
+      name.disabled=format.disabled=notes.disabled=false;name.value='Diagram review';format.value=preferences.format==='picture'?'picture':'editable';notes.checked=Boolean(preferences.notes);
       render();dialog.showModal();name.focus();
     },
     isOpen:()=>dialog.open

@@ -38,8 +38,9 @@ assert.match(await q('#trace-summary').textContent(),/1 connection/);
 await click('#trace-close');await click('#btn-quick-find');assert.equal(await q('#find-dialog').isVisible(),true);await p.keyboard.press('Escape');
 await click('#btn-quick-present');assert.equal(await q('#present-dialog').isVisible(),true);await click('#present-exit');
 await click('#btn-quick-theme');assert.equal(await q('.theme-card').count()>1,true);await p.keyboard.press('Escape');
-await click('#btn-quick-export');assert.equal(await q('#editing-overlay [data-command="export-pptx"]').isVisible(),true);
-const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}),click('#editing-overlay [data-command="export-pptx-editable"]')]);
+await click('#btn-quick-export');assert.equal(await q('#editing-overlay [data-command="preview-pptx"]').isVisible(),true);
+ await click('[data-command="preview-pptx"]');
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:15000}),click('#pptx-save')]);
 const path=await dl.path();assert.match(dl.suggestedFilename(),/editable.*\.pptx|\.pptx$/i);assert.equal(readFileSync(path).subarray(0,2).toString(),'PK');
 assert.deepEqual(errors,[]);console.log('Native AWS workflow passed');
 for(const w of [1920,1801,1700,1601,1551,1440,1361,1280,1150,1101,1081,1024,1001,951,921,851,390]){

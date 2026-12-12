@@ -2,8 +2,8 @@ import {nodeContext,mountNodeContext,installNodeContextStyle} from './node-conte
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
-import {createPptxPreview} from './pptx-preview.mjs?v=tab-deck-1';
-import {createPptxDeck} from './pptx-deck-ui.mjs?v=tab-deck-1';
+import {createPptxPreview} from './pptx-preview.mjs?v=grouped-export-1';
+import {createPptxDeck} from './pptx-deck-ui.mjs?v=grouped-export-1';
 import {createCompareDialog} from './compare-ui.mjs?v=label-icons-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
 import {createPresentationView} from './presentation-view.mjs?v=node-context-1';
@@ -25,7 +25,7 @@ import { createScene, svgElement, exportSvg } from './scene.mjs?v=node-context-1
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
 import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=parallel-label-clearance-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
-import {createEditingControls} from './controls.mjs?v=markdown-first-1';
+import {createEditingControls} from './controls.mjs?v=grouped-export-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
 import {createProjectFiles} from './file-ui.mjs?v=standalone-font-1';
 import {createDrawingSkillUI} from './drawing-skill-ui.mjs?v=standalone-font-1';
@@ -368,7 +368,7 @@ function executeControl(command,target,value){
     case 'paste':case 'paste-here':pasteSelection(target.point);break;
     case 'undo':undo();break;
     case 'redo':undo(true);break;
-    case 'preview-pptx': openPptxPreview(); break;
+    case 'preview-pptx': openPptxPreview(target.invoker); break;
     case 'pptx-deck': openPptxDeck(target.invoker); break;
     case 'export-svg':case 'export-png':case 'export-jpeg':case 'export-pdf':case 'export-html':case 'export-html-review':case 'export-drawio':case 'export-pptx':case 'export-pptx-editable':case 'export-mermaid':case 'export-mermaid-portable':$('export-format').value=command.slice(7);exportDiagram();break;
     case 'source':case 'hierarchy':showPanel(command);break;
@@ -903,10 +903,11 @@ const pptxPreview=createPptxPreview({
   },
   generate:(svg,{format,title,speakerNotes})=>makePowerPoint(svg,{format,title,speakerNotes}),
   download,report:status,
+  openDeck:(invoker,preferences)=>openPptxDeck(invoker,preferences,settings=>openPptxPreview(invoker,{...preferences,...settings})),
 });
-function openPptxPreview(){
+function openPptxPreview(invoker,preferences){
   if(busy||gesture||presentDialog.open||examplesDialog.open||files.dialogOpen()||iconPicker.isOpen()||!editingControls.beforeAction())return;
-  flushPropertyEdit();pptxPreview.open($('btn-quick-export'));
+  flushPropertyEdit();pptxPreview.open(invoker?.isConnected?invoker:$('btn-quick-export'),preferences);
 }
 async function exportDiagram(){if(busy||gesture||(editingControls&&!editingControls.beforeAction()))return;flushPropertyEdit();try{
   const type=$('export-format').value;
@@ -1023,9 +1024,9 @@ const pptxDeck=createPptxDeck({
     return active()?packDeck(slides):null;
   }
 });
-function openPptxDeck(invoker){
+function openPptxDeck(invoker,preferences,back){
   if(files.dialogOpen()||examplesDialog.open||pptxPreview.isOpen()||compareDialog.isOpen()||!prepareFileAction())return;
-  try{pptxDeck.open(invoker||$('btn-quick-export'));}catch(e){error(e);}
+  try{pptxDeck.open(invoker||$('btn-quick-export'),preferences,back);}catch(e){error(e);}
 }
 editor.addEventListener('input',()=>{sourceDirty=true;syncSource();status('Source draft edited. Apply it when ready.');files.changed();});
 $('btn-apply').addEventListener('click',applySource);$('btn-discard').addEventListener('click',()=>{syncSource(true);files.changed();status('Source draft discarded.');});
