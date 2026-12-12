@@ -1,3 +1,4 @@
+import {createGraphRulers,validGraphUnits} from './graph-units.mjs?v=1';
 import {nodeContext,mountNodeContext,installNodeContextStyle} from './node-context.mjs?v=node-context-1';
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
@@ -16,7 +17,7 @@ import {shapeNames,chooseShape} from './node-shapes.mjs?v=editor-five-1';
 import {ensureIconPacks,modelIconReferences as shapeIconReferences,needsIconPack,iconLabel} from './icons.mjs?v=editor-five-1';
 import {createIconPicker,iconPreview} from './icon-picker.mjs?v=desktop-workflow-1';
 import {presentationModel} from './presentation.mjs?v=authored-fold-1';
-import {supportsLabelIcon, isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=label-icons-1';
+import {supportsLabelIcon, isCollapsible, setContainerCollapsible, emptyModel, copy, items, object, identityText, shapes, textWidth, resizeNode, moveSelection, movableIds, expandZones, reparent, deleteSelection, nextId, arrange, toMermaid, validateModel, History, depth,ensureNodeSpacing,ensureLabelFit,dropSelection,dropParents,diagramFontSize,objectColors,containerTitleBox,containers,isContainer,containingParent,setNodeContainer,descendants,zonePadding,MAX_ZONE_PADDING,fitZonesToContents } from './core.mjs?v=graph-units-1';
 import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editing.mjs?v=manual-placement-1';
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
@@ -146,6 +147,27 @@ const routeAudit=createRouteAuditPanel({host:$('route-audit-panel'),world,read:(
  }
 });
 
+const graphUnitsDialog=$('graph-units-dialog'),graphUnitName=$('graph-unit-name'),graphUnitAmount=$('graph-unit-amount'),graphUnitsButton=$('btn-graph-units');
+const renderGraphRulers=createGraphRulers({viewport,host:$('graph-unit-rulers'),summary:$('graph-units-summary')});
+const syncUnitInput=()=>{graphUnitAmount.disabled=!graphUnitName.value;};
+graphUnitsButton.addEventListener('click',()=>{
+  const setting=model.settings.graphUnits;
+  graphUnitName.value=setting?.unit||'';
+  graphUnitAmount.value=setting?.unitsPer??100;
+  syncUnitInput();
+  graphUnitsDialog.showModal();
+});
+graphUnitName.addEventListener('change',syncUnitInput);
+$('graph-units-cancel').addEventListener('click',()=>graphUnitsDialog.close());
+$('graph-units-form').addEventListener('submit',event=>{
+  event.preventDefault();
+  const unit=graphUnitName.value,unitsPer=Number(graphUnitAmount.value);
+  graphUnitsDialog.close();
+  changeAppearance(unit?'Graph Paper scale set.':'Graph Paper units off.',()=>{
+    if(unit)model.settings.graphUnits={unit,unitsPer};
+    else delete model.settings.graphUnits;
+  });
+});
 const graphInspector=viewport.querySelector('[data-graph-inspector]');
 let inspected=null;
 function clearGraphInspector(){
@@ -178,7 +200,10 @@ function loading(value,message='Updating diagram…') {busy=value;$('loading').h
 function syncSource(force=false) {if(force||!sourceDirty){editor.value=toMermaid(model);sourceDirty=false;} $('source-state').textContent=sourceDirty?'Unapplied draft':'In sync';$('btn-discard').disabled=!sourceDirty;}
 function updateView() {
   const v=model.settings.view;world.setAttribute('transform',`translate(${v.x},${v.y}) scale(${v.scale})`);$('zoom-text').textContent=`${Math.round(v.scale*100)}%`;
-  const unit=20*v.scale,major=Math.max(1,2**Math.ceil(Math.log2(10/unit))),spacing=unit*major;
+  const unit=20*v.scale,major=Math.max(1,2**Math.ceil(Math.log2(10/unit)));
+  const graphUnits=graphPaper&&validGraphUnits(model.settings.graphUnits)?model.settings.graphUnits:null;
+  viewport.toggleAttribute('data-graph-units',Boolean(graphUnits));
+  const spacing=renderGraphRulers(graphUnits,v,selectedObject())??unit*major;
   viewport.style.backgroundSize=`${spacing}px ${spacing}px`;
   viewport.style.backgroundPosition=graphPaper?`${v.x}px ${v.y}px`:`${v.x-spacing/2}px ${v.y-spacing/2}px`;
   for(const handle of world.querySelectorAll('[data-resize]')){const n=object(model,handle.dataset.resize),side=handle.dataset.handle,size=8/v.scale;if(!n)continue;const x=side.includes('e')?1:side.includes('w')?0:.5,y=side.includes('s')?1:side.includes('n')?0:.5;handle.setAttribute('x',n.x+n.width*x-size/2);handle.setAttribute('y',n.y+n.height*y-size/2);handle.setAttribute('width',size);handle.setAttribute('height',size);}
@@ -234,6 +259,7 @@ function updateControls() {
   if(reviewWorkspace)$('canvas-help').textContent='Review workspace · Editing paused · Drag to pan or scroll to zoom';
   else if(tool==='select'&&!panelMedia.matches&&painterSource()&&!painter&&!gesture)$('canvas-help').textContent='Drag the + to connect or add the next node · Enter opens the chooser when the handle has focus';
   else if(painter)$('canvas-help').textContent=painter.continuous?'Format Painter · Choose nodes · Escape stops':'Format Painter · Choose a node · Escape cancels';
+  graphUnitsButton.parentElement.hidden=!graphPaper;graphUnitsButton.disabled=busy||!!gesture||!!reviewWorkspace;
   if(graphPaper)$('canvas-help').textContent='Graph Paper · Hatched headers · Dotted label boxes are Studio-placed · Hover over a shared line';
   editingControls?.render();files?.render();
 }
@@ -1141,7 +1167,7 @@ $('btn-fit').addEventListener('click',fit);$('btn-zoom-in').addEventListener('cl
 $('dismiss-error').addEventListener('click',()=>$('error-banner').hidden=true);
 document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>setTool(b.dataset.tool)));
 document.addEventListener('keydown',event=>{
-  if(event.target.closest?.('[data-node-link],[data-node-context],.context-card')||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||pptxDeck.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
+  if(event.target.closest?.('[data-node-link],[data-node-context],.context-card')||graphUnitsDialog.open||drawingSkill.isOpen()||compareDialog.isOpen()||pptxPreview.isOpen()||pptxDeck.isOpen()||presentDialog.open||examplesDialog.open||findDialog.isOpen()||files.dialogOpen()||iconPicker.isOpen()||event.target.closest?.('.trace-panel,.route-audit-panel'))return;
   if(tracePanel.picking()&&event.target.closest?.('#viewport')){
     if(event.key==='Escape'&&!gesture){event.preventDefault();tracePanel.cancelPicking();return;}
     if(event.key==='Enter'&&tracePanel.pickObject(event.target.closest('#world [data-object-id]')?.dataset.objectId)){event.preventDefault();return;}

@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://api.github.com; font-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
   <link rel="stylesheet" href="trace.css?v=architecture-review-1">
   <link rel="stylesheet" href="route-audit.css?v=architecture-1">
-  <link rel="stylesheet" href="graph-paper.css?v=1">
+  <link rel="stylesheet" href="graph-paper.css?v=graph-units-1">
   <title>Mermaid Diagram Studio</title>
   <link rel="stylesheet" href="drawing-skill.css?v=markdown-first-1">
   <link rel="stylesheet" href="compare.css?v=compare-open-tabs-1">
@@ -100,6 +100,7 @@
     <div id="left-panel-dock" class="panel-dock" hidden><button disabled id="btn-toggle-left" class="panel-arrow" type="button" aria-controls="source-panel" aria-expanded="false" aria-label="Show Hierarchy" title="Show Hierarchy"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button></div>
     <section id="viewport" aria-label="Diagram canvas" tabindex="0">
       <svg id="canvas" xmlns="http://www.w3.org/2000/svg" role="graphics-document" aria-label="Editable diagram"><g id="world"></g></svg>
+      <div id="graph-unit-rulers" class="graph-units-rulers" aria-hidden="true" hidden><div class="graph-units-x"></div><div class="graph-units-y"></div></div>
       <div data-graph-inspector role="status" hidden></div>
       <div id="canvas-help">Drag nodes or zones · Shift-drag to select · Scroll to zoom</div>
       <div id="file-notice" class="file-notice" role="status" aria-live="polite" hidden></div>
@@ -121,7 +122,7 @@
         <ul class="route-audit-list" aria-label="Possible route issues"></ul>
       </section>
       <div id="loading" role="status">Starting local engines…</div>
-      <div class="zoom-toolbar"><button disabled id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span id="zoom-text">100%</span><button disabled id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button disabled id="btn-fit">Fit diagram</button><label class="grid-control"><input disabled id="snap-grid" type="checkbox"> Snap grid</label><label class="grid-control"><input disabled id="alignment-guides" type="checkbox" checked> Guides</label></div>
+      <div class="zoom-toolbar"><button disabled id="btn-zoom-out" aria-label="Zoom out" title="Zoom out">−</button><span id="zoom-text">100%</span><button disabled id="btn-zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button disabled id="btn-fit">Fit diagram</button><span class="graph-units-toolbar" hidden><button disabled id="btn-graph-units" type="button" title="Set a real-world scale for this diagram">Units…</button><output id="graph-units-summary" aria-live="off" hidden></output></span><label class="grid-control"><input disabled id="snap-grid" type="checkbox"> Snap grid</label><label class="grid-control"><input disabled id="alignment-guides" type="checkbox" checked> Guides</label></div>
     </section>
     <aside id="properties-panel" class="properties-panel" aria-label="Object properties">
       <div class="inspector-heading"><div class="panel-heading"><button disabled id="btn-close-properties" class="panel-arrow" type="button" aria-controls="properties-panel" aria-expanded="true" aria-label="Hide Properties" title="Hide Properties"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m8 5 5 5-5 5"/></svg></button><h2>Properties</h2><span id="selection-count">No selection</span></div>
@@ -145,6 +146,15 @@
     <div id="pptx-slide" class="pptx-slide"><img alt="Diagram placement on the widescreen slide" hidden></div>
     <p id="pptx-stats"></p><p id="pptx-legibility" role="status"></p>
     <footer><small>Preview shows the fit and artwork. Text sizes are measured from the editable export; Office rendering can differ.</small><button id="pptx-save" type="button" disabled>Download editable PowerPoint</button></footer>
+  </dialog>
+  <dialog id="graph-units-dialog" aria-labelledby="graph-units-title">
+    <form id="graph-units-form">
+      <h2 id="graph-units-title">Graph Paper scale</h2>
+      <label>Real-world unit <select id="graph-unit-name"><option value="">None</option><option value="mm">Millimetres (mm)</option><option value="cm">Centimetres (cm)</option><option value="m">Metres (m)</option><option value="in">Inches (in)</option><option value="ft">Feet (ft)</option></select></label>
+      <label>Canvas units per real-world unit <input id="graph-unit-amount" type="number" min="0.000001" max="1000000" step="any" required></label>
+      <small>For a 400-unit wall representing 4 m, select metres and enter 100. This changes the rulers and grid, not the drawing or snap increments.</small>
+      <footer><button type="button" id="graph-units-cancel">Cancel</button><button type="submit">Apply scale</button></footer>
+    </form>
   </dialog>
   <dialog id="pptx-deck" class="pptx-preview pptx-deck" aria-labelledby="pptx-deck-title">
     <header><h2 id="pptx-deck-title">PowerPoint export · Deck from tabs</h2><button id="deck-close" type="button">Close</button></header>
@@ -235,6 +245,6 @@
       <div class="cmp-changes"><div id="compare-rows" aria-label="Changes"></div><div id="compare-details" aria-label="Change details"></div></div>
     </section>
   </dialog>
-  <script type="module" src="./app.mjs?v=local-label-clearance-1"></script>
+  <script type="module" src="./app.mjs?v=graph-units-1"></script>
 </body>
 </html>

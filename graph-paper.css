@@ -30,3 +30,24 @@ html #viewport[data-graph-paper] {
 .graph-shared {stroke:#00749b;stroke-opacity:.38;stroke-width:5;vector-effect:non-scaling-stroke;pointer-events:none}
 .graph-shared-hit {stroke:transparent;stroke-width:12;vector-effect:non-scaling-stroke;pointer-events:stroke;cursor:help}
 .graph-shared.is-inspected {stroke-opacity:1}
+
+.graph-units-rulers {position:absolute;inset:0;pointer-events:none;z-index:1;color:#23435e;font:10px/1 system-ui,sans-serif;overflow:hidden}
+.graph-units-x,.graph-units-y {position:absolute;background:#e4edf8e8}
+.graph-units-x {inset:0 0 auto 0;height:20px;border-bottom:1px solid #9ab1c7}
+.graph-units-y {inset:20px auto 0 0;width:43px;border-right:1px solid #9ab1c7}
+.graph-units-x span,.graph-units-y span {position:absolute;font-variant-numeric:tabular-nums}
+.graph-units-x span {top:0;padding:4px 2px 4px 3px;border-left:1px solid #9ab1c7}
+.graph-units-y span {left:0;width:42px;text-align:right;padding:3px 4px 3px 0;border-top:1px solid #9ab1c7}
+#viewport[data-graph-units] #canvas-help {top:26px;left:49px}
+#viewport[data-graph-units] [data-graph-inspector] {top:29px}
+.graph-units-toolbar[hidden], .graph-units-rulers[hidden], #graph-units-summary[hidden] {display:none}
+.graph-units-toolbar {display:inline-flex;gap:7px;align-items:center;min-width:0}
+#graph-units-summary {color:#dbeafe;font-variant-numeric:tabular-nums}
+#graph-units-dialog {max-width:min(380px,90vw);border:1px solid #415774;border-radius:12px;padding:20px;background:#121f31;color:#e4edf8}
+#graph-units-dialog::backdrop {background:#050d1acc}
+#graph-units-dialog h2 {margin:0}
+#graph-units-dialog form {display:grid;gap:12px}
+#graph-units-dialog label {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#graph-unit-amount {width:115px}
+#graph-units-dialog footer {display:flex;justify-content:flex-end;gap:8px}
+@media(max-width:850px){#graph-units-summary{max-width:115px;font-size:10px}.graph-units-toolbar{gap:4px}}
