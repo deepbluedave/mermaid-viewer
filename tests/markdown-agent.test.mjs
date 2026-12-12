@@ -167,13 +167,13 @@ test('worked Kanban board uses editable columns and makes blocked work visible',
  const byId=new Map(graph.nodes.map(node=>[node.id,node]));
  assert.equal(byId.get('Task09').parentId,'Build');
  assert.match(byId.get('Task09').label,/Blocked: licence not confirmed/);
- assert.match(byId.get('BuildOwner').label,/2 of 2 slots used/);
+ assert.match(byId.get('BuildOwner').label,/No board limit/);
  for(const [stage,count] of [['Ready',2],['Build',2],['EvidenceCheck',1],['Checks',1],['Review',1],['Publishing',1],['Released',2]]){
   const cards=graph.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
   assert.equal(cards.length,count);
   assert.ok(cards.every(n=>n.notes&&n.attributes?.length));
  }
- assert.match(byId.get('Policy').label,/blocked work stays/);
+ assert.match(byId.get('Policy').label,/free human slots/);
  assert.match(byId.get('Evidence').label,/verified live/);
 });
 
@@ -209,4 +209,25 @@ test('Kanban board and workflow share stages but distinguish instance cards from
  for(const [graph,ids] of [[board,['Title','Signal','Policy','Evidence']],[design,['DesignTitle','DesignPrinciple','DesignReturn','DesignFailure']]])
   for(const id of ids)assert.equal(graph.nodes.find(x=>x.id===id).shape,'rectangle');
 
+});
+
+test('human Kanban capacity uses dashed empty slots without limiting agents or systems',async()=>{
+ const stem='diagrams/examples/kanban-museum-release';
+ const board=await parse(stem+'.mermaid-project.json');
+ const design=await parse(stem+'-process.mermaid-project.json');
+ const lookup=(data,id)=>data.nodes.find(n=>n.id===id);
+ for(const [stage,used,cap] of [['Backlog',1,2],['Ready',2,3],['Review',1,1]]){
+  assert.ok(lookup(board,stage+'Owner').label.includes(used+' of '+cap+' slots used'));
+  const cards=board.nodes.filter(n=>n.parentId===stage&&n.id.startsWith('Task'));
+  assert.equal(cards.length,used);
+  const slots=board.nodes.filter(n=>n.parentId===stage&&n.label==='Open slot');
+  assert.equal(slots.length,cap-used);assert.ok(slots.every(n=>n.borderStyle==='dashed'));
+  assert.match(lookup(design,stage+'Owner').label,new RegExp(String(cap)));
+ }
+ for(const stage of ['Build','EvidenceCheck','Checks','Publishing','Released']){
+  if(stage!=='Released')assert.match(lookup(board,stage+'Owner').label,/No board limit/);
+  assert.ok(!board.nodes.some(n=>n.parentId===stage&&n.label==='Open slot'));
+ }
+ assert.match(lookup(board,'Signal').label,/Review is full/);
+ assert.match(lookup(design,'ChecksOut').label,/wait for the Review slot/);
 });

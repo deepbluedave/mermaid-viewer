@@ -24,7 +24,7 @@
     },
     {
       "id": "Signal",
-      "label": "**In progress is full. Unblock the image rights before starting more work.**",
+      "label": "**Review is full. Finish the visitor guide before pulling another checked draft.**",
       "x": 28,
       "y": 108,
       "width": 2366,
@@ -40,11 +40,11 @@
       "borderColor": "#754817",
       "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
-      "description": "Blocked work still counts against the work-in-progress limit."
+      "description": "One review slot is already in use. Checked work waits even though automated checks have no board limit."
     },
     {
       "id": "BacklogOwner",
-      "label": "**Editorial queue**\nNo commitment yet",
+      "label": "**Editorial queue**\n1 of 2 slots used",
       "x": 30,
       "y": 250,
       "width": 276,
@@ -60,7 +60,7 @@
       "borderColor": "#475B70",
       "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
-      "description": "Clarify the request and agree who owns it before committing it to Ready.",
+      "description": "Two slots for human triage. New requests stay in the inbox until there is space.",
       "attributes": [
         {
           "name": "Stage",
@@ -71,7 +71,7 @@
           "value": "Editorial queue"
         }
       ],
-      "labelIcon": "lucide:file-text"
+      "labelIcon": "studio:human"
     },
     {
       "id": "Task17",
@@ -105,9 +105,9 @@
     },
     {
       "id": "BacklogGate",
-      "label": "**MOVE WHEN**\nBrief, owner and acceptance check are agreed.",
+      "label": "**MOVE WHEN**\nBrief ready and Ready has room.",
       "x": 33,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -140,7 +140,7 @@
       "borderColor": "#29547A",
       "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
-      "description": "Pull from Ready only when one of the two in-progress slots is free.",
+      "description": "Hold up to three prepared briefs. Move when the drafting agent takes a brief.",
       "attributes": [
         {
           "name": "Stage",
@@ -171,7 +171,7 @@
       "borderColor": "#BCCDDD",
       "fontColor": "#1E344B",
       "borderWidth": 1.5,
-      "notes": "Acceptance: captions stay visible at large text size on a narrow screen. Pull only when an in-progress slot frees up.",
+      "notes": "Acceptance: captions stay visible at large text size on a narrow screen. Pull when the drafting agent accepts the brief.",
       "attributes": [
         {
           "name": "Owner",
@@ -215,9 +215,9 @@
     },
     {
       "id": "ReadyGate",
-      "label": "**MOVE WHEN**\nAn in-progress slot opens.",
+      "label": "**MOVE WHEN**\nDrafting agent takes the brief.",
       "x": 331,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -234,7 +234,7 @@
     },
     {
       "id": "BuildOwner",
-      "label": "**Maker**\n2 of 2 slots used",
+      "label": "**Drafting agent**\nNo board limit",
       "x": 626,
       "y": 250,
       "width": 276,
@@ -281,7 +281,7 @@
       "borderColor": "#BD7A31",
       "fontColor": "#65381E",
       "borderWidth": 1.5,
-      "notes": "The source image licence has not been confirmed. The collections team can confirm use or offer an approved replacement. It stays in progress and counts toward the limit.",
+      "notes": "The source image licence has not been confirmed. The collections team can confirm use or offer an approved replacement. Keep this card blocked in In progress; other drafts can continue.",
       "attributes": [
         {
           "name": "Owner",
@@ -327,7 +327,7 @@
       "id": "BuildGate",
       "label": "**MOVE WHEN**\nDraft and sources are ready for the checker.",
       "x": 629,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -344,7 +344,7 @@
     },
     {
       "id": "ReviewOwner",
-      "label": "**Release reviewer**\n1 of 2 slots used",
+      "label": "**Release reviewer**\n1 of 1 slots used",
       "x": 1520,
       "y": 250,
       "width": 276,
@@ -360,7 +360,7 @@
       "borderColor": "#67447F",
       "fontColor": "#FFFFFF",
       "borderWidth": 1.5,
-      "description": "Approve the exact revision before the publishing job may pick up the item.",
+      "description": "One draft at a time. Approve the exact revision or return the draft to its owner.",
       "attributes": [
         {
           "name": "Stage",
@@ -405,9 +405,9 @@
     },
     {
       "id": "ReviewGate",
-      "label": "**MOVE WHEN**\nExact revision approved; Publishing has room.",
+      "label": "**MOVE WHEN**\nExact revision approved for Publishing.",
       "x": 1523,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -517,7 +517,7 @@
       "id": "ReleasedGate",
       "label": "**DONE MEANS**\nLive page checked; receipt saved.",
       "x": 2119,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -534,9 +534,9 @@
     },
     {
       "id": "Policy",
-      "label": "**Pull work only when there is room**\nReady → In progress only when a slot opens; blocked work stays in its column.",
+      "label": "**Human capacity is visible**\nDashed spaces are free human slots. Agent and system columns have no board limit.",
       "x": 28,
-      "y": 716,
+      "y": 838,
       "width": 1183,
       "height": 94,
       "manualSize": {
@@ -555,7 +555,7 @@
       "id": "Evidence",
       "label": "**“Released” means verified live**\nApproval is not release: Publishing stays separate until the approved version is live.",
       "x": 1211,
-      "y": 716,
+      "y": 838,
       "width": 1183,
       "height": 94,
       "manualSize": {
@@ -572,7 +572,7 @@
     },
     {
       "id": "ChecksOwner",
-      "label": "**Quality checks**\n1 of 2 slots used",
+      "label": "**Quality checks**\nNo board limit",
       "x": 1222,
       "y": 250,
       "width": 276,
@@ -590,7 +590,7 @@
       "fontColor": "#FFFFFF",
       "notes": "A script runs repeatable tests on the current revision. Report pass or fail, grouping any failed checks with an owner. A passing run is not approval.",
       "labelIcon": "studio:server",
-      "description": "Run mechanical checks after the evidence checklist is complete."
+      "description": "Passing checks do not bypass the single human review slot."
     },
     {
       "id": "Task13",
@@ -620,9 +620,9 @@
     },
     {
       "id": "ChecksGate",
-      "label": "**MOVE WHEN**\nChecks pass on this revision.",
+      "label": "**MOVE WHEN**\nChecks pass and Review has room.",
       "x": 1225,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -639,7 +639,7 @@
     },
     {
       "id": "PublishingOwner",
-      "label": "**Publishing job**\n1 of 1 slot used",
+      "label": "**Publishing job**\nNo board limit",
       "x": 1818,
       "y": 250,
       "width": 276,
@@ -688,7 +688,7 @@
       "id": "PublishingGate",
       "label": "**MOVE WHEN**\nThe approved revision is verified live.",
       "x": 1821,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -705,7 +705,7 @@
     },
     {
       "id": "EvidenceCheckOwner",
-      "label": "**Evidence checker**\n1 of 2 slots used",
+      "label": "**Evidence checker**\nNo board limit",
       "x": 924,
       "y": 250,
       "width": 276,
@@ -738,7 +738,7 @@
       "id": "EvidenceCheckGate",
       "label": "**MOVE WHEN**\nEach claim has a source; gaps are resolved.",
       "x": 927,
-      "y": 589,
+      "y": 711,
       "width": 270,
       "height": 94,
       "manualSize": {
@@ -782,6 +782,44 @@
           "value": "Evidence check"
         }
       ]
+    },
+    {
+      "id": "BacklogOpen2",
+      "label": "Open slot",
+      "x": 42,
+      "y": 466,
+      "width": 252,
+      "height": 104,
+      "parentId": "Backlog",
+      "shape": "rounded",
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "backgroundColor": "#EDF2F7",
+      "borderColor": "#8499AC",
+      "borderStyle": "dashed",
+      "borderWidth": 1.25,
+      "fontColor": "#516879"
+    },
+    {
+      "id": "ReadyOpen3",
+      "label": "Open slot",
+      "x": 340,
+      "y": 588,
+      "width": 252,
+      "height": 104,
+      "parentId": "Ready",
+      "shape": "rounded",
+      "manualSize": {
+        "width": 252,
+        "height": 104
+      },
+      "backgroundColor": "#EAF3FC",
+      "borderColor": "#8499AC",
+      "borderStyle": "dashed",
+      "borderWidth": 1.25,
+      "fontColor": "#516879"
     }
   ],
   "zones": [
@@ -791,7 +829,7 @@
       "x": 28,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#EDF2F7",
       "borderColor": "#475B70",
@@ -806,7 +844,7 @@
       "x": 326,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#EAF3FC",
       "borderColor": "#29547A",
@@ -821,7 +859,7 @@
       "x": 624,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#E6F4F1",
       "borderColor": "#17655F",
@@ -836,7 +874,7 @@
       "x": 922,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#EDF6E7",
       "borderColor": "#486C38",
@@ -851,7 +889,7 @@
       "x": 1220,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#E6F1FC",
       "borderColor": "#215986",
@@ -866,7 +904,7 @@
       "x": 1518,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#F3EDF8",
       "borderColor": "#67447F",
@@ -881,7 +919,7 @@
       "x": 1816,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#FBF0E5",
       "borderColor": "#784B24",
@@ -896,7 +934,7 @@
       "x": 2114,
       "y": 212,
       "width": 280,
-      "height": 491,
+      "height": 613,
       "parentId": null,
       "backgroundColor": "#EAF5EE",
       "borderColor": "#2F6650",

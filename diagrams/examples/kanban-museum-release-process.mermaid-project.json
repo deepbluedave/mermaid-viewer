@@ -41,7 +41,7 @@
     },
     {
       "id": "BacklogOwner",
-      "label": "**HUMAN**\nEditorial lead",
+      "label": "**HUMAN**\nEditorial lead · 2 intake slots",
       "x": 30,
       "y": 250,
       "width": 276,
@@ -58,7 +58,7 @@
       "borderColor": "#475B70",
       "borderWidth": 1,
       "labelIcon": "studio:human",
-      "notes": "No commitment yet; triage and decline are valid outcomes. The editorial lead owns intake. A draft is not commissioned while a brief is unclear.",
+      "notes": "Two human triage slots. New requests stay in the inbox until a slot opens. Move to Ready only after the brief is agreed and Ready has room.",
       "attributes": [
         {
           "name": "Actor",
@@ -129,7 +129,7 @@
     },
     {
       "id": "ReadyOwner",
-      "label": "**HUMAN**\nContent editor",
+      "label": "**HUMAN**\nContent editor · 3 ready slots",
       "x": 328,
       "y": 250,
       "width": 276,
@@ -146,7 +146,7 @@
       "borderColor": "#29547A",
       "borderWidth": 1,
       "labelIcon": "studio:human",
-      "notes": "Ready holds up to three items. The editor sets priority and names the human owner of each item. No work is pushed into a full column.",
+      "notes": "Up to three prepared briefs wait here. The editor sets priority and names the human owner. Move a brief to In progress when the drafting agent takes it; that column has no board limit.",
       "attributes": [
         {
           "name": "Actor",
@@ -198,7 +198,7 @@
     },
     {
       "id": "ReadyOut",
-      "label": "**HAND OVER**\nA brief is pulled when an In progress slot opens.",
+      "label": "**HAND OVER**\nThe next brief the drafting agent accepts.",
       "x": 333,
       "y": 559,
       "width": 266,
@@ -234,7 +234,7 @@
       "borderColor": "#17655F",
       "borderWidth": 1,
       "labelIcon": "studio:agent",
-      "notes": "The agent drafts only. It cannot clear image rights, approve copy or publish. The human owner handles permission gaps. Blocked work stays here and uses a slot; limit two. The evidence checker is a separate actor, not the author self-checking its draft.",
+      "notes": "The agent can draft and flag unknowns. It cannot clear image rights, approve copy or publish. The human owner handles permission gaps; keep those cards blocked while other drafts can continue. This column has no board limit.",
       "attributes": [
         {
           "name": "Actor",
@@ -305,7 +305,7 @@
     },
     {
       "id": "ReviewOwner",
-      "label": "**HUMAN**\nRelease reviewer",
+      "label": "**HUMAN**\nRelease reviewer · 1 review slot",
       "x": 1520,
       "y": 250,
       "width": 276,
@@ -322,7 +322,7 @@
       "borderColor": "#67447F",
       "borderWidth": 1,
       "labelIcon": "studio:human",
-      "notes": "Review holds up to two items. Approval names the reviewer and exact revision. Revised drafts require a fresh check and approval. Rejected drafts wait for build capacity. The human reviewer resolves material questions rather than treating either agent’s output as approval.",
+      "notes": "One human review slot. Approve the exact revision or return for rework. A revised draft needs a fresh check and approval. An approved revision can move to Publishing, which has no board limit.",
       "attributes": [
         {
           "name": "Actor",
@@ -481,7 +481,7 @@
     },
     {
       "id": "DesignReturn",
-      "label": "**Rework or blocked?**\nKeep blocked work in its column. Return rejected drafts only when there is capacity.",
+      "label": "**Only human queues have board limits**\nKeep blocked work in place. Passing automated checks does not bypass human Review.",
       "x": 28,
       "y": 689,
       "width": 1183,
@@ -535,7 +535,7 @@
       "borderColor": "#215986",
       "borderWidth": 1,
       "fontColor": "#FFFFFF",
-      "notes": "A script runs repeatable tests on the current revision. Report pass or fail, grouping any failed checks with an owner. A passing run is not approval.",
+      "notes": "A script runs repeatable tests on the exact revision. A passing report is not approval. Keep checked work here until the single human Review slot opens.",
       "attributes": [
         {
           "name": "Actor",
@@ -584,7 +584,7 @@
     },
     {
       "id": "ChecksOut",
-      "label": "**HAND OVER**\nA check report; failed items go back for rework.",
+      "label": "**HAND OVER**\nPassing report; wait for the Review slot.",
       "x": 1227,
       "y": 559,
       "width": 266,
