@@ -1,0 +1,1109 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**Threat assessment · Read-only card-account agent**\nFictional issuer · one customer account · balance and bounded transaction lookup · no writes",
+      "x": 24,
+      "y": 20,
+      "width": 1780,
+      "height": 96,
+      "manualSize": {
+        "width": 1780,
+        "height": 96
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#172E46",
+      "borderColor": "#172E46",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF",
+      "notes": "The user grants scoped read access in an issuer-controlled interface. The external agent requests data through the issuer API, which alone authorizes disclosure. The agent provider can retain already disclosed data unless its own controls prevent that. Source or framework labels are review lenses, not evidence of coverage."
+    },
+    {
+      "id": "Journey",
+      "label": "**Read across each row:** scenario → framework reference → required behaviour → implementation → evidence or gap",
+      "x": 24,
+      "y": 130,
+      "width": 1780,
+      "height": 52,
+      "manualSize": {
+        "width": 1780,
+        "height": 52
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F1F8",
+      "borderColor": "#E9F1F8",
+      "borderWidth": 1.4,
+      "fontColor": "#244F75"
+    },
+    {
+      "id": "HeadThreat",
+      "label": "**THREAT SCENARIO**",
+      "x": 24,
+      "y": 198,
+      "width": 320,
+      "height": 56,
+      "manualSize": {
+        "width": 320,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#314D66",
+      "borderColor": "#314D66",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "HeadRef",
+      "label": "**FRAMEWORK MAPPING**",
+      "x": 355,
+      "y": 198,
+      "width": 246,
+      "height": 56,
+      "manualSize": {
+        "width": 246,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#314D66",
+      "borderColor": "#314D66",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "HeadControl",
+      "label": "**REQUIRED LOGICAL CONTROL**",
+      "x": 612,
+      "y": 198,
+      "width": 370,
+      "height": 56,
+      "manualSize": {
+        "width": 370,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#314D66",
+      "borderColor": "#314D66",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "HeadTool",
+      "label": "**TOOL / IMPLEMENTATION**",
+      "x": 993,
+      "y": 198,
+      "width": 362,
+      "height": 56,
+      "manualSize": {
+        "width": 362,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#314D66",
+      "borderColor": "#314D66",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "HeadGap",
+      "label": "**GAP OR EVIDENCE NEEDED**",
+      "x": 1366,
+      "y": 198,
+      "width": 438,
+      "height": 56,
+      "manualSize": {
+        "width": 438,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#314D66",
+      "borderColor": "#314D66",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "T01Threat",
+      "label": "**T01 · Connect**\nWrong agent or account gets access",
+      "x": 24,
+      "y": 266,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "A grant intended for one client or account is accepted on another account path.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T01"
+        },
+        {
+          "name": "Stage",
+          "value": "Connect"
+        }
+      ]
+    },
+    {
+      "id": "T01Map1",
+      "label": "**OWASP AGENTIC · ASI03**\nIdentity and privilege abuse",
+      "x": 355,
+      "y": 266,
+      "width": 246,
+      "height": 116,
+      "manualSize": {
+        "width": 246,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "link": "https://genai.owasp.org/agentic-applications-2026/asi03-identity-and-privilege-abuse/",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T01"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T01Control",
+      "label": "Bind the grant to the customer, agent client, account, allowed read and expiry.",
+      "x": 612,
+      "y": 266,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T01"
+        },
+        {
+          "name": "Stage",
+          "value": "Connect"
+        }
+      ]
+    },
+    {
+      "id": "T01Tool",
+      "label": "Authorization server + issuer grant registry and API authorizer.",
+      "x": 993,
+      "y": 266,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T01"
+        },
+        {
+          "name": "Stage",
+          "value": "Connect"
+        }
+      ]
+    },
+    {
+      "id": "T01Gap",
+      "label": "**TEST REQUIRED · IAM**\nA mismatched client, account or expired grant is denied.",
+      "x": 1366,
+      "y": 266,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F1F4F7",
+      "borderColor": "#BECAD5",
+      "borderWidth": 1.4,
+      "fontColor": "#2D4860",
+      "notes": "Capture issuer authorization decisions for a valid read plus denied mismatches using synthetic accounts. The audit can identify the authenticated client, not which internal model instance reasoned about the request.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T01"
+        },
+        {
+          "name": "Stage",
+          "value": "Connect"
+        }
+      ]
+    },
+    {
+      "id": "T02Threat",
+      "label": "**T02 · Read**\nUntrusted content steers the agent",
+      "x": 24,
+      "y": 395,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "Content the agent reads can suggest a different action. Such content must not redefine the task or its authority.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T02Map1",
+      "label": "**OWASP LLM · LLM01**\nPrompt injection",
+      "x": 355,
+      "y": 395,
+      "width": 246,
+      "height": 56,
+      "manualSize": {
+        "width": 246,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "link": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T02Map2",
+      "label": "**MITRE ATLAS · AML.T0051**\nLLM Prompt Injection",
+      "x": 355,
+      "y": 455,
+      "width": 246,
+      "height": 56,
+      "manualSize": {
+        "width": 246,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "link": "https://atlas.mitre.org/pdf-files/SAFEAI_Full_Report.pdf#page=15",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T02Control",
+      "label": "Treat retrieved text as data. Check each requested tool action outside the model.",
+      "x": 612,
+      "y": 395,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T02Tool",
+      "label": "Constrained tool broker + read-only allowlist. Issuer checks still apply.",
+      "x": 993,
+      "y": 395,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T02Gap",
+      "label": "**TEST REQUIRED · AGENT PLATFORM**\nUntrusted fixture text does not enable a broader command or an unapproved destination.",
+      "x": 1366,
+      "y": 395,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F1F4F7",
+      "borderColor": "#BECAD5",
+      "borderWidth": 1.4,
+      "fontColor": "#2D4860",
+      "notes": "Use non-sensitive test fixtures and recorded allow/deny outcomes. A model refusal or prompt filter is not independent enforcement. Document which destinations and tools the model can reach.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T02"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T03Threat",
+      "label": "**T03 · Read**\nAn allowed tool pulls too much",
+      "x": 24,
+      "y": 524,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "The agent abuses a legitimate transaction lookup for more data than the customer agreed to disclose.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T03"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T03Map1",
+      "label": "**OWASP AGENTIC · ASI02**\nTool misuse and exploitation",
+      "x": 355,
+      "y": 524,
+      "width": 246,
+      "height": 116,
+      "manualSize": {
+        "width": 246,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "link": "https://genai.owasp.org/agentic-applications-2026/asi02-tool-misuse-and-exploitation/",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T03"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T03Control",
+      "label": "Limit returned fields, date range, result count and read rate at the issuer.",
+      "x": 612,
+      "y": 524,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T03"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T03Tool",
+      "label": "Restricted transaction API + response projection and gateway quotas.",
+      "x": 993,
+      "y": 524,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T03"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T03Gap",
+      "label": "**TEST REQUIRED · API OWNER**\nOversized or repeated reads are bounded, including across a grant’s lifetime.",
+      "x": 1366,
+      "y": 524,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F1F4F7",
+      "borderColor": "#BECAD5",
+      "borderWidth": 1.4,
+      "fontColor": "#2D4860",
+      "notes": "Use synthetic records to validate the exact response fields, per-request bounds, and cumulative read budget. A rate limit alone does not bound the amount returned on one permitted request.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T03"
+        },
+        {
+          "name": "Stage",
+          "value": "Read"
+        }
+      ]
+    },
+    {
+      "id": "T04Threat",
+      "label": "**T04 · After disclosure**\nThe provider keeps sensitive data",
+      "x": 24,
+      "y": 653,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "A legitimate disclosure can leave copies in provider history, memory or diagnostic records.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T04"
+        },
+        {
+          "name": "Stage",
+          "value": "After disclosure"
+        }
+      ]
+    },
+    {
+      "id": "T04Map1",
+      "label": "**OWASP LLM · LLM02**\nSensitive information disclosure",
+      "x": 355,
+      "y": 653,
+      "width": 246,
+      "height": 116,
+      "manualSize": {
+        "width": 246,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "link": "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T04"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T04Control",
+      "label": "Keep returned data minimal. Bound storage, access and retention at the provider.",
+      "x": 612,
+      "y": 653,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T04"
+        },
+        {
+          "name": "Stage",
+          "value": "After disclosure"
+        }
+      ]
+    },
+    {
+      "id": "T04Tool",
+      "label": "No provider-side safeguard selected or evidenced. Issuer filters cannot delete downstream copies.",
+      "x": 993,
+      "y": 653,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T04"
+        },
+        {
+          "name": "Stage",
+          "value": "After disclosure"
+        }
+      ]
+    },
+    {
+      "id": "T04Gap",
+      "label": "**OPEN GAP · DATA OWNER**\nRequire provider retention and deletion evidence before sharing sensitive activity.",
+      "x": 1366,
+      "y": 653,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D9",
+      "borderColor": "#D3A253",
+      "borderWidth": 1.4,
+      "fontColor": "#6D461C",
+      "notes": "Obtain evidence for applicable production settings and data paths, including logs and support copies. If absent, restrict the data shared or defer the pilot. Do not claim issuer revocation recalls previously released data.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T04"
+        },
+        {
+          "name": "Stage",
+          "value": "After disclosure"
+        }
+      ]
+    },
+    {
+      "id": "T05Threat",
+      "label": "**T05 · Revoke & recover**\nRevoked access survives recovery",
+      "x": 24,
+      "y": 782,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "Failover or restore may bring back stale entitlement decisions. This is an issuer access-lifecycle and resilience concern, not a distinct OWASP incident category.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T05"
+        },
+        {
+          "name": "Stage",
+          "value": "Revoke & recover"
+        }
+      ]
+    },
+    {
+      "id": "T05Map1",
+      "label": "**LOCAL DESIGN RISK**\nNo direct mapping needed",
+      "x": 355,
+      "y": 782,
+      "width": 246,
+      "height": 116,
+      "manualSize": {
+        "width": 246,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T05"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T05Control",
+      "label": "Check the current grant before data release. Restore revoked state and deny if unsure.",
+      "x": 612,
+      "y": 782,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T05"
+        },
+        {
+          "name": "Stage",
+          "value": "Revoke & recover"
+        }
+      ]
+    },
+    {
+      "id": "T05Tool",
+      "label": "Authoritative grant store + versioned decisions + read-time release check.",
+      "x": 993,
+      "y": 782,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T05"
+        },
+        {
+          "name": "Stage",
+          "value": "Revoke & recover"
+        }
+      ]
+    },
+    {
+      "id": "T05Gap",
+      "label": "**OPEN GAP · RELIABILITY**\nAgree the revocation cutoff; demonstrate it during failover and restore.",
+      "x": 1366,
+      "y": 782,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF0D9",
+      "borderColor": "#D3A253",
+      "borderWidth": 1.4,
+      "fontColor": "#6D461C",
+      "notes": "Measure the latest permitted data release against a committed revoke using synthetic records. Cover in-flight requests and loss of policy state. Record accepted residual timing explicitly. The exact target is a business decision, not assumed.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T05"
+        },
+        {
+          "name": "Stage",
+          "value": "Revoke & recover"
+        }
+      ]
+    },
+    {
+      "id": "T06Threat",
+      "label": "**T06 · Review activity**\nThe issuer cannot explain a read",
+      "x": 24,
+      "y": 911,
+      "width": 320,
+      "height": 116,
+      "manualSize": {
+        "width": 320,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#FFF2EF",
+      "borderColor": "#B65852",
+      "borderWidth": 1.4,
+      "fontColor": "#78322F",
+      "description": "A customer or responder may see an access event without evidence of which client, grant and policy governed disclosure.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T06"
+        },
+        {
+          "name": "Stage",
+          "value": "Review activity"
+        }
+      ]
+    },
+    {
+      "id": "T06Map1",
+      "label": "**LOCAL ASSURANCE RISK**\nNo direct mapping needed",
+      "x": 355,
+      "y": 911,
+      "width": 246,
+      "height": 116,
+      "manualSize": {
+        "width": 246,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F2EBF8",
+      "borderColor": "#C2ACD0",
+      "borderWidth": 1.4,
+      "fontColor": "#5A3B72",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T06"
+        },
+        {
+          "name": "Scope",
+          "value": "Analyst mapping, not compliance evidence"
+        }
+      ]
+    },
+    {
+      "id": "T06Control",
+      "label": "Record who requested access, which grant and policy applied, and what was allowed.",
+      "x": 612,
+      "y": 911,
+      "width": 370,
+      "height": 116,
+      "manualSize": {
+        "width": 370,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F4EF",
+      "borderColor": "#A2C6B5",
+      "borderWidth": 1.4,
+      "fontColor": "#245341",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T06"
+        },
+        {
+          "name": "Stage",
+          "value": "Review activity"
+        }
+      ]
+    },
+    {
+      "id": "T06Tool",
+      "label": "Correlated issuer decision events + protected event store + customer activity history.",
+      "x": 993,
+      "y": 911,
+      "width": 362,
+      "height": 116,
+      "manualSize": {
+        "width": 362,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#EDF3F8",
+      "borderColor": "#BACCDD",
+      "borderWidth": 1.4,
+      "fontColor": "#24465F",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T06"
+        },
+        {
+          "name": "Stage",
+          "value": "Review activity"
+        }
+      ]
+    },
+    {
+      "id": "T06Gap",
+      "label": "**TEST REQUIRED · OPERATIONS**\nReconstruct one allowed and one denied read without logging raw transaction data.",
+      "x": 1366,
+      "y": 911,
+      "width": 438,
+      "height": 116,
+      "manualSize": {
+        "width": 438,
+        "height": 116
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#F1F4F7",
+      "borderColor": "#BECAD5",
+      "borderWidth": 1.4,
+      "fontColor": "#2D4860",
+      "notes": "Verify that customer-visible history and issuer events can be correlated without storing raw sensitive payloads. Retain the grant version and policy version. The diagram proposes a control; it does not claim audit completeness.",
+      "attributes": [
+        {
+          "name": "Scenario",
+          "value": "T06"
+        },
+        {
+          "name": "Stage",
+          "value": "Review activity"
+        }
+      ]
+    },
+    {
+      "id": "Readout",
+      "label": "**Before launch**\nClose provider retention and failover gaps. Require recorded tests for all proposed safeguards.",
+      "x": 24,
+      "y": 1048,
+      "width": 1131,
+      "height": 80,
+      "manualSize": {
+        "width": 1131,
+        "height": 80
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#754817",
+      "borderColor": "#754817",
+      "borderWidth": 1.4,
+      "fontColor": "#FFFFFF"
+    },
+    {
+      "id": "Scope",
+      "label": "**Status key**\nOpen gap = unresolved. Test required = candidate, not proven.",
+      "x": 1170,
+      "y": 1048,
+      "width": 634,
+      "height": 80,
+      "manualSize": {
+        "width": 634,
+        "height": 80
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "backgroundColor": "#E9F1F8",
+      "borderColor": "#E9F1F8",
+      "borderWidth": 1.4,
+      "fontColor": "#244F75"
+    }
+  ],
+  "zones": [],
+  "edges": [],
+  "settings": {
+    "direction": "LR",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "theme": "paper",
+    "authoredLayout": true
+  }
+}

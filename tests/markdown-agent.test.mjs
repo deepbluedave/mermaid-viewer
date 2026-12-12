@@ -231,3 +231,21 @@ test('human Kanban capacity uses dashed empty slots without limiting agents or s
  assert.match(lookup(board,'Signal').label,/Review is full/);
  assert.match(lookup(design,'ChecksOut').label,/wait for the Review slot/);
 });
+
+test('agentic threat exemplar separates scenarios, controls, tools, and evidence',async()=>{
+ const stem='diagrams/examples/agentic-threat-control-matrix';
+ const md=await load('agent.md'),{validateModel}=await import('../core.mjs');
+ const model=validateModel(await parse(stem+'.mermaid-project.json')),byId=new Map(model.nodes.map(n=>[n.id,n]));
+ assert.ok(md.includes(pageBase+stem+'.mermaid-project.json'));
+ assert.match(await load(stem+'.svg'),/<svg\b/);
+ for(let i=1;i<=6;i++){
+  const id='T0'+i;
+  for(const kind of ['Threat','Control','Tool','Gap'])assert.ok(byId.get(id+kind)?.attributes?.some(a=>a.name==='Scenario'&&a.value===id));
+  assert.ok(byId.get(id+'Gap').notes);
+ }
+ assert.equal(model.nodes.filter(n=>n.link).length,5);
+ assert.match(byId.get('T02Map2').link,/atlas\.mitre\.org/);
+ assert.match(byId.get('T04Tool').label,/No provider-side safeguard selected/);
+ assert.match(byId.get('T05Gap').label,/OPEN GAP/);
+ assert.ok(!byId.get('T05Map1').link&&!byId.get('T06Map1').link);
+});
