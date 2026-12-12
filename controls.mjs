@@ -100,12 +100,12 @@ export function createEditingControls(api) {
   }
   function matchable(target){const {model}=state();return target.ids.length>=2&&target.ids.every(id=>model.nodes.some(n=>n.id===id&&!n.container));}
   function desktopActions(target){
-    const row=(command,label,submenu=false,popup='menu')=>({command,label,submenu,popup});
+    const row=(command,label,submenu=false,popup=submenu?'menu':null)=>({command,label,submenu,popup});
     switch(target.kind){
-      case 'node':return [row('shape','Shape',true),row('pick-node-icon','Icon',false,'dialog'),row('color','Fill & text',true,'dialog'),row('fit-label','Fit to label')];
+      case 'node':return [row('shape','Shape',true),row('pick-node-icon','Icon…',false,'dialog'),row('color','Fill & text…',false,'dialog'),row('fit-label','Fit to label')];
       case 'connection':return [row('style','Line',true),row('arrows','Arrows',true),row('route-tools','Route',true)];
       case 'waypoint':return [row('route-tools','Route',true),row('remove-waypoint','Remove point')];
-      case 'zone':return [row('fit-zone','Fit to contents'),row('color','Fill & text',true,'dialog'),row('padding','Padding',true,'dialog')];
+      case 'zone':return [row('fit-zone','Fit to contents'),row('color','Fill & text…',false,'dialog'),row('padding','Padding…',false,'dialog')];
       case 'multiple':return [row('align','Align',true),row('distribute','Distribute',true),...(matchable(target)?[row('match-size','Match size',true)]:[]),...(hasZones(target)?[row('fit-zone','Fit zones')]:[])];
       default:return [];
     }
@@ -275,7 +275,7 @@ export function createEditingControls(api) {
         const label=document.createElement('span');label.textContent=entry.label;
         if(entry.command==='shape')b.append(shapePreview(n.shape));b.append(label);
         b.setAttribute('aria-label',entry.label);
-        if(entry.submenu||entry.command==='pick-node-icon'){b.setAttribute('aria-haspopup',entry.popup);b.setAttribute('aria-expanded','false');}
+        if(entry.submenu||entry.popup==='dialog'){b.setAttribute('aria-haspopup',entry.popup);b.setAttribute('aria-expanded','false');}
         desktopContext.append(b);
       });
       const more=button('Selection ▾',()=>toggleMenu(more,()=>menu(currentTarget(),anchorFor(more),more,desktopActions(currentTarget()),'Selected object tools')),'desktop-selection-more');
@@ -342,19 +342,25 @@ export function createEditingControls(api) {
     else show('menu', target, anchor, invoker, title);
     open.entries=entries;open.title=title;open.parentMenu=parentMenu;menuSearch='';
     for (const entry of entries) {
-      const b = button('', () => {while(open?.parentMenu&&open.element!==host)backMenu(false);activate(entry.command,target,anchor,entry.submenu?b:invoker,entry.value);});
+      const popup=entry.popup||(entry.submenu?'menu':null),hasFlyout=popup==='menu';
+      const b = button('', () => {while(open?.parentMenu&&open.element!==host)backMenu(false);activate(entry.command,target,anchor,hasFlyout?b:invoker,entry.value);});
       const host=overlay;
       if(entry.command==='set-shape')b.append(shapePreview(entry.value));
       const label=document.createElement('span');label.className='menu-label';label.textContent=entry.label;b.append(label);b.setAttribute('aria-label',entry.label);
       if(entry.shortcut){const shortcut=document.createElement('span');shortcut.className='menu-shortcut';shortcut.textContent=entry.shortcut;shortcut.setAttribute('aria-hidden','true');b.append(shortcut);}
-      if(entry.submenu){const chevron=document.createElement('span');chevron.className='menu-chevron';chevron.textContent='›';chevron.setAttribute('aria-hidden','true');b.append(chevron);b.setAttribute('aria-haspopup',entry.popup||'menu');}
+      if(popup)b.setAttribute('aria-haspopup',popup);
+      if(hasFlyout){const chevron=document.createElement('span');chevron.className='menu-chevron';chevron.textContent='›';chevron.setAttribute('aria-hidden','true');b.append(chevron);}
       b.dataset.command = entry.command; b.setAttribute('role', entry.selected ? 'menuitemradio' : 'menuitem');
       if (entry.selected !== undefined) { b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(entry.selected)); }
       if (entry.checked !== undefined) {b.setAttribute('role','menuitemcheckbox');b.setAttribute('aria-checked',String(entry.checked));}
       if (entry.command === 'delete') b.classList.add('danger');
       if (entry.separated || ['details', 'delete'].includes(entry.command)) b.classList.add('menu-separated');
       available(b, entry.command, target); overlay.append(b);
-      if(entry.submenu)b.addEventListener('pointerenter',()=>{if(narrow.matches)return;if(open?.invoker===b)return;while(open?.parentMenu&&open.element!==host)backMenu(false);activate(entry.command,target,anchor,b,entry.value);});
+      b.addEventListener('pointerenter',()=>{
+        if(narrow.matches||open?.invoker===b)return;
+        while(open?.parentMenu&&open.element!==host)backMenu(false);
+        if(hasFlyout&&!b.disabled)activate(entry.command,target,anchor,b,entry.value);
+      });
     }
     position(); overlay.querySelector('button:not(:disabled)')?.focus({preventScroll: true});
   }
@@ -652,7 +658,7 @@ export function createEditingControls(api) {
       {command:'appearance',label:'App appearance',submenu:true,separated:true}
     ],
     'btn-insert-menu':()=>[{command:'insert-shapes',label:'Shapes and icons…'},{command:'tool',value:'node',label:'Rectangle',shortcut:'N'},{command:'tool',value:'connect',label:'Connector',shortcut:'C'},{command:'tool',value:'zone',label:'Container',shortcut:'Z'}],
-    'btn-format-menu':()=>[{command:'edit-object-text',label:'Edit label…'},{command:'object-colors',label:'Fill and text colour…'}, {command:'font',label:'Diagram text size…',separated:true},themeEntry()],
+    'btn-format-menu':()=>[{command:'edit-object-text',label:'Edit label…',popup:'dialog'},{command:'object-colors',label:'Fill and text colour…',popup:'dialog'}, {command:'font',label:'Diagram text size…',separated:true,popup:'dialog'},themeEntry()],
     'btn-diagram-menu':()=>narrow.matches?[themeEntry(),...layoutEntries(),{command:'font',label:'Text size'}]:[
       {command:'align',label:'Align',submenu:true},{command:'distribute',label:'Distribute',submenu:true},{command:'match-size',label:'Match size',submenu:true},...layoutEntries().map((e,i)=>i===0?{...e,separated:true}:e)
     ]
