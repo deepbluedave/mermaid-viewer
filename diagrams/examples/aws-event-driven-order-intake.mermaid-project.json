@@ -1,0 +1,1024 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "Title",
+      "label": "**Accept the order. Let fulfillment catch up.**\nAWS Well-Architected exemplar · event-driven order intake with a transactional outbox",
+      "x": 36,
+      "y": 24,
+      "width": 1918,
+      "height": 104,
+      "manualSize": {
+        "width": 1918,
+        "height": 104
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#132E46",
+      "borderColor": "#132E46",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/event-driven-architectures.html",
+      "notes": "Independent worked design synthesizing the AWS Serverless Applications Lens and AWS Prescriptive Guidance transactional outbox pattern. Not an official AWS reference diagram or a Well-Architected review outcome. Single Region; cross-Region recovery, payments and an externally reachable status API are out of scope."
+    },
+    {
+      "id": "Reader",
+      "label": "**One order, two clocks**\nThe API confirms the order is recorded. Inventory and status catch up independently.",
+      "x": 36,
+      "y": 146,
+      "width": 1918,
+      "height": 56,
+      "manualSize": {
+        "width": 1918,
+        "height": 56
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#EFF6FD",
+      "borderColor": "#C1D3E3",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Customer",
+      "label": "**Customer app**\nSubmit order",
+      "x": 36,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "studio:human",
+      "description": "Submit an order once, even if the client retries.",
+      "notes": "Sends a stable request key so a network retry does not create another order. Receives an order ID and accepted status only, not fulfillment confirmation.",
+      "attributes": [
+        {
+          "name": "Request key",
+          "value": "Stable per order attempt"
+        }
+      ]
+    },
+    {
+      "id": "Api",
+      "label": "**API Gateway**\nVerify the token",
+      "x": 330,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-api-gateway",
+      "link": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html",
+      "description": "Authenticate the order submission.",
+      "notes": "Illustrative HTTP API with JWT issuer, audience and route-scope checks. Application code still verifies customer ownership and input.",
+      "attributes": [
+        {
+          "name": "Boundary",
+          "value": "Public HTTPS API"
+        }
+      ]
+    },
+    {
+      "id": "Write",
+      "label": "**AWS Lambda**\nValidate and accept",
+      "x": 600,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-lambda",
+      "link": "https://docs.aws.amazon.com/prescriptive-guidance/latest/cloud-design-patterns/transactional-outbox.html",
+      "description": "Validate the order and submit one atomic write.",
+      "notes": "Return HTTP 202 with the stable order ID only after transaction success. The response is implicit; no reverse arrow is drawn. The durable request key is stored with the order; SDK request-token duration is not the app dedupe window.",
+      "attributes": [
+        {
+          "name": "Outcome",
+          "value": "202 ≠ fulfilled"
+        }
+      ]
+    },
+    {
+      "id": "Table",
+      "label": "**Amazon DynamoDB**\nOrder + outbox item",
+      "x": 870,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-dynamodb",
+      "link": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html",
+      "description": "Commit both records, or neither.",
+      "notes": "A single TransactWriteItems call creates the order and a separate outbox item conditionally. Stream records can appear independently; do not try to reassemble the transaction from the stream. Create a deterministic event ID.",
+      "attributes": [
+        {
+          "name": "Write",
+          "value": "Order item + outbox item"
+        }
+      ]
+    },
+    {
+      "id": "Stream",
+      "label": "**DynamoDB Streams**\nEmit committed changes",
+      "x": 1140,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-dynamodb",
+      "link": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-dynamodb.html",
+      "description": "Capture changes after the write commits.",
+      "notes": "Stream NewImage view for eligible inserts; the Pipe filters for outbox item inserts. Ignore order updates and outbox TTL removals. Durable outbox retention is distinct from the stream retention window.",
+      "attributes": [
+        {
+          "name": "Type",
+          "value": "Change data capture"
+        }
+      ]
+    },
+    {
+      "id": "Pipe",
+      "label": "**EventBridge Pipes**\nFilter outbox inserts",
+      "x": 1410,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-eventbridge",
+      "link": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-error-troubleshooting.html",
+      "description": "Select and forward business events.",
+      "notes": "Filter on event name INSERT and an outbox discriminator; transform to a minimal OrderAccepted envelope with the stable event ID. Set retry age below stream retention and route exhausted records separately.",
+      "attributes": [
+        {
+          "name": "Policy",
+          "value": "Bounded retries"
+        }
+      ]
+    },
+    {
+      "id": "Bus",
+      "label": "**EventBridge bus**\nRoute OrderAccepted",
+      "x": 1680,
+      "y": 268,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Ingress",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#83A8C6",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-eventbridge",
+      "link": "https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/event-driven-architectures.html",
+      "description": "Fan out the same event to independent consumers.",
+      "notes": "A custom bus has separate rules/targets for the inventory and status consumers. Queue-resource policies constrain the producer. A confirmed bus delivery does not mean the consumer completed its processing.",
+      "attributes": [
+        {
+          "name": "Contract",
+          "value": "OrderAccepted v1"
+        }
+      ]
+    },
+    {
+      "id": "InvLane",
+      "label": "**A / Reserve inventory**\nOne durable reservation",
+      "x": 333,
+      "y": 514,
+      "width": 237,
+      "height": 92,
+      "manualSize": {
+        "width": 237,
+        "height": 92
+      },
+      "parentId": "Async",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#116459",
+      "borderColor": "#116459",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "StatusLane",
+      "label": "**B / Update status**\nTrack accepted orders",
+      "x": 333,
+      "y": 704,
+      "width": 237,
+      "height": 92,
+      "manualSize": {
+        "width": 237,
+        "height": 92
+      },
+      "parentId": "Async",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#116459",
+      "borderColor": "#116459",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "InvQueue",
+      "label": "**Amazon SQS**\nInventory queue",
+      "x": 1410,
+      "y": 510,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-sqs",
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+      "description": "Buffer this consumer’s work independently.",
+      "notes": "Standard queue per consumer. Monitor age, set visibility timeout to match workload, cap worker concurrency, configure redrive. At-least-once delivery and duplicates are expected."
+    },
+    {
+      "id": "InvWorker",
+      "label": "**Reserve stock**\nApply once per order",
+      "x": 1115,
+      "y": 510,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-lambda",
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+      "description": "Process and retry without duplicating the business effect.",
+      "notes": "Partial-batch responses isolate failures. Idempotency is consumer-specific and tied to the recorded effect, not just the fact that the handler started."
+    },
+    {
+      "id": "InvData",
+      "label": "**Reservation table**\nAmazon DynamoDB",
+      "x": 820,
+      "y": 510,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-dynamodb",
+      "link": "https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html",
+      "description": "Persist the result and support safe retries.",
+      "notes": "Conditionally record one reservation per order. Combine the inventory effect and processed-event record in a single local transaction. If stock is unavailable, record a business outcome rather than retrying forever."
+    },
+    {
+      "id": "StatusQueue",
+      "label": "**Amazon SQS**\nStatus queue",
+      "x": 1410,
+      "y": 700,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-sqs",
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+      "description": "Buffer this consumer’s work independently.",
+      "notes": "Standard queue per consumer. Monitor age, set visibility timeout to match workload, cap worker concurrency, configure redrive. At-least-once delivery and duplicates are expected."
+    },
+    {
+      "id": "StatusWorker",
+      "label": "**Write order status**\nKeep the newest update",
+      "x": 1115,
+      "y": 700,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-lambda",
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+      "description": "Process and retry without duplicating the business effect.",
+      "notes": "Partial-batch responses isolate failures. Idempotency is consumer-specific and tied to the recorded effect, not just the fact that the handler started."
+    },
+    {
+      "id": "StatusData",
+      "label": "**Order status table**\nAmazon DynamoDB",
+      "x": 820,
+      "y": 700,
+      "width": 224,
+      "height": 100,
+      "manualSize": {
+        "width": 224,
+        "height": 100
+      },
+      "parentId": "Async",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#FFFFFF",
+      "borderColor": "#76AFA0",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-dynamodb",
+      "link": "https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html",
+      "description": "Persist the result and support safe retries.",
+      "notes": "This projection records accepted status, not successful stock reservation. Use conditional updates against a version if later events are added so older events cannot overwrite newer state."
+    },
+    {
+      "id": "FlowHint",
+      "label": "Read each green row from right to left: queue, worker, data store.",
+      "x": 820,
+      "y": 636,
+      "width": 814,
+      "height": 38,
+      "manualSize": {
+        "width": 814,
+        "height": 38
+      },
+      "parentId": "Async",
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#235E53",
+      "backgroundColor": "#E2F2EB",
+      "borderColor": "#D3E9DF",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "PipeDLQ",
+      "label": "**Pipe could not publish**\nStream retry limit → pipe failure queue",
+      "x": 57,
+      "y": 930,
+      "width": 443,
+      "height": 94,
+      "manualSize": {
+        "width": 443,
+        "height": 94
+      },
+      "parentId": "Recovery",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#6D4618",
+      "backgroundColor": "#FFFCF6",
+      "borderColor": "#C59450",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-sqs",
+      "link": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-pipes-error-troubleshooting.html",
+      "notes": "Alarm on source lag and pipe errors. Reconcile from stored outbox items if the source window expires; do not assume a failure queue alone captures every operational gap."
+    },
+    {
+      "id": "RuleDLQ",
+      "label": "**Rule could not deliver**\nTarget rule → failed-delivery queue",
+      "x": 530,
+      "y": 930,
+      "width": 443,
+      "height": 94,
+      "manualSize": {
+        "width": 443,
+        "height": 94
+      },
+      "parentId": "Recovery",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#6D4618",
+      "backgroundColor": "#FFFCF6",
+      "borderColor": "#C59450",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-eventbridge",
+      "link": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-rule-dlq.html",
+      "notes": "This queue records bus-to-target delivery failures, not unsuccessful worker processing. Use distinct records and alarms for this failure stage."
+    },
+    {
+      "id": "WorkDLQ",
+      "label": "**Worker could not process**\nRepeated failures → failed-processing queue",
+      "x": 1003,
+      "y": 930,
+      "width": 443,
+      "height": 94,
+      "manualSize": {
+        "width": 443,
+        "height": 94
+      },
+      "parentId": "Recovery",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#6D4618",
+      "backgroundColor": "#FFFCF6",
+      "borderColor": "#C59450",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-sqs",
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html",
+      "notes": "Set redrive separately for each source queue; investigate before redriving. Never bulk replay before checking idempotency and the downstream system’s capacity."
+    },
+    {
+      "id": "Monitor",
+      "label": "**Operator investigates**\nCloudWatch alarms → inspect, then replay",
+      "x": 1476,
+      "y": 930,
+      "width": 443,
+      "height": 94,
+      "manualSize": {
+        "width": 443,
+        "height": 94
+      },
+      "parentId": "Recovery",
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#6D4618",
+      "backgroundColor": "#FFFCF6",
+      "borderColor": "#C59450",
+      "borderWidth": 1.6,
+      "labelIcon": "logos:aws-cloudwatch",
+      "link": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html",
+      "notes": "Alarm on backlog age, DLQ arrivals and errors. Reconcile submitted order IDs against outcomes; redrive under a scoped role and verify recovery."
+    },
+    {
+      "id": "ReviewHead",
+      "label": "**Well-Architected review · ask for evidence, not a diagram tick**",
+      "x": 36,
+      "y": 1080,
+      "width": 1918,
+      "height": 54,
+      "manualSize": {
+        "width": 1918,
+        "height": 54
+      },
+      "parentId": null,
+      "shape": "rectangle",
+      "textFormat": "markdown",
+      "fontColor": "#FFFFFF",
+      "backgroundColor": "#132E46",
+      "borderColor": "#132E46",
+      "borderWidth": 1.6
+    },
+    {
+      "id": "Review0",
+      "label": "**Reliability**\nCan a duplicate event reserve stock twice?",
+      "x": 36,
+      "y": 1151,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/wellarchitected/2025-02-25/framework/rel_prevent_interaction_failure_idempotent.html",
+      "notes": "Replay the same event; inspect the inventory effect and the processed marker."
+    },
+    {
+      "id": "Review1",
+      "label": "**Security**\nWho can publish or read each queue?",
+      "x": 681,
+      "y": 1151,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html",
+      "notes": "Review IAM and queue resource policies, encryption configuration and whether payloads contain personal information."
+    },
+    {
+      "id": "Review2",
+      "label": "**Operational excellence**\nCan on-call tell which stage failed?",
+      "x": 1326,
+      "y": 1151,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html",
+      "notes": "Trace the order ID/event ID through logs and metrics without recording sensitive data. Practise targeted replay."
+    },
+    {
+      "id": "Review3",
+      "label": "**Performance efficiency**\nHow long can an order wait in the queue?",
+      "x": 36,
+      "y": 1239,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html",
+      "notes": "Load-test peak arrivals. Measure p95 accept latency, queue age and time until outcomes."
+    },
+    {
+      "id": "Review4",
+      "label": "**Cost optimization**\nWhat does one completed order cost?",
+      "x": 681,
+      "y": 1239,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/wellarchitected/latest/serverless-applications-lens/event-driven-architectures.html",
+      "notes": "Measure per million orders, including event fan-out, retries, storage and log retention. Select batching only after measurement."
+    },
+    {
+      "id": "Review5",
+      "label": "**Sustainability**\nDoes each consumer receive only what it needs?",
+      "x": 1326,
+      "y": 1239,
+      "width": 628,
+      "height": 75,
+      "manualSize": {
+        "width": 628,
+        "height": 75
+      },
+      "parentId": null,
+      "shape": "rounded",
+      "textFormat": "markdown",
+      "fontColor": "#132E46",
+      "backgroundColor": "#F1F5F8",
+      "borderColor": "#AABDCB",
+      "borderWidth": 1.6,
+      "link": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sus04-bp03.html",
+      "notes": "Prefer a compact event envelope and avoid duplicating unnecessary data in consumers and logs."
+    }
+  ],
+  "zones": [
+    {
+      "id": "Ingress",
+      "label": "01 / ACCEPT AND PUBLISH  ·  AWS REGIONAL MANAGED SERVICES",
+      "x": 311,
+      "y": 227,
+      "width": 1643,
+      "height": 178,
+      "backgroundColor": "#EFF6FD",
+      "borderColor": "#B5CCE0",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "parentId": null,
+      "collapsible": false,
+      "notes": "Logical boundaries only. API authorization is explicit; no VPC, subnet topology, exact availability target or disaster-recovery posture is implied."
+    },
+    {
+      "id": "Async",
+      "label": "02 / FULFILL ASYNCHRONOUSLY  ·  TWO INDEPENDENT CONSUMERS",
+      "x": 311,
+      "y": 446,
+      "width": 1643,
+      "height": 408,
+      "backgroundColor": "#EFF9F5",
+      "borderColor": "#A9CEC1",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "parentId": null,
+      "collapsible": false,
+      "notes": "SQS standard queues independently absorb load. No global ordering or exactly-once guarantee. This view uses a projection of OrderAccepted, not a payment pipeline."
+    },
+    {
+      "id": "Recovery",
+      "label": "03 / HANDLE FAILURE  ·  SAFEGUARDS BY STAGE, NOT EXTRA HOPS",
+      "x": 36,
+      "y": 882,
+      "width": 1918,
+      "height": 174,
+      "backgroundColor": "#FFF5E5",
+      "borderColor": "#E7C78F",
+      "borderStyle": "solid",
+      "borderWidth": 1.5,
+      "parentId": null,
+      "collapsible": false,
+      "notes": "Separate queues retain operator context for different failures. The failure panels below are callouts, not a second pipeline."
+    }
+  ],
+  "edges": [
+    {
+      "id": "FlowCustomerApi",
+      "source": "Customer",
+      "target": "Api",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 260,
+          "y": 318
+        },
+        {
+          "x": 330,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowApiWrite",
+      "source": "Api",
+      "target": "Write",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 554,
+          "y": 318
+        },
+        {
+          "x": 600,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowWriteTable",
+      "source": "Write",
+      "target": "Table",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 824,
+          "y": 318
+        },
+        {
+          "x": 870,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowTableStream",
+      "source": "Table",
+      "target": "Stream",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1094,
+          "y": 318
+        },
+        {
+          "x": 1140,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowStreamPipe",
+      "source": "Stream",
+      "target": "Pipe",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1364,
+          "y": 318
+        },
+        {
+          "x": 1410,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowPipeBus",
+      "source": "Pipe",
+      "target": "Bus",
+      "label": "",
+      "color": "#1866A1",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "east",
+      "targetSide": "west",
+      "authoredPath": [
+        {
+          "x": 1634,
+          "y": 318
+        },
+        {
+          "x": 1680,
+          "y": 318
+        }
+      ]
+    },
+    {
+      "id": "FlowInvQueueInvWorker",
+      "source": "InvQueue",
+      "target": "InvWorker",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1410,
+          "y": 560
+        },
+        {
+          "x": 1339,
+          "y": 560
+        }
+      ]
+    },
+    {
+      "id": "FlowInvWorkerInvData",
+      "source": "InvWorker",
+      "target": "InvData",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1115,
+          "y": 560
+        },
+        {
+          "x": 1044,
+          "y": 560
+        }
+      ]
+    },
+    {
+      "id": "FlowStatusQueueStatusWorker",
+      "source": "StatusQueue",
+      "target": "StatusWorker",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1410,
+          "y": 750
+        },
+        {
+          "x": 1339,
+          "y": 750
+        }
+      ]
+    },
+    {
+      "id": "FlowStatusWorkerStatusData",
+      "source": "StatusWorker",
+      "target": "StatusData",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "west",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1115,
+          "y": 750
+        },
+        {
+          "x": 1044,
+          "y": 750
+        }
+      ]
+    },
+    {
+      "id": "FanInventory",
+      "source": "Bus",
+      "target": "InvQueue",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1760,
+          "y": 368
+        },
+        {
+          "x": 1760,
+          "y": 560
+        },
+        {
+          "x": 1634,
+          "y": 560
+        }
+      ],
+      "notes": "Rule A sends OrderAccepted to the inventory queue."
+    },
+    {
+      "id": "FanStatus",
+      "source": "Bus",
+      "target": "StatusQueue",
+      "label": "",
+      "color": "#047568",
+      "borderWidth": 2.5,
+      "style": "normal",
+      "direction": "forward",
+      "routing": "orthogonal",
+      "sourceSide": "south",
+      "targetSide": "east",
+      "authoredPath": [
+        {
+          "x": 1840,
+          "y": 368
+        },
+        {
+          "x": 1840,
+          "y": 750
+        },
+        {
+          "x": 1634,
+          "y": 750
+        }
+      ],
+      "notes": "Rule B sends OrderAccepted to the status queue."
+    }
+  ],
+  "settings": {
+    "direction": "TD",
+    "layout": "adaptive",
+    "grid": false,
+    "guides": true,
+    "fontSize": 17,
+    "view": {
+      "x": 0,
+      "y": 0,
+      "scale": 1
+    },
+    "theme": "paper",
+    "authoredLayout": true
+  }
+}
