@@ -3,7 +3,7 @@ import {nodeContext,mountNodeContext,installNodeContextStyle} from './node-conte
 import {MAX_NODE_LINK_LENGTH,validateNodeLink} from './node-links.mjs';
 import {auditRoutes} from './route-audit.mjs?v=architecture-1';
 import {createRouteAuditPanel} from './route-audit-ui.mjs?v=architecture-1';
-import {createPptxPreview} from './pptx-preview.mjs?v=grouped-export-1';
+import {createPptxPreview} from './pptx-preview.mjs?v=pptx-spacing-1';
 import {createPptxDeck} from './pptx-deck-ui.mjs?v=grouped-export-1';
 import {createCompareDialog} from './compare-ui.mjs?v=label-icons-1';
 import {planConnectorSplit,applyConnectorSplit} from './connector-split.mjs?v=imagined-1';
@@ -22,9 +22,9 @@ import {resizeObject,resizeNodeTo,alignmentGuides,matchNodeSizes} from './editin
 import { initializeMermaid, importMermaid, layoutModel, mergeSource } from './mermaid-adapter.mjs?v=label-icons-1';
 import { AvoidLib } from './vendor/libavoid/dist/index.js';
 import { DiagramRouter, sidePoint, releaseEditedAuthoredPaths } from './routing.mjs?v=authored-fold-1';
-import { createScene, svgElement, exportSvg } from './scene.mjs?v=local-label-clearance-1';
+import { createScene, svgElement, exportSvg } from './scene.mjs?v=zone-caption-fit-1';
 import {waypointConflicts,waypointInsertionIndex,translateWaypoints,MAX_WAYPOINTS} from './waypoints.mjs?v=editor-five-1';
-import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=local-label-clearance-1';
+import {layoutEdgeLabels,manualLabelPosition} from './labels.mjs?v=zone-caption-fit-1';
 import {attachmentKey,reorderAttachment,resetAttachmentOrder,pruneAttachmentOrders} from './attachments.mjs?v=editor-five-1';
 import {createEditingControls} from './controls.mjs?v=selection-icons-1';
 import {themes,diagramTheme} from './themes.mjs?v=editor-five-1';
@@ -1037,7 +1037,7 @@ async function rasterizeDiagram(svg,jpeg=false,pixelBudget=Infinity){
 }
 async function makePowerPoint(svg,{format,title,speakerNotes=null}){
   if(format==='editable'){
-    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=tab-deck-1');
+    const {editableDiagramPptx}=await import('./pptx-shapes.mjs?v=pptx-spacing-1');
     return editableDiagramPptx(svg,{speakerNotes});
   }
   const {diagramPptx}=await import('./pptx-export.mjs?v=tab-deck-1');
@@ -1055,7 +1055,7 @@ const pptxDeck=createPptxDeck({
   async generate(tabs,{format,notes},{active,progress}){
     const {packDeck,pictureSlide}=await import('./pptx-export.mjs?v=tab-deck-1');
     const {collectSpeakerNotes}=await import('./pptx-notes.mjs?v=tab-deck-1');
-    const editable=format==='editable'?(await import('./pptx-shapes.mjs?v=tab-deck-1')).editableSlide:null;
+    const editable=format==='editable'?(await import('./pptx-shapes.mjs?v=pptx-spacing-1')).editableSlide:null;
     const slides=[];
     for(const [i,{model:tab,title}] of tabs.entries()){
       if(!active())return null;

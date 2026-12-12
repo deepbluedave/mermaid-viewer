@@ -1,4 +1,4 @@
-import {measureEditableSlide} from './pptx-shapes.mjs?v=tab-deck-1';
+import {measureEditableSlide} from './pptx-shapes.mjs?v=pptx-spacing-1';
 import {fitSlide} from './pptx-export.mjs?v=tab-deck-1';
 import {traceVisibleObjects} from './trace-flow.mjs?v=editor-five-1';
 

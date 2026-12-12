@@ -91,3 +91,19 @@ test('local clearance gives neighbouring strokes room without moving an already 
  assert.equal(JSON.stringify([...routes]),snapshot);
  assert.equal(JSON.stringify(m),model);
 });
+
+test('zone caption shrinks or truncates within its own frame without changing the header band',async()=>{
+ const {zoneTitleDisplay}=await import('../labels.mjs');
+ const short={id:'A',label:'Zone A',x:20,y:0,width:260,height:230};
+ const long={...short,label:'PRIVATE SESSION STORE · application network boundary',width:230};
+ assert.equal(zoneTitleDisplay(short,19).size,19);
+ const fitted=zoneTitleDisplay(long,19);
+ assert.ok(fitted.size<19);
+ assert.equal(fitted.box.height,zoneTitleDisplay(short,19).box.height);
+ assert.ok(fitted.box.x>=long.x&&fitted.box.x+fitted.box.width<=long.x+long.width);
+ const narrow={...long,width:45};
+ const compact=zoneTitleDisplay(narrow,19);
+ assert.ok(compact.ellipses.has(0));
+ assert.equal(compact.truncated,true);
+ assert.ok(compact.box.x>=narrow.x&&compact.box.x+compact.box.width<=narrow.x+narrow.width);
+});
