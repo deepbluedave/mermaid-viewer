@@ -1,4 +1,4 @@
-import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=agent-collapse-1';
+import {DRAWING_FORMAT,parseDrawingJSON,openDrawingEnvelope,MAX_DRAWING_BYTES} from './drawing-skill.mjs?v=markdown-guard-1';
 import {projectContentKey,describeDocument} from './document-state.mjs?v=imagined-1';
 import {createFileSession,createRecoveryStore,newSessionId} from './files.mjs?v=diagram-tabs-1';
 import {createRecentFiles,readAutosavePreference,writeAutosavePreference,AUTOSAVE_PREFERENCE} from './recent-files.mjs?v=desktop-workflow-1';
@@ -8,6 +8,7 @@ import {validateModel} from './core.mjs?v=label-icons-1';
 
 const $=id=>document.getElementById(id);
 const repairNotice=n=>n?` Repaired ${n} connector end${n===1?'':'s'}.`:'';
+const placeholderNotice=n=>n?` Made ${n} Markdown placeholder${n===1?'':'s'} plain text.`:'';
 const fileTypes=[{description:'Editable diagram project',accept:{'application/json':['.json']}}];
 export function createProjectFiles(api){
   let started=false,switching=false,picking=false,batchOpening=false,closing=false,saving=false,recovery=null,noticeKey='',hasRecovery=false,rootStore=null,recoveryFailed=false,tabId=newSessionId();
@@ -266,7 +267,7 @@ export function createProjectFiles(api){
         const mustBePortable=/\.imagined\.json$/i.test(file.name),data=mustBePortable?parseDrawingJSON(raw):JSON.parse(raw);
         if(mustBePortable||data?.format===DRAWING_FORMAT){
           if(replace)throw new Error('Use Open to import an Imagined Layout without replacing this working file.');
-          portable=openDrawingEnvelope(mustBePortable?data:parseDrawingJSON(raw),token=>revisions.get(token),{repairRouteEnds:true});
+          portable=openDrawingEnvelope(mustBePortable?data:parseDrawingJSON(raw),token=>revisions.get(token),{repairRouteEnds:true,repairMarkdownPlaceholders:true});
           portableName=imaginedFilename(portable.title);
           raw=JSON.stringify(portable.model);handle=null;remote=forceNew=true;source={kind:'imagined',title:portable.title};
         }else validateModel(data);
@@ -282,8 +283,8 @@ export function createProjectFiles(api){
       active.session.setDocument({content,handle:json?handle:null,baseline,filename:portableName||recoveryName|| (json?file.name:file.name.replace(/\.(?:mermaid|mmd|txt)$/i,'.mermaid-project.json')),saved:active.origin.kind==='example'||!['recovery','imagined'].includes(active.origin.kind)&&json&&JSON.stringify(validateModel(JSON.parse(raw)))===JSON.stringify(api.snapshot())});
       if(active.origin.kind!=='imagined')recentFiles.remember({handle,name:file.name,content:raw});
       active.lastError=null;active.recoveryKey='';api.newIdentity();success=true;
-      if(portable?.repairedEnds)onRepair?.(portable.repairedEnds);
-      api.status((portable?.unlinked?'Opened a new tab. The original was not available here, so names remain as returned.':active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.')+repairNotice(portable?.repairedEnds));return true;
+      if(portable?.repairedEnds||portable?.repairedPlaceholders)onRepair?.(portable);
+      api.status((portable?.unlinked?'Opened a new tab. The original was not available here, so names remain as returned.':active.origin.kind==='imagined'?'Agent-authored diagram opened in a new tab. Save to keep your own copy.':active.origin.kind==='example'?'Example opened as an editable copy. Save creates a local project.':active.origin.kind==='git'?'Imported from GitHub. Save creates a local copy; it does not update GitHub.':json?(active.session.state().dirty?'Project opened. Labels were fitted and the 24-unit gap checked; save to retain the adjustments.':active.session.state().connected?'Project opened with its working file connected.':supported()?'Project opened as a copy. Use Save to choose its working file.':'Project opened. This browser uses downloaded copies.'):'Mermaid imported. Save creates an editable JSON project.')+repairNotice(portable?.repairedEnds)+placeholderNotice(portable?.repairedPlaceholders));return true;
     }catch(err){if(beforeLoad||throwErrors)throw err;api.error(err);return false;}
     finally{
       if(candidate&&!success){tabs.splice(tabs.indexOf(candidate),1);candidate.session.stop();active=original;api.activate(original.app,{clearError:false});}
@@ -314,7 +315,7 @@ export function createProjectFiles(api){
     if(!entries.length||!canChange())return;
     if(entries.length===1&&!zipFilename(entries[0].name))return load(entries[0].file||await entries[0].handle.getFile(),entries[0].handle);
     if(entries.length>MAX_BATCH_ITEMS){api.error(new Error('Select no more than 16 files at once.'));return;}
-    batchOpening=true;const pending=[],skipped=[];let opened=0,bytes=0,repairedEnds=0;
+    batchOpening=true;const pending=[],skipped=[];let opened=0,bytes=0,repairedEnds=0,repairedPlaceholders=0;
     try{
       api.lock(true,'Reading selected diagrams…');
       try{
@@ -337,12 +338,12 @@ export function createProjectFiles(api){
         }
       }finally{api.lock(false);}
       for(const {file,handle} of pending){
-        try{if(await load(file,handle,{forceNew:true,fromBatch:true,throwErrors:true,onRepair:n=>repairedEnds+=n}))opened++;else skipped.push(`${file.name} (not a valid diagram)`);}
+        try{if(await load(file,handle,{forceNew:true,fromBatch:true,throwErrors:true,onRepair:info=>{repairedEnds+=info.repairedEnds||0;repairedPlaceholders+=info.repairedPlaceholders||0;}}))opened++;else skipped.push(`${file.name} (not a valid diagram)`);}
         catch(err){skipped.push(`${file.name} (${err.message||'not a valid diagram'})`);}
       }
       const summary=opened?`Opened ${opened} diagram${opened===1?'':'s'} in tabs.`:'No diagrams were opened.';
       if(skipped.length)api.error(new Error(`${summary} Skipped ${skipped.length}: ${skipped.slice(0,4).join('; ')}${skipped.length>4?`; and ${skipped.length-4} more`:''}.`));
-      api.status(summary+repairNotice(repairedEnds)+(skipped.length?` ${skipped.length} skipped.`:''));
+      api.status(summary+repairNotice(repairedEnds)+placeholderNotice(repairedPlaceholders)+(skipped.length?` ${skipped.length} skipped.`:''));
     }catch(err){api.error(err);}
     finally{batchOpening=false;render();api.update();}
   }

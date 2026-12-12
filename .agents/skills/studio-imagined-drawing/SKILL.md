@@ -34,7 +34,7 @@ Reading order, balance and route clearance are useful questions, not a required 
 Default to short plain labels, especially in dense architectures, matrices, floor plans and routine workflow steps. Keep evidence, implementation details and longer explanations in metadata. If a reader must see a rule, exception or decision to understand the flow, make just that node an explanatory card.
 
 - `showDescription: true` replaces the visible label with the node's non-empty `description`; it does not append a subtitle. Keep a short `label` for the node's name. If you want a visible title and detail, put both in the description on separate lines. Use a wider or taller card and recheck layout and ports.
-- `textFormat: "markdown"` applies to the visible label or description. Use it sparingly for **bold**, *italic* and line breaks (JSON `\n`). No HTML, Markdown links, lists, headings or code. Keep hyperlinks in the node's `link` field. Omit both options when ordinary labels do the job.
+- `textFormat: "markdown"` applies to the visible label or description. Use it sparingly for **bold**, *italic* and line breaks (JSON `\n`). No HTML, Markdown links, lists, headings or code. Use square brackets for placeholders, e.g. `[access_token]`, not angle brackets. Keep hyperlinks in the node's `link` field. Omit both options when ordinary labels do the job.
 
 ## Port geometry
 
