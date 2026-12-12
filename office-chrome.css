@@ -1,0 +1,110 @@
+/* The application surfaces are separate from the canvas and export themes. */
+:root[data-chrome] {
+  --chrome-frame:#22262b;--chrome-surface:#292e34;--chrome-elevated:#30363e;
+  --chrome-edge:#424b55;--chrome-text:#eef2f7;--chrome-muted:#afb9c6;
+  --chrome-hover:#394554;--chrome-active:#233e60;--chrome-accent:#9fc8ff;
+  --chrome-shadow:0 9px 28px #0a111833;--chrome-danger:#ffc0bc;
+}
+:root[data-chrome="light"] {
+  color-scheme:light;
+  --chrome-frame:#f0f2f5;--chrome-surface:#f9fafc;--chrome-elevated:#fff;
+  --chrome-edge:#ccd4de;--chrome-text:#202d3c;--chrome-muted:#536477;
+  --chrome-hover:#e7edf5;--chrome-active:#deebff;--chrome-accent:#205988;
+  --chrome-shadow:0 8px 24px #142c4e28;--chrome-danger:#a92529;
+}
+:root[data-chrome="dark"] {color-scheme:dark}
+[data-chrome] :is(.topbar,.diagram-tabs,body>footer) {color:var(--chrome-text);background:var(--chrome-frame);border-color:var(--chrome-edge)}
+[data-chrome] :is(.topbar,.diagram-tabs,.zoom-toolbar,.panel-dock,.editing-overlay,.source-panel,.properties-panel,body>footer) {--line:var(--chrome-edge);--muted:var(--chrome-muted);--accent:var(--chrome-accent)}
+[data-chrome] :is(.topbar,.diagram-tabs,.zoom-toolbar,.panel-dock,.editing-overlay,.source-panel,.properties-panel,.office-dialog) :is(button,select,input:not([type=color]),textarea) {
+  color:var(--chrome-text);background:var(--chrome-elevated);border-color:var(--chrome-edge)
+}
+[data-chrome] :is(.topbar,.diagram-tabs,.editing-overlay,.source-panel,.properties-panel) button:hover:not(:disabled),
+[data-chrome] .editing-overlay button:focus-visible {color:var(--chrome-text);background:var(--chrome-hover)}
+[data-chrome] :is(.topbar,.diagram-tabs,.editing-overlay) :is(button[aria-pressed="true"],button[aria-checked="true"],button[aria-expanded="true"],[role=tab][aria-selected="true"]) {
+  background:var(--chrome-active);color:var(--chrome-accent);border-color:var(--chrome-accent)
+}
+[data-chrome] :is(.source-panel,.properties-panel,.zoom-toolbar,.panel-dock,.office-dialog) {background:var(--chrome-surface);color:var(--chrome-text);border-color:var(--chrome-edge)}
+[data-chrome] :is(.inspector-heading,#selection-bar) {background:var(--chrome-surface);border-color:var(--chrome-edge)}
+[data-chrome] .diagram-tab-item {background:var(--chrome-surface);border-color:var(--chrome-edge);color:var(--chrome-text)}
+[data-chrome] .diagram-tab-item[data-current=true] {background:var(--chrome-elevated);border-color:var(--chrome-edge);box-shadow:inset 0 2px var(--chrome-accent);color:var(--chrome-text)}
+[data-chrome] .diagram-tab-item :is(.diagram-tab,.diagram-tab-close) {background:transparent}
+[data-chrome] .panel-dock .panel-arrow {color:var(--chrome-accent)}
+[data-chrome] :is(.panel-description,.panel-heading>span,#hierarchy-content h3,.keyboard-help,.empty-properties,.small-note,.geometry,#document-summary,#file-origin,#graph-units-summary) {color:var(--chrome-muted)}
+[data-chrome] :is(#selection-bar,.history-tools,.file-toolbar,.desktop-context) {border-color:var(--chrome-edge)}
+[data-chrome] .editing-overlay {
+  background:var(--chrome-elevated);color:var(--chrome-text);border-color:var(--chrome-edge);box-shadow:var(--chrome-shadow);border-radius:7px;
+}
+[data-chrome] .editing-overlay :is(h2,h3,.menu-chevron,.menu-shortcut,.property-field label,.discovery-status,.insert-hint,.help) {color:var(--chrome-muted)}
+[data-chrome] .editing-overlay .menu-label {color:inherit}
+[data-chrome] .editing-overlay .menu-separated {border-color:transparent}
+[data-chrome] .menu-popover button {background:transparent;border-color:transparent}
+[data-chrome] .menu-popover .danger,[data-chrome] .editing-overlay .edit-error {color:var(--chrome-danger)}
+[data-chrome] .app-menus>button:not(:hover):not([aria-expanded="true"]) {background:transparent;border-color:transparent}
+[data-chrome] :is(#document-title,.brand-name) {color:var(--chrome-text)}
+[data-chrome] :is(.brand-mark,.diagram-tab-close,.editing-overlay button[role=menuitemcheckbox]) {color:var(--chrome-accent)}
+[data-chrome] .office-mobile {display:none}
+[data-chrome] #graph-units-dialog {background:var(--chrome-elevated);color:var(--chrome-text);border-color:var(--chrome-edge)}
+[data-chrome] .editing-overlay :is(.theme-card,.command-results button) {color:var(--chrome-text)}
+[data-chrome="light"] .editing-overlay button[role=menuitemcheckbox][aria-checked=true]::after{color:var(--chrome-accent)}
+@media(max-width:850px){
+ .app-menus>.office-desktop,.app-menus .office-desktop {display:none}
+ html[data-chrome] .app-menus .office-mobile {display:inline}
+}
+@media(min-width:851px){
+ html[data-chrome] .topbar{
+   display:grid;grid-template-columns:minmax(130px,190px) minmax(335px,1fr) auto auto;
+   height:87px;min-height:87px;grid-template-rows:42px 44px;column-gap:9px;row-gap:0;padding:0 12px;
+   align-items:center;isolation:isolate;position:relative;
+ }
+ html[data-chrome] .topbar::before{
+   content:'';position:absolute;z-index:-1;left:0;right:0;top:42px;bottom:0;
+   background:var(--chrome-surface);border-top:1px solid var(--chrome-edge);
+ }
+ html[data-chrome] .topbar>.brand {grid-area:1/1;display:flex;width:auto;min-width:0;max-width:none;gap:8px}
+ html[data-chrome] .topbar .brand-name {display:none}
+ html[data-chrome] .brand-mark {width:25px;height:26px;font-size:20px;background:transparent;border-color:var(--chrome-edge)}
+ html[data-chrome] #document-identity {display:block;min-width:0;overflow:hidden}
+ html[data-chrome] :is(#document-title,#document-summary) {display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ html[data-chrome] .topbar>.app-menus {grid-area:1/2;justify-self:start;gap:2px}
+ html[data-chrome] .topbar>#btn-review-workspace {grid-area:1/3;margin:0;color:var(--chrome-text);border-color:var(--chrome-edge);background:var(--chrome-elevated)}
+ html[data-chrome] .topbar>.file-toolbar {grid-area:1/4;justify-self:end;order:0;padding-left:8px}
+ html[data-chrome] .topbar>.toolbar {grid-area:2/1/3/4;margin:0;gap:8px;min-width:0;justify-self:stretch}
+ html[data-chrome] .topbar>.desktop-review {grid-area:2/4;order:0;margin:0;justify-self:end;gap:6px}
+ html[data-chrome] .topbar :is(button,select) {min-height:30px;border-radius:5px;font-size:12px}
+ html[data-chrome] .topbar .tool-group {gap:3px}
+ html[data-chrome] .topbar .wide-tools :is([data-tool=select],[data-tool=pan],[data-tool=zone],[data-tool=connect],#btn-insert) {display:inline-flex;align-items:center;gap:5px}
+ html[data-chrome] .topbar .wide-tools :is([data-tool=select],[data-tool=pan],[data-tool=zone],[data-tool=connect])>span {display:inline}
+ html[data-chrome] .topbar .wide-tools [data-tool=node] {display:none}
+ html[data-chrome] #btn-insert {background:var(--chrome-elevated);color:var(--chrome-text);font-weight:600}
+ html[data-chrome] .file-toolbar .save-button>span {display:inline}
+ html[data-chrome]:not([data-workspace=review]) .desktop-review :is(#btn-review-compare,#btn-quick-trace,#btn-quick-theme,#btn-quick-present,#btn-quick-more,#btn-quick-find) {display:none}
+ html[data-chrome] #btn-command-palette>span {display:inline}
+ html[data-chrome] .desktop-context {min-width:0;gap:4px}
+ html[data-chrome] .desktop-context #desktop-color {display:inline-flex}
+ html[data-chrome] .desktop-context #desktop-selection-more {display:inline-flex}
+ html[data-chrome] .topbar .history-tools {padding-left:8px;border-left:1px solid var(--chrome-edge)}
+ html[data-chrome] .topbar .history-tools #btn-delete {display:none}
+ html[data-chrome] .topbar .history-tools #btn-redo {display:inline-flex}
+ html[data-chrome] #btn-format-painter {display:inline-flex}
+ html[data-chrome][data-workspace=review] .topbar{grid-template-columns:minmax(130px,230px) auto 1fr;grid-template-rows:44px;height:45px;min-height:45px}
+ html[data-chrome][data-workspace=review] .topbar::before{display:none}
+ html[data-chrome][data-workspace=review] #btn-review-workspace{grid-area:1/2}
+ html[data-chrome][data-workspace=review] .desktop-review{grid-area:1/3}
+}
+@media(min-width:851px) and (max-width:1050px){
+ html[data-chrome] .file-toolbar .save-button>span {display:none}
+ html[data-chrome] #btn-command-palette>span {display:none}
+ html[data-chrome] .desktop-context #desktop-color {display:none}
+}
+/* Use list rows rather than button cards for the document outline. */
+[data-chrome] .source-panel :is(.tree-object,.tree-toggle,.flow-row) {background:transparent;border-color:transparent}
+[data-chrome] .source-panel :is(.tree-object,.flow-row).active {background:var(--chrome-active);color:var(--chrome-accent);border-color:var(--chrome-edge)}
+[data-chrome] :is(.examples-dialog,#file-dialog,.pptx-preview) {
+  --line:var(--chrome-edge);--muted:var(--chrome-muted);background:var(--chrome-surface);border-color:var(--chrome-edge);color:var(--chrome-text)
+}
+[data-chrome] :is(.examples-dialog,#file-dialog,.pptx-preview) :is(button,select,input:not([type=color])) {background:var(--chrome-elevated);border-color:var(--chrome-edge);color:var(--chrome-text)}
+[data-chrome] :is(.examples-dialog,#file-dialog,.pptx-preview) button:hover:not(:disabled) {background:var(--chrome-hover)}
+[data-chrome] .examples-dialog :is(.example-group,.example-card) {background:var(--chrome-elevated);border-color:var(--chrome-edge)}
+[data-chrome] .examples-dialog :is(.example-group-title,.example-card-body h3,.example-card-body h4) {color:var(--chrome-text)}
+[data-chrome] .examples-dialog :is(.example-group-description,.example-card-notes,.example-card-features) {color:var(--chrome-muted)}
+[data-chrome] .examples-dialog :is(.example-group-count,.example-kind,a) {color:var(--chrome-accent)}

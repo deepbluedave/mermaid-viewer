@@ -30,7 +30,7 @@ const base=process.env.DIAGRAM_URL||'http://127.0.0.1:8000';
     return JSON.parse(Buffer.concat(chunks).toString());
    }
    async function picker(){
-    await page.locator('#btn-diagram-menu').click();await page.locator('#editing-overlay [data-command=theme]').click();
+    await page.locator(width<=850?'#btn-diagram-menu':'#btn-format-menu').click();await page.locator('#editing-overlay [data-command=theme]').click();
    }
    const path=()=>page.locator('.edge-line[data-edge-id=E]').getAttribute('d');
    const replace=page.getByRole('checkbox',{name:'Replace custom colors in this diagram'}),close=page.locator('#btn-theme-close');
